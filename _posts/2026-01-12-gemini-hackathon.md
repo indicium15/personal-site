@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Breaking Down Unmute, Our 3rd Place Entry at the Gemini 3 Hackathon"
+title: "Breaking Down Kinnect, Our 3rd Place Entry at the Gemini 3 Hackathon"
 date: 2026-01-12
 categories: HACKATHON
 tags: hackathon
@@ -10,13 +10,15 @@ tags: hackathon
   <img src="{{'/'|relative_url}}assets/gemini-hackathon/cover.jpeg" style="max-width: 75%;"/>
 </p>
 
+Update: In partnership with better.sg, Kinnect is now avaiable [here](https://kinnect-sgsl.web.app/).  
+
 I first stumbled upon Singapore Sign Language while I was looking for electives at NTU. While I was never able to take the module myself, NTU's excellent [website](https://blogs.ntu.edu.sg/sgslsignbank/) allowed me to learn more about the history of Sign Language in Singapore. In particular, I was impressed by their extensive recording and documentation of more than a thousand unique signs.
 
 <p class="full-width">
   <img src="{{'/'|relative_url}}assets/gemini-hackathon/signbank-example.png" alt="Content in Signbank Page" style="max-width: 75%;"/>
 </p>
 
-While brainstorming for the Gemini 3 Hackathon, [Anurag](https://www.linkedin.com/in/anurag-roy-ba2788208/?originalSubdomain=sg), [Vaishnav](https://www.linkedin.com/in/vaishnav-m-73a8366a/), and I decided to leverage this dataset to build a real-time translation application that maps text to sequences of signs and presents them to the user via an avatar. Seven hours later, our entry was shortlisted, and we were pitching Unmute to the judges. This post covers how we built our application, the challenges we faced, and how we plan to extend it. 
+While brainstorming for the Gemini 3 Hackathon, [Anurag](https://www.linkedin.com/in/anurag-roy-ba2788208/?originalSubdomain=sg), [Vaishnav](https://www.linkedin.com/in/vaishnav-m-73a8366a/), and I decided to leverage this dataset to build a real-time translation application that maps text to sequences of signs and presents them to the user via an avatar. Seven hours later, our entry was shortlisted, and we were pitching Kinnect to the judges. This post covers how we built our application, the challenges we faced, and how we plan to extend it. 
 
 <p class="full-width">
   <video src="{{'/'|relative_url}}assets/gemini-hackathon/example.mp4" autoplay loop muted playsinline style="width:100%; max-width:100%;"></video>
@@ -175,7 +177,7 @@ Output JSON format strictly:
 
 Using the `gloss` array output by Gemini, we subsequently look up the GIFs and MediaPipe poses and serve them to the client for rendering.
 
-Using Gemini also allowed us to easily integrate multilingual and multimodal capabilities into our application, allowing users to interact with Unmute in any language supported by the Gemini API.
+Using Gemini also allowed us to easily integrate multilingual and multimodal capabilities into our application, allowing users to interact with Kinnect in any language supported by the Gemini API.
 
 <p class="full-width">
   <video src="{{'/'|relative_url}}assets/gemini-hackathon/tamil-voice-example.mp4" autoplay loop muted playsinline style="width:100%; max-width:100%;"></video>
@@ -197,4 +199,4 @@ With that being said, we're far from finished with building on this idea. Our te
 2. Enhancing translation accuracy and improving sentence-level planning
 3. Attempting to tackle sign-to-text translation to close the loop and make this a two-way solution. 
 
-We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Unmute). If you would like to try Unmute yourself, stay tuned! We are working on deploying it to make it publicly accessible. 
+We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Kinnect). If you would like to try Kinnect yourself, stay tuned! We are working on deploying it to make it publicly accessible. 
