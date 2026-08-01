@@ -14,11 +14,11 @@ import glob
 import os
 
 post_dir = '_posts/'
-draft_dir = '_drafts/'
 tag_dir = 'tag/'
 
+# Drafts are excluded: they are gitignored and never deployed, so a tag that
+# only appears in a draft would produce a tag page listing no posts.
 filenames = glob.glob(post_dir + '*md')
-filenames = filenames + glob.glob(draft_dir + '*md')
 
 total_tags = []
 for filename in filenames:
