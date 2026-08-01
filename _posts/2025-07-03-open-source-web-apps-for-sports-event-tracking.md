@@ -9,7 +9,7 @@ comments: true
 
 Data has never been more accessible in sports analytics. Companies like [Hudl Statsbomb](https://www.hudl.com/en_gb/products/statsbomb), [Second Spectrum](https://www.linkedin.com/company/second-spectrum/), and [Opta](https://theanalyst.com/) provide in-depth coverage of almost every sport and well-known league in the world, available through [released datasets](https://github.com/statsbomb/open-data), data scraping, or commercial licenses. But how would you go about collecting data for grassroots teams or less popular sports, when there's no vendor available? 
 
-When push comes to shove and data needs to be collected manually, open source data collection tools can make a cumbersome process much easier. After completing my [undergraduate research work in football analytics](https://chaitanyajadhav.com/publication/2023/05/31/ureca-2022/), I worked with Assoc. Prof John Komar to create web applications that simplify data collection across various sports.
+When push comes to shove and data needs to be collected manually, open source data collection tools can make a cumbersome process much easier. After completing my [undergraduate research work in football analytics](https://chaitanyajadhav.com/publications/2023/05/31/ureca-2022/), I worked with Assoc. Prof John Komar to create web applications that simplify data collection across various sports.
 
 <hr>
 
