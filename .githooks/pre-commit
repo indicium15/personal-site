@@ -1,0 +1,18 @@
+#!/bin/sh
+#
+# Keeps tag/ in sync with the tags used by posts, so a new tag can never be
+# committed without its tag page (which would make the tag link 404).
+#
+# Install once per clone:
+#   git config core.hooksPath .githooks
+
+if ! python3 tag_generator.py --check >/dev/null 2>&1; then
+    echo "Tag pages are out of sync with post front matter:"
+    echo
+    python3 tag_generator.py --check
+    echo
+    echo "Regenerating and staging tag/ ..."
+    python3 tag_generator.py || exit 1
+    git add tag/
+    echo "Done - tag/ has been added to this commit."
+fi

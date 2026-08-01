@@ -8,10 +8,14 @@ Contact: lqian8@jhu.edu
 
 This script creates tags for your Jekyll blog hosted by Github page.
 No plugins required.
+
+Run with --check to verify tag/ matches the tags used by posts without
+writing anything; exits 1 if it does not. Used by .githooks/pre-commit.
 '''
 
 import glob
 import os
+import sys
 
 post_dir = '_posts/'
 tag_dir = 'tag/'
@@ -45,6 +49,23 @@ for filename in filenames:
                 break
     f.close()
 total_tags = set(total_tags)
+
+# Tag pages are named after the tag, with spaces replaced by underscores.
+expected = set(tag.replace(' ', '_') for tag in total_tags)
+on_disk = set(os.path.basename(p)[:-3] for p in glob.glob(tag_dir + '*.md'))
+
+if '--check' in sys.argv:
+    missing = sorted(expected - on_disk)
+    stale = sorted(on_disk - expected)
+    for name in missing:
+        print('MISSING ' + tag_dir + name + '.md - posts tagged "' + name + '" link to a 404')
+    for name in stale:
+        print('STALE   ' + tag_dir + name + '.md - no post uses this tag, page renders empty')
+    if missing or stale:
+        print('Fix with: python tag_generator.py')
+        sys.exit(1)
+    print("Tags up to date, count", len(expected))
+    sys.exit(0)
 
 old_tags = glob.glob(tag_dir + '*.md')
 for tag in old_tags:
