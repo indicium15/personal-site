@@ -24,6 +24,14 @@ tags: football
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
+Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Readers can tap any image to enlarge it.
+
+For a short clip, use a video instead of a GIF, which is often ten times larger. The site adds the play and pause button. `poster` is a still shown until the video plays.
+
+```
+<video src="/assets/folder/clip.mp4" poster="/assets/folder/clip.jpg" aria-label="What the clip shows" autoplay loop muted playsinline></video>
+```
+
 To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
 
 ```

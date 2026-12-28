@@ -16,12 +16,14 @@ layout: default
 
 {%- assign topic = page.tags | first %}
 {%- assign related = site.tags[topic] %}
-{%- if related.size > 1 %}
+{%- if related.size < 2 %}
+{%- assign topic = "writing" %}
+{%- assign related = site.posts %}
+{%- endif %}
 <section>
   <h2>More {{ topic }}</h2>
   {% include post-list.html posts=related limit=3 skip=page.url %}
-  {%- if related.size > 4 %}
+  {%- if related.size > 4 and topic != "writing" %}
   <p><a href="/tag/{{ topic | replace: ' ', '_' }}/">All {{ related.size }} {{ topic }} posts</a></p>
   {%- endif %}
 </section>
-{%- endif %}

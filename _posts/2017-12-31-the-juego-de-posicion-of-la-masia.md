@@ -7,17 +7,17 @@ tags: football
 comments: true
 ---
 
-Inspired by Ajax and imbibed with a certain Catalan flavour, the La Masia academy has been a reliable output for FC Barcelona, and over the course of time, has almost become synonymous with it — consistently churning out world-class players such as the likes of Xavi, Iniesta, Busquets, Pique, Puyol, Messi, and many others. The list goes on and on, and Cules always praised their self-sufficiency and uncompromising philosophies, citing them as reasons that set them apart from other clubs, which have indeed painted Barca in a brilliant light.
+Inspired by Ajax and imbued with a certain Catalan flavour, the La Masia academy has been a reliable output for FC Barcelona, and over the course of time, has almost become synonymous with it — consistently churning out world-class players such as the likes of Xavi, Iniesta, Busquets, Pique, Puyol, Messi, and many others. The list goes on and on, and Cules always praised their self-sufficiency and uncompromising philosophies, citing them as reasons that set them apart from other clubs, which have indeed painted Barca in a brilliant light.
 
 In the past few years, however, promising graduates have been denied access to the first team. Halilovic, Jordi Mboula, Grimaldo, and many others have chosen to change clubs in order to secure a more promising future. Nevertheless, La Masia’s scholars still play an attractive brand of football, inspired by positional play, by combining the principles of their proponents — Johann Cruyff, Pep Guardiola and Juan Manuel Lillo.
 
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/0.png" alt="Thierry Henry" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/0.png" alt="Barcelona’s starting lineup in a 4-3-3, with arrows showing Busquets dropping between the centre backs, Mingueza and Rey moving wide and Cucurella pushing forward" align="center"/></p>
 
 On paper, Barcelona start with a 433. However, that quickly transitions to a more attacking 334. Oriol Busquets plays as a half back, dropping in between Mingueza and Rey to create a back three. The centre backs fan out to the halfspaces, which allows them to be more efficient in buildup when they move forward to the halfway line. Morer moves to fill the position of Busquets, playing as an inverted wing back. Seungwoo plays in a freer role, looking for spaces in between the lines. Cucurella pushes up the field to stretch the field. Collado and Manneh play in the half-spaces, looking to move the ball forward. Mboula plays on the right, as a winger that looks to win 1v1s and provide the final ball.
 
 Collado can also move forward while attacking to turn the 3–3–4 into a 3–2–5, as shown below:
 
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/1.png" alt="Thierry Henry" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/1.png" alt="Diagram of Barcelona’s 3-2-5 shape in attack, with a back three, two midfielders near the centre circle and five players spread across the front" align="center"/></p>
 
 This playing style makes it easier for Barcelona to look for vertical progression, and indeed, that was the main source of their attacking prowess. This allowed them to traverse the pitch effectively, which either drew the press from Porto, which was then used to create space in other places, or placed attackers in dangerous positions and created chances.
 
@@ -27,7 +27,7 @@ Moreover, during goal kicks, Busquets drops into the back two and the centre bac
 
 > When you have the ball, you must make the pitch as wide as possible, and when you don’t, make it as small as possible
 
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/2.png" alt="Thierry Henry" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/2.png" alt="Diagram of Barcelona pressing Porto after 10 seconds, with players marking the passing options so that the ball is forced out wide" align="center"/></p>
 
 Aggressive counterpressing when the ball is lost makes the pitch smaller for the opponent by preventing vertical progression. The ball is often also forced out wide, where it is easier to win the ball back.
 
@@ -37,9 +37,9 @@ It is also important to note that while FC Porto have goal kicks, Barca also for
 
 ## Movement Between the Lines, Third Man and Blind-Side Runs
 
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/3.png" alt="Thierry Henry" align="center"/></p>
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/4.png" alt="Thierry Henry" align="center"/></p>
-<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/5.png" alt="Thierry Henry" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/3.png" alt="Diagram from the 37th minute, where Barcelona’s number 10 moves between Porto’s lines to receive a pass" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/4.png" alt="Diagram from the 4th minute, where a pass to Barcelona’s number 10 draws a Porto player towards him" align="center"/></p>
+<p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/5.png" alt="Diagram of the next move, where the ball goes out to number 3 and number 10 runs behind the defender to create a 1v1" align="center"/></p>
 
 Barcelona seek to progress the ball using between-the-line runs, blind side runs, and third man runs. Notably, they often use a combination of the third man and the blind side to devastating effect.
 

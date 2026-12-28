@@ -124,3 +124,87 @@
   label();
   document.documentElement.classList.add('has-notes');
 })();
+
+// Videos: a small play and pause button. Tapping the video does the same.
+(function () {
+  var icons = { play: 'M3 1l8 5-8 5z', pause: 'M2 1h2v10H2zM8 1h2v10H8z' };
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('article video').forEach(function (video) {
+    var box = document.createElement('span');
+    box.className = 'video';
+    box.style.cssText = video.style.cssText;
+    video.removeAttribute('style');
+    video.replaceWith(box);
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'disc';
+    box.append(video, button);
+
+    function label() {
+      var action = video.paused ? 'play' : 'pause';
+      button.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + icons[action] + '"/></svg>';
+      button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video: ' + video.getAttribute('aria-label'));
+    }
+    function toggle() {
+      if (video.paused) video.play().catch(label);
+      else video.pause();
+    }
+    video.addEventListener('play', label);
+    video.addEventListener('pause', label);
+    video.addEventListener('click', toggle);
+    button.addEventListener('click', toggle);
+
+    // Moving the element pauses it, so start again unless motion is unwanted.
+    video.autoplay = !still;
+    if (still) video.pause();
+    else video.play().catch(label);
+    label();
+  });
+})();
+
+// Images: tap one to enlarge it, then tap again, press Escape or use the button to close it.
+(function () {
+  var images = document.querySelectorAll('article img');
+  if (!images.length || !window.HTMLDialogElement) return;
+
+  var viewer = document.createElement('dialog');
+  viewer.className = 'viewer';
+  viewer.innerHTML = '<button class="disc" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></button><img alt="">';
+  var large = viewer.querySelector('img');
+  viewer.addEventListener('click', function () { viewer.close(); });
+  document.body.append(viewer);
+
+  // As large as the window allows. Narrow windows get up to two and a half
+  // screens of width, because charts are unreadable at the width of a phone.
+  function open(image) {
+    var ratio = image.naturalWidth / image.naturalHeight;
+    if (!ratio) return;
+    var narrow = innerWidth < 700;
+    var width = Math.min(
+      Math.max(image.naturalWidth, image.clientWidth * 1.5),
+      narrow ? innerWidth * 2.5 : innerWidth - 32,
+      (innerHeight - 32) * ratio
+    );
+    large.src = image.currentSrc || image.src;
+    large.alt = image.alt;
+    // Tall images grow too, and scroll.
+    if (!narrow) width = Math.max(width, Math.min(image.clientWidth * 1.5, innerWidth - 32));
+    large.style.width = width + 'px';
+    viewer.setAttribute('aria-label', image.alt || 'Image');
+    viewer.showModal();
+    viewer.scrollTo((viewer.scrollWidth - viewer.clientWidth) / 2, 0);
+  }
+
+  images.forEach(function (image) {
+    if (image.closest('a')) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'zoom';
+    button.setAttribute('aria-label', 'Enlarge image: ' + image.alt);
+    image.replaceWith(button);
+    button.append(image);
+    button.addEventListener('click', function () { open(image); });
+  });
+})();
