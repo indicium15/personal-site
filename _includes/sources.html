@@ -1,0 +1,10 @@
+{%- if include.sources -%}
+<section class="sources">
+  <h2 id="sources">Sources</h2>
+  <ol>
+    {%- for source in include.sources %}
+    <li><a href="{{ source.url | escape }}">{{ source.title | default: source.from | escape }}</a>{% if source.title and source.from %} <span>{{ source.from | escape }}</span>{% endif %}</li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif -%}

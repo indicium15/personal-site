@@ -11,7 +11,7 @@ demo: https://kinnect-sgsl.web.app/
   <img src="{{'/'|relative_url}}assets/gemini-hackathon/cover.jpeg" style="max-width: 75%;"/>
 </p>
 
-Update: In partnership with better.sg, Kinnect is now avaiable [here](https://kinnect-sgsl.web.app/).  
+Update: In partnership with better.sg, Kinnect is now available [here](https://kinnect-sgsl.web.app/).  
 
 I first stumbled upon Singapore Sign Language while I was looking for electives at NTU. While I was never able to take the module myself, NTU's excellent [website](https://blogs.ntu.edu.sg/sgslsignbank/) allowed me to learn more about the history of Sign Language in Singapore. In particular, I was impressed by their extensive recording and documentation of more than a thousand unique signs.
 
@@ -107,7 +107,7 @@ To account for variances in the FPS and duration of the GIFs in our dataset, we 
 
 ## 2. Building the Text-to-Sign Pipeline
 ### Vocabulary Construction
-With all the data collected and processed for our application, we looked at orchestration: how can we convert spoken or written text to sequences of signs? In order to do this accurately, we needed to create a consistent vocabulary of sign language tokens that can be used by an LLM to recreate a full text sentence into sequences of signs.
+With all the data collected and processed for our application, we looked at orchestration: how can we convert spoken or written text to sequences of signs? In order to do this accurately, we needed to create a consistent vocabulary of sign language tokens that can be used by an LLM to convert a full text sentence into sequences of signs.
 
 To do this, we normalized all the scraped text labels into a consistent format by removing non-alphanumeric characters, replacing spaces and hyphens with underscores, and converting all text to uppercase. The result is a token-to-sign dictionary that maps our normalized tokens to our GIF dataset, a snippet of which is shown below.
 
@@ -143,7 +143,7 @@ The resulting `vocab.json` and `aliases.json` files serve as the foundation for 
 
 ### Translation with Gemini
 
-Given the time constraints of the hackathon and the fact that our generated vocabulary set was only around a thousand words, for a proof-of-concept, we provided the complete vocabulary list into our prompt and instructed Gemini to output a sequence of normalized tokens known as [glosses](https://www.lifeprint.com/asl101/topics/gloss.htm).
+Given the time constraints of the hackathon and the fact that our generated vocabulary set was only around a thousand words, for a proof-of-concept, we provided the complete vocabulary list in our prompt and instructed Gemini to output a sequence of normalized tokens known as [glosses](https://www.lifeprint.com/asl101/topics/gloss.htm).
 
 ```python
 prompt = f"""
@@ -200,4 +200,4 @@ With that being said, we're far from finished with building on this idea. Our te
 2. Enhancing translation accuracy and improving sentence-level planning
 3. Attempting to tackle sign-to-text translation to close the loop and make this a two-way solution. 
 
-We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Kinnect). If you would like to try Kinnect yourself, stay tuned! We are working on deploying it to make it publicly accessible. 
+We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Kinnect). If you would like to try Kinnect yourself, it is now publicly available [here](https://kinnect-sgsl.web.app/). 

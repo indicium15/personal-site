@@ -49,4 +49,4 @@ I've identified a few ways in which these applications can be improved:
 2. Finding a user-friendly way to integrate video displays of sessions in the web app alongside the existing UI.
 3. Adding advanced metrics that are calculated based on the collected events for each sport.
 
-User feedback is also essential in developing these applications. If you have any suggestions, feel free to reach out via [email](mailto:chaitanya.jadhav15@hotmail.com) or [Linkedin](https://www.linkedin.com/in/chaitanya-jadhav-134392191/).
+User feedback is also essential in developing these applications. If you have any suggestions, feel free to reach out via [email](mailto:chaitanya.jadhav15@hotmail.com) or [LinkedIn](https://www.linkedin.com/in/chaitanya-jadhav-134392191/).

@@ -24,6 +24,17 @@ tags: football
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
+To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
+
+```
+sources:
+  - title: "The Genius of Sherlock Explained"
+    from: Fstoppers
+    url: https://fstoppers.com/critiques/genius-sherlock-explained-161363
+```
+
+Keep the quotes around titles, because a colon in an unquoted title breaks the build.
+
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
 The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
