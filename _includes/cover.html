@@ -1,4 +1,4 @@
-{%- comment -%} One post shown large: its cover, title, year and reading time. A post without a cover shows its opening words instead. {%- endcomment -%}
+{%- comment -%} One post shown large: its cover, title, year and reading time. A post without a cover shows its opening words instead. With years=false the year is left out. {%- endcomment -%}
 {%- assign post = include.post -%}
 <div class="cover">
   {%- if post.cover %}
@@ -8,5 +8,5 @@
   {%- if post.opening and post.cover == nil %}
   <p>{{ post.opening | truncatewords: 32 }}</p>
   {%- endif %}
-  <p class="meta">{{ post.date | date: "%Y" }}, {{ post.minutes }} min read</p>
+  <p class="meta">{% unless include.years == false %}{{ post.date | date: "%Y" }}, {% endunless %}{{ post.minutes }} min read</p>
 </div>

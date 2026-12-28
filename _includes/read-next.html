@@ -15,14 +15,14 @@
 <section class="read-next">
   <h2>Read next</h2>
   {% assign first = next | first %}
-  {% include cover.html post=first %}
+  {% include cover.html post=first years=false %}
   {%- if next.size > 1 %}
   {%- assign more = next | slice: 1, 2 %}
   {%- assign all_url = nil %}
   {%- if next.size > 3 %}
   {%- if topic == "" %}{% assign all_url = "/#writing" %}{% else %}{% assign all_url = topic | replace: " ", "_" | prepend: "/tag/" | append: "/" %}{% endif %}
   {%- endif %}
-  {% include post-list.html posts=more all_url=all_url all_topic=topic %}
+  {% include post-list.html posts=more years=false all_url=all_url all_topic=topic %}
   {%- endif %}
 </section>
 {%- endif -%}

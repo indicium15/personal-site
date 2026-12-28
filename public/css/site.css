@@ -84,6 +84,7 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 /* Lists of posts */
 .posts { margin: 0; padding: 0; list-style: none; }
 .posts li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); margin: 0; padding: .55rem 0; }
+.no-years li { grid-template-columns: minmax(0, 1fr); }
 .posts li[hidden], .cover[hidden] { display: none; }
 /* Titles get a finer underline, since long ones wrap */
 .posts a, .cover h3 a, .project h3 a { text-decoration-thickness: 1px; }
