@@ -1,10 +1,10 @@
-{%- comment -%} The end of a post: the next post on its first tag, shown large, then two more. Starts again from the newest after the oldest. A post alone on its tag gets the latest writing. {%- endcomment -%}
+{%- comment -%} The end of a post: the next post on its first tag, shown large, then two more. Starts again from the newest after the oldest. A post alone on its tag, or without tags, gets the latest writing. {%- endcomment -%}
 {%- assign topic = page.tags | first -%}
 {%- assign related = site.tags[topic] -%}
-{%- if related.size < 2 -%}
+{%- unless related.size > 1 -%}
 {%- assign topic = "" -%}
 {%- assign related = site.posts -%}
-{%- endif -%}
+{%- endunless -%}
 {%- for post in related -%}
 {%- if post.url == page.url -%}{%- assign place = forloop.index -%}{%- endif -%}
 {%- endfor -%}

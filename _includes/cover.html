@@ -5,8 +5,8 @@
   <a class="visual" href="{{ post.url }}" tabindex="-1"><img src="{{ post.cover }}" {{ post.cover | image_size }} alt=""></a>
   {%- endif %}
   <h3><a href="{{ post.url }}">{{ post.title | escape }}</a></h3>
-  {%- unless post.cover %}
-  <p>{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: 32 }}</p>
-  {%- endunless %}
+  {%- if post.opening and post.cover == nil %}
+  <p>{{ post.opening | truncatewords: 32 }}</p>
+  {%- endif %}
   <p class="meta">{{ post.date | date: "%Y" }}, {{ post.minutes }} min read</p>
 </div>

@@ -24,11 +24,13 @@ module Covers
     end
   end
 
-  # Width and height of a PNG, GIF or JPEG, or nil.
+  # Width and height of a PNG, GIF, WebP or JPEG, or nil. Goes by the file's
+  # contents, because its name can say something else.
   def size(file)
     data = File.binread(file)
     return data[16, 8].unpack("NN") if data.start_with?("\x89PNG".b)
     return data[6, 4].unpack("vv") if data.start_with?("GIF8")
+    return webp_size(data) if data.start_with?("RIFF") && data[8, 4] == "WEBP"
     return unless data.start_with?("\xFF\xD8".b)
 
     at = 2
@@ -39,6 +41,16 @@ module Covers
       end
 
       at += 2 + data[at + 2, 2].unpack1("n")
+    end
+  end
+
+  def webp_size(data)
+    case data[12, 4]
+    when "VP8 " then data[26, 4].unpack("vv").map { |side| side & 0x3FFF }
+    when "VP8L"
+      bits = data[21, 4].unpack1("V")
+      [(bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1]
+    when "VP8X" then [data[24, 3], data[27, 3]].map { |side| (side + "\0").unpack1("V") + 1 }
     end
   end
 
