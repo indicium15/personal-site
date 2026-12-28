@@ -27,10 +27,8 @@
   .theme-toggle span { transition: transform .35s; }
 }
 
-/* A post's title glides between the list and the top of the page */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
+/* A post's title glides between the list and the top of the page.
+   The rule that turns this on is in head.html. */
 .gliding { view-transition-name: post-title; width: fit-content; justify-self: start; }
 ::view-transition-group(post-title) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
 

@@ -102,6 +102,12 @@
       });
     })();
   </script>
+  <style>
+    /* Inline because the browser decides on a page transition before site.css arrives */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
   <link rel="preload" href="/public/fonts/quattro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/public/css/site.css">
 
