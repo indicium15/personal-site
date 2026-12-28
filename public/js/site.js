@@ -30,7 +30,15 @@
 // links open the tag pages, and the address always matches what is shown.
 (function () {
   var writing = document.querySelector('[data-filter]');
-  if (!writing) return;
+  if (!writing) {
+    // Back can land on a filtered address without loading its page, for
+    // example after a reload. Load it, so the list matches the address.
+    var path = location.pathname;
+    addEventListener('popstate', function () {
+      if (location.pathname !== path) location.reload();
+    });
+    return;
+  }
   var links = Array.from(writing.querySelectorAll('.tags a'));
   var rows = Array.from(writing.querySelectorAll('.posts li'));
 
@@ -64,25 +72,35 @@
 
 // Side notes: put each footnote beside its number. Without JavaScript they stay at the end of the post.
 (function () {
-  var refs = document.querySelectorAll('article a.footnote');
+  var refs = document.querySelectorAll('article sup a.footnote');
   if (!refs.length) return;
   var wide = matchMedia('(min-width: 1260px)');
   var buttons = [];
 
   refs.forEach(function (ref, i) {
-    var text = document.getElementById(decodeURIComponent(ref.hash.slice(1))).querySelector('p').cloneNode(true);
-    text.querySelectorAll('.reversefootnote').forEach(function (back) { back.remove(); });
+    var footnote = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
+    if (!footnote || ref.closest('.footnotes')) return;
+    var number = ref.textContent;
 
-    var note = document.createElement('span');
+    var note = document.createElement('div');
     note.className = 'note';
     note.id = 'note-' + (i + 1);
-    note.innerHTML = '<b>' + (i + 1) + '</b>' + text.innerHTML.trim();
+    note.append.apply(note, footnote.cloneNode(true).childNodes);
+    note.querySelectorAll('.reversefootnote').forEach(function (back) {
+      var line = back.parentNode;
+      back.remove();
+      if (line !== note && !line.textContent.trim() && !line.children.length) line.remove();
+    });
+    var mark = document.createElement('b');
+    mark.textContent = number;
+    var first = note.firstElementChild;
+    (first && first.tagName === 'P' ? first : note).prepend(mark);
 
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'note-ref';
-    button.textContent = i + 1;
-    button.setAttribute('aria-label', 'Note ' + (i + 1));
+    button.textContent = number;
+    button.setAttribute('aria-label', 'Note ' + number);
     button.setAttribute('aria-controls', note.id);
     button.addEventListener('click', function () {
       note.classList.toggle('open');

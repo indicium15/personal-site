@@ -115,7 +115,9 @@ sup { line-height: 0; }
 .note-ref::after { position: absolute; inset: -14px -10px; content: ""; }
 .note-ref:hover, .note-ref.open { background: var(--wash); }
 .note { display: none; font-size: .8125rem; font-style: normal; line-height: 1.5; }
-.note b { margin-right: .4em; color: var(--head); }
+.note > b, .note > p:first-child > b:first-child { margin-right: .4em; color: var(--head); }
+.note > * { margin-bottom: .5rem; }
+.note > :last-child { margin-bottom: 0; }
 @media screen {
   .has-notes .footnotes { display: none; }
   .note.open { display: block; float: left; clear: both; width: 100%; margin: .5rem 0 .7rem; padding-left: 1rem; border-left: 2px solid var(--mark); }

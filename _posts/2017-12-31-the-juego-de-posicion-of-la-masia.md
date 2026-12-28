@@ -19,7 +19,7 @@ Collado can also move forward while attacking to turn the 3–3–4 into a 3–2
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/lamasia/1.png" alt="Thierry Henry" align="center"/></p>
 
-This playing style makes it easier for Barcelona to look for vertical progression, and indeed, that was the main source of their attacking prowess. This allowed them to traverse the pitch effectively, which either drew the press from Porto, which was then used to create space in other places, or placed attackers in dangerous positions and create chances.
+This playing style makes it easier for Barcelona to look for vertical progression, and indeed, that was the main source of their attacking prowess. This allowed them to traverse the pitch effectively, which either drew the press from Porto, which was then used to create space in other places, or placed attackers in dangerous positions and created chances.
 
 Throughout the game, Porto’s pressing on the Barca centre backs was very lax. This provided them with incentive to push up and play a high line. This has two benefits — the space between the lines reduces, allowing for more effective counterpressing, and makes it easier for progression between the lines while providing safe options for the midfielders to recycle the play.
 
