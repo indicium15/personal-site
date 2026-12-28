@@ -4,6 +4,7 @@ title:  "The Juego de Posición of La Masia"
 date:   2017-12-31 
 categories: FOOTBALL
 tags: football
+image: /assets/lamasia/1.png
 comments: true
 ---
 

@@ -3,10 +3,24 @@ layout: default
 ---
 {{ content }}
 
+<section>
+  <h2 id="projects">Projects</h2>
+  {%- for project in page.projects %}
+  {% include project.html project=project %}
+  {%- endfor %}
+</section>
+
+{% comment %} The cover is the newest post that isn't already shown as a project {% endcomment %}
+{%- assign shown = page.projects | map: "post" -%}
+{%- assign cover = nil -%}
+{%- for post in site.posts -%}
+{%- unless shown contains post.url -%}{%- assign cover = post -%}{%- break -%}{%- endunless -%}
+{%- endfor -%}
 <section data-filter>
   <h2 id="writing">Writing</h2>
   <nav aria-label="Filter by tag">
   {% include tag-list.html %}
   </nav>
-  {% include post-list.html posts=site.posts %}
+  {% if cover %}{% include cover.html post=cover %}{% endif %}
+  {% include post-list.html posts=site.posts cover=cover.url %}
 </section>

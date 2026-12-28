@@ -84,7 +84,31 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 /* Lists of posts */
 .posts { margin: 0; padding: 0; list-style: none; }
 .posts li { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); margin: 0; padding: .55rem 0; }
-.posts li[hidden] { display: none; }
+.posts li[hidden], .cover[hidden] { display: none; }
+/* Titles get a finer underline, since long ones wrap */
+.posts a, .cover h3 a, .project h3 a { text-decoration-thickness: 1px; }
+.posts a:hover, .cover h3 a:hover, .project h3 a:hover { text-decoration-thickness: 2px; }
+
+/* Large pictures: projects and the newest post on the home page, and the next
+   post at the end of each post. The words sit close under their picture. */
+.visual { display: block; }
+.visual:hover { background: none; }
+.visual img, .visual video { max-height: var(--tallest); object-fit: contain; }
+.project { margin: 1.2rem 0 2.8rem; }
+.project h3, .cover h3 { margin: .8rem 0 .2rem; }
+.project p { margin: 0; }
+.cover { margin: .8rem 0 1.6rem; }
+.cover h3 { font-size: 1.2rem; line-height: 1.35; }
+.cover p:not(.meta) { margin: .4rem 0; }
+.cover .meta { font-size: .875rem; }
+
+/* On wide screens a title in a list shows its picture beside it */
+.preview { position: absolute; top: 0; left: calc(50% + 21rem + 1.5rem); width: min(17rem, (100vw - 42rem) / 2 - 3rem); max-height: 60vh; object-fit: contain; object-position: 0 0; opacity: 0; pointer-events: none; }
+.preview.shown { opacity: 1; }
+@media (max-width: 1259px) { .preview { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .preview { transition: opacity .25s, transform .35s cubic-bezier(.3, 0, .1, 1); }
+}
 
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }
@@ -99,6 +123,15 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .meta { margin-bottom: 0; }
 .meta + .tags { margin-bottom: 1.4rem; }
 .progress { position: fixed; z-index: 1; top: 0; left: 0; width: 100%; height: 4px; background: var(--mark); transform: scaleX(0); transform-origin: 0 0; }
+/* A small square after a post's last word. Drawn as the background of an empty
+   inline box, because an inline-block could wrap onto a line of its own. */
+.end-mark { margin-left: .15em; padding-left: .55em; background: linear-gradient(var(--head), var(--head)) 0 55% / .55em .55em no-repeat; }
+.end-line { line-height: 1; }
+/* The end of a post: what to read next */
+.read-next { margin-top: 3.2rem; }
+.read-next .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; margin-bottom: .8rem; }
+.read-next h2 { margin: 0; }
+.read-next .heading a { padding: .5rem 0; font-size: .875rem; text-decoration-thickness: 1px; }
 /* Sources: a small numbered list, each publication on the line under its title */
 .sources { margin-top: 2.6rem; font-size: .875rem; line-height: 1.5; }
 .sources ol { padding-left: 2rem; }
@@ -127,8 +160,8 @@ sup { line-height: 0; }
 
 /* Images, videos and charts all fill the column and keep their proportions.
    Tall ones stop at --tallest and sit centred. site.js sets --ratio. */
-article { --tallest: max(85vh, 26rem); }
-@supports (height: 1svh) { article { --tallest: max(85svh, 26rem); } }
+main { --tallest: max(85vh, 26rem); }
+@supports (height: 1svh) { main { --tallest: max(85svh, 26rem); } }
 img, video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
 article img, article video { max-height: var(--tallest); object-fit: contain; }
 .zoom, .video { display: block; width: min(100%, var(--tallest) * var(--ratio, 9)); margin: 0 auto; }

@@ -1,0 +1,31 @@
+{%- comment -%} The end of a post: the next post on its first tag, shown large, then two more. Starts again from the newest after the oldest. A post alone on its tag gets the latest writing. {%- endcomment -%}
+{%- assign topic = page.tags | first -%}
+{%- assign related = site.tags[topic] -%}
+{%- if related.size < 2 -%}
+{%- assign topic = "" -%}
+{%- assign related = site.posts -%}
+{%- endif -%}
+{%- for post in related -%}
+{%- if post.url == page.url -%}{%- assign place = forloop.index -%}{%- endif -%}
+{%- endfor -%}
+{%- assign before = place | minus: 1 -%}
+{%- assign newer = related | slice: 0, before -%}
+{%- assign next = related | slice: place, related.size | concat: newer -%}
+{%- if next.size > 0 -%}
+<section class="read-next">
+  <div class="heading">
+    <h2>Read next</h2>
+    {%- if topic == "" %}
+    <a href="/#writing">All {{ related.size }} posts</a>
+    {%- elsif related.size > 4 %}
+    <a href="/tag/{{ topic | replace: ' ', '_' }}/">All {{ related.size }} {{ topic }} posts</a>
+    {%- endif %}
+  </div>
+  {% assign first = next | first %}
+  {% include cover.html post=first %}
+  {%- if next.size > 1 %}
+  {%- assign more = next | slice: 1, 2 %}
+  {% include post-list.html posts=more %}
+  {%- endif %}
+</section>
+{%- endif -%}

@@ -4,6 +4,7 @@ title: "Open Source Web Apps for Sports Event Tracking"
 date: 2025-07-03
 categories: PROJECTS
 tags: projects
+image: /assets/projects/tracker.jpg
 demo: https://event-tracking-jkomar.pythonanywhere.com
 comments: true
 ---

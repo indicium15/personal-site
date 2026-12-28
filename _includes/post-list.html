@@ -1,13 +1,9 @@
-{%- comment -%} Posts with the year shown once per group. Pass posts, and optionally limit and skip (a url to leave out). {%- endcomment -%}
-{%- assign shown = 0 -%}
+{%- comment -%} Posts with the year shown once per group. Pass posts, and optionally cover (the url of a post already shown large, whose row stays hidden until a tag is chosen). {%- endcomment -%}
 {%- assign last_year = "" -%}
-{%- assign max = include.limit | default: 9999 -%}
 <ul class="posts">
   {%- for post in include.posts %}
-  {%- if post.url == include.skip or shown >= max %}{% continue %}{% endif %}
-  {%- assign shown = shown | plus: 1 %}
   {%- assign year = post.date | date: "%Y" %}
-  <li data-year="{{ year }}" data-tags="{{ post.tags | join: '|' }}"><span>{% if year != last_year %}{{ year }}{% endif %}</span><a href="{{ post.url }}">{{ post.title | escape }}</a></li>
-  {%- assign last_year = year %}
+  <li data-year="{{ year }}" data-tags="{{ post.tags | join: '|' }}"{% if post.cover %} data-image="{{ post.cover }}"{% endif %}{% if post.url == include.cover %} data-cover hidden{% endif %}><span>{% if year != last_year %}{{ year }}{% endif %}</span><a href="{{ post.url }}">{{ post.title | escape }}</a></li>
+  {%- if post.url != include.cover %}{% assign last_year = year %}{% endif %}
   {%- endfor %}
 </ul>

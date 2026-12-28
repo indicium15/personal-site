@@ -41,11 +41,14 @@
   }
   var links = Array.from(writing.querySelectorAll('.tags a'));
   var rows = Array.from(writing.querySelectorAll('.posts li'));
+  var cover = writing.querySelector('.cover');
 
   function show(tag) {
     var year = '';
+    if (cover) cover.hidden = tag !== '';
     rows.forEach(function (row) {
-      row.hidden = tag !== '' && row.dataset.tags.split('|').indexOf(tag) === -1;
+      // The post shown large has a row of its own only while a tag is chosen
+      row.hidden = tag === '' ? 'cover' in row.dataset : row.dataset.tags.split('|').indexOf(tag) === -1;
       if (row.hidden) return;
       row.firstElementChild.textContent = row.dataset.year === year ? '' : row.dataset.year;
       year = row.dataset.year;
@@ -125,21 +128,24 @@
   document.documentElement.classList.add('has-notes');
 })();
 
-// Videos: a small play and pause button. Tapping the video does the same.
+// Videos: a small play and pause button. Tapping the video does the same, except
+// on the home page, where it opens the project's post. There each video also
+// loads and plays only while it is on screen.
 (function () {
   var icons = { play: 'M3 1l8 5-8 5z', pause: 'M2 1h2v10H2zM8 1h2v10H8z' };
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('article video').forEach(function (video) {
+  document.querySelectorAll('article video, .project video').forEach(function (video) {
     var name = video.getAttribute('aria-label');
     var box = document.createElement('span');
     box.className = 'video';
-    video.replaceWith(box);
+    var link = video.closest('a');
+    (link || video).replaceWith(box);
 
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'disc';
-    box.append(video, button);
+    box.append(link || video, button);
 
     function measure() {
       if (video.videoWidth) box.style.setProperty('--ratio', video.videoWidth / video.videoHeight);
@@ -152,14 +158,26 @@
       button.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + icons[action] + '"/></svg>';
       button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video' + (name ? ': ' + name : ''));
     }
+    var stopped = still; // the visitor doesn't want it to play
     function toggle() {
-      if (video.paused) video.play().catch(label);
-      else video.pause();
+      stopped = !video.paused;
+      if (stopped) video.pause();
+      else video.play().catch(label);
     }
     video.addEventListener('play', label);
     video.addEventListener('pause', label);
-    video.addEventListener('click', toggle);
+    if (!link) video.addEventListener('click', toggle);
     button.addEventListener('click', toggle);
+
+    if (link) {
+      label();
+      new IntersectionObserver(function (entries) {
+        var visible = entries[entries.length - 1].isIntersecting;
+        if (!visible) video.pause();
+        else if (!stopped) video.play().catch(label);
+      }, { threshold: .4 }).observe(video);
+      return;
+    }
 
     // Moving the element pauses it, so start again unless motion is unwanted.
     video.autoplay = !still;
@@ -346,5 +364,50 @@
         if (byKeyboard) button.focus({ preventScroll: true });
       }, { once: true });
     });
+  });
+})();
+
+// Lists of posts on wide screens: a title shows its post's picture in the margin.
+(function () {
+  var wide = matchMedia('(min-width: 1260px) and (hover: hover)');
+  document.querySelectorAll('.posts').forEach(function (list) {
+    if (list.closest('.read-next')) return;
+    var preview = document.createElement('img');
+    preview.className = 'preview';
+    preview.alt = '';
+    var current = null;
+
+    function show(event) {
+      var row = event.target.closest('li');
+      if (!wide.matches || !row || !row.dataset.image) return hide();
+      if (row === current) return;
+      current = row;
+      var next = new Image();
+      next.src = row.dataset.image;
+      next.decode().then(function () {
+        if (row !== current) return;
+        var hidden = !preview.classList.contains('shown');
+        preview.src = next.src;
+        if (!preview.isConnected) list.after(preview);
+        // Level with the title, but never past the bottom of the window
+        var box = row.getBoundingClientRect();
+        var height = preview.clientWidth * next.naturalHeight / next.naturalWidth;
+        var top = Math.max(16, Math.min(box.top, innerHeight - height - 16));
+        // Slide between titles, but don't slide in from an old place
+        if (hidden) preview.style.transition = 'none';
+        preview.style.transform = 'translateY(' + (top + scrollY) + 'px)';
+        preview.getBoundingClientRect();
+        preview.style.transition = '';
+        preview.classList.add('shown');
+      }).catch(hide);
+    }
+    function hide() {
+      current = null;
+      preview.classList.remove('shown');
+    }
+    list.addEventListener('mouseover', show);
+    list.addEventListener('focusin', show);
+    list.addEventListener('mouseleave', hide);
+    list.addEventListener('focusout', hide);
   });
 })();
