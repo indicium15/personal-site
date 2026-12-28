@@ -22,7 +22,7 @@ tags: football
 ---
 ```
 
-`categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end.
+`categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 

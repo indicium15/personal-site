@@ -4,6 +4,7 @@ title: "Breaking Down Kinnect, Our 3rd Place Entry at the Gemini 3 Hackathon"
 date: 2026-01-12
 categories: HACKATHON
 tags: hackathon
+demo: https://kinnect-sgsl.web.app/
 ---
 
 <p class="full-width">
