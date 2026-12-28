@@ -1,6 +1,7 @@
 ---
 layout: home
 title: Home
+description: AI Engineer in Singapore working on AI/ML and sports analytics projects, and writing since 2017.
 ---
 
 I'm an AI Engineer at PhillipCapital in Singapore. In my free time I work on projects in AI/ML and sports analytics. I studied Computer Science at NTU and have been writing since 2017.

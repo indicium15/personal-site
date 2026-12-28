@@ -26,6 +26,8 @@ tags: football
 
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
+The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
+
 ## Running it locally
 
 ```
