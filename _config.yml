@@ -9,19 +9,17 @@ permalink: pretty
 title: Chaitanya Jadhav
 tagline: ""
 description: ""
-url: chaitanyajadhav.com
+url: https://chaitanyajadhav.com
 baseurl: ""
 emailme: chaitanya.jadhav15@hotmail.com
-github: https://github.com/indicium15/personal-site
-#TODO - get this working someday
-# # github_username: "indicium15"
-# linkedin_username: "chaitanya-jadhav-134392191"
+github: https://github.com/indicium15
+linkedin: https://www.linkedin.com/in/chaitanya-jadhav-134392191/
 
 author:
   name: "Chaitanya Jadhav"
 
-plugins: [jekyll-paginate, jekyll-sitemap]
-paginate: 5
+plugins: [jekyll-sitemap]
+exclude: [README.md, LICENSE.md, tag_generator.py, Gemfile, Gemfile.lock, vendor]
 
 # Custom vars
 version: 2.1.0

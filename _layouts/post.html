@@ -1,41 +1,26 @@
 ---
 layout: default
 ---
-
-{% if page.lang %}
-<div class="post" lang="{{page.lang}}">
-{% else %}
-<div class="post">
-{% endif %}
+<article>
   <h1 class="post-title">{{ page.title }}</h1>
-<span class="post-date">{{ page.date | date_to_string }} - {% include read-time.html content = page.content %}</span>
-<span class="post-tags">
-  [&nbsp;
-  {% for tag in page.tags %}
-    {% capture tag_name %}{{ tag }}{% endcapture %}
-    <a class="no-underline" href="/tag/{{ tag_name | replace: ' ', '_' }}"><code class="highligher-rouge"><nobr>{{ tag_name }}</nobr></code>&nbsp;</a>    
-  {% endfor %}
-  ]
-</span>
-  {{ content }}
-</div>
-
-<div class="related">
-  <h2>Related Posts</h2>
-  <ul class="related-posts">
-    {% for post in site.related_posts limit:3 %}
-      {% if post.lang %}
-      <li lang="{{ post.lang }}">
-      {% else %}
-      <li>
-      {% endif %}
-        <h3>
-          <a href="{{ post.url }}">
-            {{ post.title }}
-            <small>{{ post.date | date_to_string }}</small>
-          </a>
-        </h3>
-      </li>
-    {% endfor %}
+  <p class="meta">{{ page.date | date_to_string }}, {% include read-time.html content=page.content %}</p>
+  <ul class="tags" aria-label="Tags">
+    {%- for tag in page.tags %}
+    <li><a href="/tag/{{ tag | replace: ' ', '_' }}/">#{{ tag }}</a></li>
+    {%- endfor %}
   </ul>
-</div>
+
+  {{ content }}
+</article>
+
+{%- assign topic = page.tags | first %}
+{%- assign related = site.tags[topic] %}
+{%- if related.size > 1 %}
+<section>
+  <h2>More {{ topic }}</h2>
+  {% include post-list.html posts=related limit=3 skip=page.url %}
+  {%- if related.size > 4 %}
+  <p><a href="/tag/{{ topic | replace: ' ', '_' }}/">All {{ related.size }} {{ topic }} posts</a></p>
+  {%- endif %}
+</section>
+{%- endif %}

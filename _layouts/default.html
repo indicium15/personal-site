@@ -1,21 +1,34 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en-us">
+<html lang="{{ page.lang | default: 'en' }}">
+{% include head.html %}
+<body>
+  {%- if page.layout == "post" %}
+  <div class="progress" aria-hidden="true"></div>
+  {%- endif %}
 
-  {% include head.html %}
+  <header class="site-header">
+    {% if page.url == "/" %}<h1 class="site-name">{% else %}<p class="site-name">{% endif %}<a href="/">{{ site.title }}</a>{% if page.url == "/" %}</h1>{% else %}</p>{% endif %}
+    <nav>
+      <a href="/about/"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About</a>
+      <a href="/assets/resume/JadhavChaitanyaDhananjay_Resume.pdf">Resume</a>
+    </nav>
+  </header>
 
-  <body>
+  <main>
+    {{ content }}
+  </main>
 
-    {% include sidebar.html %}
+  <footer class="site-footer">
+    <a href="mailto:{{ site.emailme }}">Email</a>
+    <a href="{{ site.github }}">GitHub</a>
+    <a href="{{ site.linkedin }}">LinkedIn</a>
+  </footer>
 
-    <div class="content container">
-      {{ content }}
-    </div>
-
-    <script>
-      document.querySelectorAll('.content img').forEach(function(img) {
-        if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
-      });
-    </script>
-
-  </body>
+  <script>
+    document.querySelectorAll('main img').forEach(function (img) {
+      if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+    });
+  </script>
+  <script src="/public/js/site.js"></script>
+</body>
 </html>

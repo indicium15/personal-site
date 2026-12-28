@@ -1,0 +1,12 @@
+---
+layout: default
+---
+{{ content }}
+
+<section data-filter>
+  <h2 id="writing">Writing</h2>
+  <nav aria-label="Filter by tag">
+  {% include tag-list.html %}
+  </nav>
+  {% include post-list.html posts=site.posts %}
+</section>
