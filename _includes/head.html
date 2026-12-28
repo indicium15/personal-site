@@ -72,6 +72,35 @@
       addEventListener('storage', applyTheme);
       addEventListener('pageshow', applyTheme);
     })();
+
+    // Moving between a list and a post, the title glides from one to the other.
+    // Browsers without page transitions load the page as usual.
+    (function () {
+      function glide(link, title) {
+        document.querySelectorAll('.gliding').forEach(function (el) { el.classList.remove('gliding'); });
+        var el = link || title;
+        if (el) el.classList.add('gliding');
+      }
+      function linkTo(entry) {
+        var path = entry && entry.url && new URL(entry.url).pathname;
+        return path && document.querySelector('.posts li:not([hidden]) a[href="' + CSS.escape(path) + '"]');
+      }
+      function isBack(activation) {
+        return activation.navigationType === 'traverse' && activation.from && activation.entry.index < activation.from.index;
+      }
+      addEventListener('pageswap', function (event) {
+        if (!event.viewTransition || !event.activation) return;
+        var title = document.querySelector('.post-title');
+        glide(!(title && isBack(event.activation)) && linkTo(event.activation.entry), title);
+      });
+      addEventListener('pagereveal', function (event) {
+        var activation = window.navigation && navigation.activation;
+        if (!event.viewTransition || !activation) return glide();
+        var title = document.querySelector('.post-title');
+        glide((!title || isBack(activation)) && linkTo(activation.from), title);
+        event.viewTransition.finished.then(function () { glide(); });
+      });
+    })();
   </script>
   <link rel="preload" href="/public/fonts/quattro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/public/css/site.css">

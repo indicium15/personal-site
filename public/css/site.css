@@ -27,6 +27,13 @@
   .theme-toggle span { transition: transform .35s; }
 }
 
+/* A post's title glides between the list and the top of the page */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.gliding { view-transition-name: post-title; width: fit-content; justify-self: start; }
+::view-transition-group(post-title) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+
 @font-face { font-family: Quattro; src: url(../fonts/quattro-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Quattro; src: url(../fonts/quattro-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: Quattro; src: url(../fonts/quattro-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
