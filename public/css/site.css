@@ -1,35 +1,27 @@
 /* Colours: no. 297 in Sanzo Wada's A Dictionary of Color Combinations.
    Olive Green #6b7140, Violet Blue #40456a, Yellow Orange #f99d1b.
    The page backgrounds are a pale tint and a dark shade of the olive. */
+/* Deep olive is the main scheme. head.html sets data-theme="light" for
+   visitors who have chosen light with the button in the menu. */
 :root {
-  color-scheme: light dark;
-  --bg: #f8f8f5;
-  --ink: #40456a;
-  --head: #6b7140;
-  --mark: #f99d1b;
-  --wash: #f99d1b40;
-}
-/* The dark colours appear twice: for a page that follows the device (no
-   JavaScript) and for one where head.html has set data-theme. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #30351d;
-    --ink: #eceadd;
-    --head: #c3ca8c;
-  }
-}
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"] {
   color-scheme: dark;
   --bg: #30351d;
   --ink: #eceadd;
   --head: #c3ca8c;
+  --mark: #f99d1b;
+  --wash: #f99d1b40;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f8f5;
+  --ink: #40456a;
+  --head: #6b7140;
 }
 
 /* Registered as colours so that the whole page can fade between themes */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #f8f8f5; }
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #40456a; }
-@property --head { syntax: "<color>"; inherits: true; initial-value: #6b7140; }
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #30351d; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #eceadd; }
+@property --head { syntax: "<color>"; inherits: true; initial-value: #c3ca8c; }
 @media (prefers-reduced-motion: no-preference) {
   :root { transition: --bg .35s, --ink .35s, --head .35s; }
   .theme-toggle span { transition: transform .35s; }

@@ -51,27 +51,22 @@
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
 
   <!-- CSS -->
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f8f8f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#30351d" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#30351d">
   <script>
     // Runs before the page is drawn, so the wrong colours never flash.
-    // The device's setting applies until the visitor presses the button.
+    // Everyone starts with the olive scheme until they press the button.
     (function () {
-      var device = matchMedia('(prefers-color-scheme: dark)');
       window.applyTheme = function () {
         var saved = null;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
-        var theme = saved === 'light' || saved === 'dark' ? saved : device.matches ? 'dark' : 'light';
+        var theme = saved === 'light' ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
-        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-          meta.content = theme === 'dark' ? '#30351d' : '#f8f8f5';
-        });
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#30351d' : '#f8f8f5';
         var button = document.querySelector('.theme-toggle');
         if (button) button.setAttribute('aria-pressed', theme === 'dark');
       };
       applyTheme();
-      device.addEventListener('change', applyTheme);
       addEventListener('storage', applyTheme);
       addEventListener('pageshow', applyTheme);
     })();
