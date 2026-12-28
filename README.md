@@ -24,7 +24,16 @@ tags: football
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
-Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Readers can tap any image to enlarge it.
+Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Images, videos and embedded charts fill the text column by themselves, so they need no size. Readers can tap any image to enlarge it.
+
+To add a caption:
+
+```
+<figure>
+  <img src="/assets/folder/name.png" alt="What the image shows">
+  <figcaption>The caption</figcaption>
+</figure>
+```
 
 For a short clip, use a video instead of a GIF, which is often ten times larger. The site adds the play and pause button. `poster` is a still shown until the video plays.
 

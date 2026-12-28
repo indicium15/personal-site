@@ -134,14 +134,18 @@
     var name = video.getAttribute('aria-label');
     var box = document.createElement('span');
     box.className = 'video';
-    box.style.cssText = video.style.cssText;
-    video.removeAttribute('style');
     video.replaceWith(box);
 
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'disc';
     box.append(video, button);
+
+    function measure() {
+      if (video.videoWidth) box.style.setProperty('--ratio', video.videoWidth / video.videoHeight);
+    }
+    video.addEventListener('loadedmetadata', measure);
+    measure();
 
     function label() {
       var action = video.paused ? 'play' : 'pause';
@@ -312,6 +316,12 @@
     button.setAttribute('aria-label', 'Enlarge image' + (image.alt ? ': ' + image.alt : ''));
     image.replaceWith(button);
     button.append(image);
+
+    function measure() {
+      if (image.naturalWidth) button.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight);
+    }
+    image.addEventListener('load', measure);
+    measure();
 
     button.addEventListener('click', function (event) {
       if (!image.naturalWidth) return;

@@ -125,13 +125,20 @@ sup { line-height: 0; }
   .note.open { background: var(--wash); }
 }
 
-img, video { display: block; max-width: 100%; height: auto; margin: 0 auto; }
-.zoom { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; }
-.video { position: relative; display: block; margin: 0 auto; }
-.video video { width: 100%; cursor: pointer; }
-.full-width { margin: 1.8rem 0 .8rem; }
-.full-width img:not([style]), .full-width video { width: 100%; }
-iframe { max-width: 100%; border: 0; background: #fff; }
+/* Images, videos and charts all fill the column and keep their proportions.
+   Tall ones stop at --tallest and sit centred. site.js sets --ratio. */
+article { --tallest: max(85vh, 26rem); }
+@supports (height: 1svh) { article { --tallest: max(85svh, 26rem); } }
+img, video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+article img, article video { max-height: var(--tallest); object-fit: contain; }
+.zoom, .video { display: block; width: min(100%, var(--tallest) * var(--ratio, 9)); margin: 0 auto; }
+.zoom { padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; }
+.video { position: relative; }
+.video video { cursor: pointer; }
+figure, .full-width, article iframe, p:has(> :is(img, video, .zoom, .video)) { margin: 1.8rem 0; }
+article > :is(img, video, .zoom, .video) { margin: 1.8rem auto; }
+figcaption { margin-top: .7rem; font-size: .875rem; font-style: italic; line-height: 1.5; text-align: center; }
+iframe { display: block; width: 100%; border: 0; background: #fff; }
 table { display: block; overflow-x: auto; margin-bottom: 1.1rem; border-collapse: collapse; font-size: .9rem; }
 td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text-align: left; }
 
