@@ -41,14 +41,18 @@
   }
   var links = Array.from(writing.querySelectorAll('.tags a'));
   var rows = Array.from(writing.querySelectorAll('.posts li'));
-  var cover = writing.querySelector('.cover');
+  var covers = Array.from(writing.querySelectorAll('.cover'));
 
   function show(tag) {
     var year = '';
-    if (cover) cover.hidden = tag !== '';
+    var matching = rows.filter(function (row) {
+      return tag === '' || row.dataset.tags.split('|').indexOf(tag) !== -1;
+    });
+    // The newest match is shown large, so it has no row of its own
+    var newest = matching.length && matching[0].querySelector('a').getAttribute('href');
+    covers.forEach(function (cover) { cover.hidden = cover.dataset.post !== newest; });
     rows.forEach(function (row) {
-      // The post shown large has a row of its own only while a tag is chosen
-      row.hidden = tag === '' ? 'cover' in row.dataset : row.dataset.tags.split('|').indexOf(tag) === -1;
+      row.hidden = row === matching[0] || matching.indexOf(row) === -1;
       if (row.hidden) return;
       row.firstElementChild.textContent = row.dataset.year === year ? '' : row.dataset.year;
       year = row.dataset.year;

@@ -114,7 +114,7 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }
 .tags li { margin: 0; }
-.tags a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .45em; }
+.tags a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .45em; text-decoration-thickness: 1px; }
 .tags a:hover, .tags a[aria-current] { background: linear-gradient(var(--wash), var(--wash)) center / 100% 1.9em no-repeat; }
 .tags a[aria-current] { text-decoration: none; }
 .tags a[aria-current]:not([data-tag=""])::after { content: "\2715" / ""; margin-left: .5em; }

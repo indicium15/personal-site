@@ -6,4 +6,6 @@ layout: default
 {% include tag-list.html current=page.tag %}
 </nav>
 {% assign tagged = site.tags[page.tag] %}
-{% include post-list.html posts=tagged %}
+{% assign newest = tagged | first %}
+{% include cover.html post=newest %}
+{% include post-list.html posts=tagged cover=newest.url %}

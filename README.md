@@ -27,7 +27,7 @@ tags: football
 
 The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears when the post is shown large, on the home page or under "Read next", and beside its title in lists on wide screens. To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
 
-The large post on the home page is always the newest one that isn't in the `projects` list. A small square is added after the last word of every post.
+The large post on the home page is always the newest one. When a visitor picks a tag, it is the newest with that tag. A small square is added after the last word of every post.
 
 Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Images, videos and embedded charts fill the text column by themselves, so they need no size. Readers can tap any image to enlarge it.
 

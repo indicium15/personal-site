@@ -1,8 +1,8 @@
 {%- comment -%} One post shown large: its cover, title, year and reading time. A post without a cover shows its opening words instead. With years=false the year is left out. {%- endcomment -%}
 {%- assign post = include.post -%}
-<div class="cover">
+<div class="cover" data-post="{{ post.url }}"{% if include.hidden %} hidden{% endif %}>
   {%- if post.cover %}
-  <a class="visual" href="{{ post.url }}" tabindex="-1"><img src="{{ post.cover }}" {{ post.cover | image_size }} alt=""></a>
+  <a class="visual" href="{{ post.url }}" tabindex="-1"><img src="{{ post.cover }}" {{ post.cover | image_size }}{% if include.hidden %} loading="lazy"{% endif %} alt=""></a>
   {%- endif %}
   <h3><a href="{{ post.url }}">{{ post.title | escape }}</a></h3>
   {%- if post.opening and post.cover == nil %}

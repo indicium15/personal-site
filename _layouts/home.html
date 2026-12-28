@@ -10,17 +10,22 @@ layout: default
   {%- endfor %}
 </section>
 
-{% comment %} The cover is the newest post that isn't already shown as a project {% endcomment %}
-{%- assign shown = page.projects | map: "post" -%}
-{%- assign cover = nil -%}
-{%- for post in site.posts -%}
-{%- unless shown contains post.url -%}{%- assign cover = post -%}{%- break -%}{%- endunless -%}
-{%- endfor -%}
 <section data-filter>
   <h2 id="writing">Writing</h2>
   <nav aria-label="Filter by tag">
   {% include tag-list.html %}
   </nav>
-  {% if cover %}{% include cover.html post=cover %}{% endif %}
-  {% include post-list.html posts=site.posts cover=cover.url %}
+  {%- comment %} The newest post is shown large. The newest of each tag waits, hidden, until site.js shows it for that tag. {% endcomment %}
+  {%- assign newest = site.posts | first %}
+  {% include cover.html post=newest %}
+  {%- assign covers = "|" | append: newest.url | append: "|" %}
+  {%- for tag in site.tags %}
+  {%- assign post = tag[1] | first %}
+  {%- assign key = "|" | append: post.url | append: "|" %}
+  {%- unless covers contains key %}
+  {%- assign covers = covers | append: key %}
+  {% include cover.html post=post hidden=true %}
+  {%- endunless %}
+  {%- endfor %}
+  {% include post-list.html posts=site.posts cover=newest.url %}
 </section>
