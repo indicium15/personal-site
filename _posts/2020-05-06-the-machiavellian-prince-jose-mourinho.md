@@ -6,12 +6,12 @@ categories: FOOTBALL
 tags: football
 comments: true
 sources:
-  - title: "Zlatan Ibrahimovic and 5 Other Players Who Love Jose Mourinho"
-    from: Bleacher Report
-    url: https://bleacherreport.com/articles/2022751-zlatan-ibrahimovic-and-5-other-players-who-love-jose-mourinho
   - title: "Mourinho: Lots of poets in football, but poets don't win titles"
     from: Goal
     url: https://www.goal.com/en-sg/news/mourinho-lots-of-poets-in-football-but-poets-dont-win-titles/1csgj1h77nzul1gxpu26ywcg9n
+  - title: "Zlatan Ibrahimovic and 5 Other Players Who Love Jose Mourinho"
+    from: Bleacher Report
+    url: https://bleacherreport.com/articles/2022751-zlatan-ibrahimovic-and-5-other-players-who-love-jose-mourinho
   - from: New Statesman, 19 December 2005
     url: https://web.archive.org/web/20070331113408/http://www.newstatesman.com/200512190026
 ---
@@ -42,7 +42,7 @@ The portrait of Mourinho – his love of winning, charisma and shrewd nature –
 
 One can draw parallels between Mourinho and Machiavelli’s rejection of conventional wisdom. They both see themselves as pragmatists in a world of idealists.
 
-> There are lots of poets in football, but poets, they don’t win titles.
+> There are lots of poets in football, but poets, they don’t win titles.[^poets]
 
 
 Machiavelli was also a proponent of the belief that coercion creates legality – to keep yourself on the throne, it is better to rule with fear than affection. When Mourinho confronts his players, or challenges them to prove him wrong, he sees it as an unorthodox form of motivation. His previous feuds have also shown that he does not feel the need to be on good terms with his players. Rather, it is his responsibility to get the best out of them, even if it requires unconventional methods. 
@@ -52,3 +52,5 @@ Mourinho would agree with Machiavelli’s principle of virtù, which is explaine
 > We knew where we were better than them, we tried to kill their good qualities and exploit their weaknesses.
 
 Are Mourinho and Machiavelli similar? Yes. He’s agreed with this himself, but he states that he is not completely Machiavellian. For there are two Mourinhos – while one is antagonistic and at times insufferable, the Mourinho in private has an extraordinary capacity for hard work and loyalty. It is important to keep this distinction in mind.
+
+[^poets]: {% include source.html n=1 %}

@@ -35,6 +35,16 @@ sources:
 
 Keep the quotes around titles, because a colon in an unquoted title breaks the build.
 
+To add a side note, use a Markdown footnote. It shows in the margin on wide screens and opens when its number is tapped on small ones.
+
+```
+My Extended Essay[^essay] was centered around...
+
+[^essay]: A 4000-word research paper that I wrote while doing the IB Diploma.
+```
+
+To point a side note at an entry in `sources`, write `[^name]: {% include source.html n=1 %}`, where `n` is its place in the list.
+
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
 The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.

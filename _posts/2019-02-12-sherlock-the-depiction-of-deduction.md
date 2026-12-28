@@ -26,7 +26,7 @@ sources:
     url: https://www.raindance.org/direct-like-sherlock/
 ---
 
-My Extended Essay (a 4000-word research paper that I wrote while doing the IB Diploma) was centered around the use of stream of consciousness in The Sound and the Fury. It’s a literary technique that aims to describe a character’s thoughts, emotions, and reactions in one continuous flow, in essence, giving readers insight into a character’s mind – how and why they think and feel.
+My Extended Essay[^essay] was centered around the use of stream of consciousness in The Sound and the Fury. It’s a literary technique that aims to describe a character’s thoughts, emotions, and reactions in one continuous flow, in essence, giving readers insight into a character’s mind – how and why they think and feel.
 
 <p class="full-width no-margin"><img src="{{'/'|relative_url}}assets/sherlock/sherlock-mind-palace.jpg" alt="Sherlock Holmes (Benedict Cumberbatch)" align="center"/></p>
 
@@ -60,6 +60,9 @@ A concept thoroughly explored throughout the show is Sherlock’s “Mind Palace
 What really highlights his abilities, however, is when we’re brought into the perspective of his subconscious, which allows us to see the extent to which he can visualize things – whether it be his mind palace or various crime scenes. His subconscious creates such a meticulous image that he can use for detailed investigation.
 <p class="full-width no-margin"><img src="{{'/'|relative_url}}assets/sherlock/sherlock-shot-by-mary.gif" alt="Sherlock being shot by Mary" align="center"/></p>
 
-For example, when he was shot by Mary, before he blacked out, he had to decide if he had to fall forward or backward to maximize his chances of survival. Using the model of the room his mind had made, he gathered enough information (such as determining that the bullet did not pass through the body since he didn’t hear the glass behind him breaking) to fall backward.
+For example, when he was shot by Mary, before he blacked out, he had to decide if he had to fall forward or backward to maximize his chances of survival. Using the model of the room his mind had made, he gathered enough information[^bullet] to fall backward.
 
 Features like this, in my opinion, really set apart this iteration of Sherlock from the rest – for a character that has been (rightfully) glorified throughout his portrayals, it was refreshing to see a depiction that’s more tangible – easier to be on the same page with, and someone who also has his own clearly defined flaws. Four seasons of Sherlock have been a treat to watch – and analyze.
+
+[^essay]: A 4000-word research paper that I wrote while doing the IB Diploma.
+[^bullet]: Such as determining that the bullet did not pass through the body since he didn’t hear the glass behind him breaking.

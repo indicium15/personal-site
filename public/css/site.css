@@ -100,6 +100,24 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .sources li { margin-bottom: .7rem; padding-left: .3rem; }
 .sources li::marker { color: var(--head); }
 .sources span { display: block; }
+/* Side notes: written as footnotes in Markdown. site.js puts each one in the
+   margin on wide screens, and behind its number on small ones. */
+.footnotes { margin-top: 2.6rem; font-size: .875rem; }
+sup { line-height: 0; }
+.note-ref { position: relative; padding: 0 .2em; border: 0; background: none; color: var(--head); font: inherit; font-weight: 700; line-height: 1; text-decoration: underline var(--mark) 2px; text-underline-offset: .2em; cursor: pointer; }
+.note-ref::after { position: absolute; inset: -14px -10px; content: ""; }
+.note-ref:hover, .note-ref.open { background: var(--wash); }
+.note { display: none; font-size: .8125rem; font-style: normal; line-height: 1.5; }
+.note b { margin-right: .4em; color: var(--head); }
+@media screen {
+  .has-notes .footnotes { display: none; }
+  .note.open { display: block; float: left; clear: both; width: 100%; margin: .5rem 0 .7rem; padding-left: 1rem; border-left: 2px solid var(--mark); }
+}
+@media screen and (min-width: 1260px) {
+  .note, .note.open { --width: min(17rem, (100vw - 42rem) / 2 - 3rem); display: block; float: right; clear: right; width: var(--width); margin: .25rem calc(-2rem - var(--width)) 1.2rem 0; padding: 0; border: 0; }
+  .note.open { background: var(--wash); }
+}
+
 img, video { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .full-width { margin: 1.8rem 0 .8rem; }
 .full-width img:not([style]), .full-width video { width: 100%; }

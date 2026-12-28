@@ -11,7 +11,9 @@
 {% if page.description and page.description != '' %}
   {% assign og_description = page.description %}
 {% elsif page.layout == 'post' %}
-  {% assign og_description = page.content | strip_html | normalize_whitespace | truncate: 160 %}
+  {% comment %} Leave the side note numbers out {% endcomment %}
+  {% capture og_text %}{% assign parts = page.content | split: '<sup' %}{% for part in parts %}{{ part | split: '</sup>' | last }}{% endfor %}{% endcapture %}
+  {% assign og_description = og_text | strip_html | normalize_whitespace | truncate: 160 %}
 {% else %}
   {% assign og_description = site.title %}
 {% endif %}

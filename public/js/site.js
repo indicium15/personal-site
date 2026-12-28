@@ -61,3 +61,48 @@
     show(event.state && event.state.tag || '');
   });
 })();
+
+// Side notes: put each footnote beside its number. Without JavaScript they stay at the end of the post.
+(function () {
+  var refs = document.querySelectorAll('article a.footnote');
+  if (!refs.length) return;
+  var wide = matchMedia('(min-width: 1260px)');
+  var buttons = [];
+
+  refs.forEach(function (ref, i) {
+    var text = document.getElementById(decodeURIComponent(ref.hash.slice(1))).querySelector('p').cloneNode(true);
+    text.querySelectorAll('.reversefootnote').forEach(function (back) { back.remove(); });
+
+    var note = document.createElement('span');
+    note.className = 'note';
+    note.id = 'note-' + (i + 1);
+    note.innerHTML = '<b>' + (i + 1) + '</b>' + text.innerHTML.trim();
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'note-ref';
+    button.textContent = i + 1;
+    button.setAttribute('aria-label', 'Note ' + (i + 1));
+    button.setAttribute('aria-controls', note.id);
+    button.addEventListener('click', function () {
+      note.classList.toggle('open');
+      button.classList.toggle('open');
+      label();
+    });
+
+    ref.parentNode.after(note);
+    ref.replaceWith(button);
+    buttons.push(button);
+  });
+
+  // In the margin a note is always visible, so there is nothing to expand.
+  function label() {
+    buttons.forEach(function (button) {
+      if (wide.matches) button.removeAttribute('aria-expanded');
+      else button.setAttribute('aria-expanded', button.classList.contains('open'));
+    });
+  }
+  wide.addEventListener('change', label);
+  label();
+  document.documentElement.classList.add('has-notes');
+})();

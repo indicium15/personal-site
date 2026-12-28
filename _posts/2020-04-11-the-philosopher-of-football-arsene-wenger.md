@@ -6,12 +6,12 @@ categories: FOOTBALL
 tags: football
 comments: true
 sources:
-  - title: "Wenger: Football has a responsibility to entertain"
-    from: eir sport
-    url: https://www.eirsport.ie/wenger-football-has-a-responsibility-to-entertain
   - title: "Creativity, Beauty and Ethics in the Philosophy of Nikolai Berdyaev"
     from: ResearchGate
     url: https://www.researchgate.net/publication/290606406_Creativity_Beauty_and_Ethics_in_the_Philosophy_of_Nikolai_Berdyaev
+  - title: "Wenger: Football has a responsibility to entertain"
+    from: eir sport
+    url: https://www.eirsport.ie/wenger-football-has-a-responsibility-to-entertain
   - title: "The Socratic Method: What it is and How to Use it in the Classroom"
     from: Tomorrow's Professor, Stanford University
     url: https://tomprof.stanford.edu/posting/810
@@ -31,9 +31,9 @@ Wenger always wanted his teams to play with creativity and freedom, unwavering w
 
 > “Only he who is free, creates.”
 
-Berdyaev’s definition of creativity transcends most conventional definitions – not creating artefacts, but rather, he postulates that it is the bridge between God and man itself. For him, creativity can transcend the physical world and move into the spiritual world. Just as God made something from nothing, humans, by extension, can bring something unique into this world using materials found around us. 
+Berdyaev’s definition of creativity transcends most conventional definitions – not creating artefacts, but rather, he postulates that it is the bridge between God and man itself.[^berdyaev] For him, creativity can transcend the physical world and move into the spiritual world. Just as God made something from nothing, humans, by extension, can bring something unique into this world using materials found around us. 
 
-They would also agree on why creativity is important. Wenger looked to play attacking, expansive football because he believed that the sport had “a responsibility to entertain”. This is because football is the sport of the middle class, who flock to stadiums on weekends to escape the monotony of their daily lives. 
+They would also agree on why creativity is important. Wenger looked to play attacking, expansive football because he believed that the sport had “a responsibility to entertain”.[^entertain] This is because football is the sport of the middle class, who flock to stadiums on weekends to escape the monotony of their daily lives. 
 
 > That is basically what I tried to do – to give people an experience in life that is not everyday.
 
@@ -47,8 +47,12 @@ His coaching style, however, was even more uncommon. While other coaches looked 
 
 > “Religiously, it is said that God created man. I am only a guide. I allow others to express what they have in them. I have not created anything. I am a facilitator of what is beautiful in man.”
 
-The role of the “facilitator” in player development and coaching is similar to the role of Socrates in his lectures with students. The Socratic method of question and answer involves a dialogue between the teacher and the student. However, what makes this dialogue unique is that there is no predetermined outline for the dialogue, no stipulated endpoint, and there is equal impetus on the teacher and the student to propel the discussion. 
+The role of the “facilitator” in player development and coaching is similar to the role of Socrates in his lectures with students. The Socratic method of question and answer involves a dialogue between the teacher and the student.[^socratic] However, what makes this dialogue unique is that there is no predetermined outline for the dialogue, no stipulated endpoint, and there is equal impetus on the teacher and the student to propel the discussion. 
 
 I find that there are similar aspects between the Socratic dialogue and coaching players – in the sense that players need to be able to account for themselves. Coaching is also a two-way process in terms of learning, and the coach also must be open to learning something himself. Wenger as a coach was not aloof – rather, he operated on a system of mutual respect. If he ever entered the field of education, I could see Wenger using this system a lot to educate his students.
 
 It was interesting to see how some principles of philosophers translate to the beliefs of football coaches, and how easy it was to find parallels between the two despite the very different nature of these fields. I’ll definitely be exploring this topic more in the future.
+
+[^berdyaev]: {% include source.html n=1 %}
+[^entertain]: {% include source.html n=2 %}
+[^socratic]: {% include source.html n=3 %}
