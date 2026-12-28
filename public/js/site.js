@@ -131,6 +131,7 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll('article video').forEach(function (video) {
+    var name = video.getAttribute('aria-label');
     var box = document.createElement('span');
     box.className = 'video';
     box.style.cssText = video.style.cssText;
@@ -145,7 +146,7 @@
     function label() {
       var action = video.paused ? 'play' : 'pause';
       button.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + icons[action] + '"/></svg>';
-      button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video: ' + video.getAttribute('aria-label'));
+      button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video' + (name ? ': ' + name : ''));
     }
     function toggle() {
       if (video.paused) video.play().catch(label);
@@ -178,7 +179,7 @@
 
   // As large as the window allows. Narrow windows get up to two and a half
   // screens of width, because charts are unreadable at the width of a phone.
-  function open(image) {
+  function open(image, event) {
     var ratio = image.naturalWidth / image.naturalHeight;
     if (!ratio) return;
     var narrow = innerWidth < 700;
@@ -193,8 +194,13 @@
     if (!narrow) width = Math.max(width, Math.min(image.clientWidth * 1.5, innerWidth - 32));
     large.style.width = width + 'px';
     viewer.setAttribute('aria-label', image.alt || 'Image');
+
+    // Show the part that was tapped, or the middle when opened by keyboard.
+    var box = image.getBoundingClientRect();
+    var x = event.detail ? (event.clientX - box.left) / box.width : .5;
+    var y = event.detail ? (event.clientY - box.top) / box.height : 0;
     viewer.showModal();
-    viewer.scrollTo((viewer.scrollWidth - viewer.clientWidth) / 2, 0);
+    viewer.scrollTo(x * width - viewer.clientWidth / 2, y * width / ratio - viewer.clientHeight / 2);
   }
 
   images.forEach(function (image) {
@@ -202,9 +208,9 @@
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'zoom';
-    button.setAttribute('aria-label', 'Enlarge image: ' + image.alt);
+    button.setAttribute('aria-label', 'Enlarge image' + (image.alt ? ': ' + image.alt : ''));
     image.replaceWith(button);
     button.append(image);
-    button.addEventListener('click', function () { open(image); });
+    button.addEventListener('click', function (event) { open(image, event); });
   });
 })();
