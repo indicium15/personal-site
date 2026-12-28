@@ -1,3 +1,14 @@
+// Light and dark button. The choice is remembered on this device; applyTheme is in head.html.
+(function () {
+  var button = document.querySelector('.theme-toggle');
+  applyTheme();
+  button.addEventListener('click', function () {
+    var theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', theme); } catch (e) {}
+    applyTheme();
+  });
+})();
+
 // Reading progress on posts: full when the end of the article reaches the bottom of the window.
 (function () {
   var bar = document.querySelector('.progress');
