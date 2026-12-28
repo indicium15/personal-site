@@ -129,9 +129,13 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .end-line { line-height: 1; }
 /* The end of a post: what to read next */
 .read-next { margin-top: 3.2rem; }
-.read-next .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; margin-bottom: .8rem; }
-.read-next h2 { margin: 0; }
-.read-next .heading a { padding: .5rem 0; font-size: .875rem; text-decoration-thickness: 1px; }
+.read-next h2 { margin: 0 0 .8rem; }
+/* The arrow after the last row's link, which opens the full list */
+.all svg { width: .875em; height: .625em; margin-left: .6em; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .all svg { transition: transform .2s ease-out; }
+  .all a:is(:hover, :active, :focus-visible) svg { transform: translateX(.35em); }
+}
 /* Sources: a small numbered list, each publication on the line under its title */
 .sources { margin-top: 2.6rem; font-size: .875rem; line-height: 1.5; }
 .sources ol { padding-left: 2rem; }

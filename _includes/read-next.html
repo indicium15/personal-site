@@ -13,19 +13,16 @@
 {%- assign next = related | slice: place, related.size | concat: newer -%}
 {%- if next.size > 0 -%}
 <section class="read-next">
-  <div class="heading">
-    <h2>Read next</h2>
-    {%- if topic == "" %}
-    <a href="/#writing">All {{ related.size }} posts</a>
-    {%- elsif related.size > 4 %}
-    <a href="/tag/{{ topic | replace: ' ', '_' }}/">All {{ related.size }} {{ topic }} posts</a>
-    {%- endif %}
-  </div>
+  <h2>Read next</h2>
   {% assign first = next | first %}
   {% include cover.html post=first %}
   {%- if next.size > 1 %}
   {%- assign more = next | slice: 1, 2 %}
-  {% include post-list.html posts=more %}
+  {%- assign all_url = nil %}
+  {%- if next.size > 3 %}
+  {%- if topic == "" %}{% assign all_url = "/#writing" %}{% else %}{% assign all_url = topic | replace: " ", "_" | prepend: "/tag/" | append: "/" %}{% endif %}
+  {%- endif %}
+  {% include post-list.html posts=more all_url=all_url all_topic=topic %}
   {%- endif %}
 </section>
 {%- endif -%}
