@@ -142,12 +142,27 @@ td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text
 .disc:hover::before { opacity: 1; }
 .video .disc { position: absolute; right: 2px; bottom: 2px; }
 
-/* An enlarged image. On phones it is wider than the screen and can be dragged. */
-.viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg); cursor: zoom-out; }
-.viewer[open] { display: grid; }
-.viewer img { max-width: none; margin: auto; }
-.viewer .disc { position: fixed; z-index: 1; top: 6px; right: 6px; }
-html:has(.viewer[open]) { overflow: hidden; }
+/* An enlarged image, alone on the page's colour. The page behind is hidden, not
+   just covered, because Safari shows it through its see-through bars. */
+.viewing { overflow: hidden; }
+.viewing body > :not(.viewer) { visibility: hidden; }
+.viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--bg); color: var(--ink); touch-action: none; }
+.viewer:focus { outline: none; }
+.viewer::backdrop { background: var(--bg); }
+.stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage img { grid-area: 1 / 1; max-width: none; margin: 0; cursor: zoom-in; }
+.zoomed .stage img { cursor: grab; }
+.viewer .close { position: absolute; top: 12px; right: 12px; }
+.zoom-toggle { position: absolute; bottom: 14px; left: 50%; display: flex; align-items: center; gap: .6em; min-height: 44px; padding: 0 1.1em; border: 0; border-radius: 22px; background: var(--bg); color: var(--head); font: inherit; font-size: .875rem; transform: translateX(-50%); cursor: pointer; }
+.zoom-toggle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
+.zoom-toggle span { text-decoration: underline var(--mark) 2px; text-underline-offset: .25em; }
+@media (max-height: 499px) {
+  .zoom-toggle { right: 12px; bottom: 12px; left: auto; padding: 0 16px; transform: none; }
+  .zoom-toggle span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage img.smooth { transition: transform .25s ease-out; }
+}
 
 /* Code, in the fixed-width sibling of the main typeface */
 code, pre { font-family: "Writer Mono", ui-monospace, monospace; }

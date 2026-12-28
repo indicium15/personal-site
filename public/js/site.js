@@ -165,43 +165,144 @@
   });
 })();
 
-// Images: tap one to enlarge it, then tap again, press Escape or use the button to close it.
+// Images: tap one to see it whole on a plain page, then tap or pinch to zoom in and drag to move.
 (function () {
   var images = document.querySelectorAll('article img');
-  if (!images.length || !window.HTMLDialogElement) return;
+  if (!images.length || !window.HTMLDialogElement || !window.PointerEvent) return;
 
   var viewer = document.createElement('dialog');
   viewer.className = 'viewer';
-  viewer.innerHTML = '<button class="disc" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></button><img alt="">';
-  var large = viewer.querySelector('img');
-  viewer.addEventListener('click', function () { viewer.close(); });
+  viewer.tabIndex = -1;
+  viewer.innerHTML =
+    '<div class="stage"><img alt="" draggable="false"></div>' +
+    '<button class="disc close" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></button>' +
+    '<button class="zoom-toggle" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path stroke-width="2"/></svg><span></span></button>';
   document.body.append(viewer);
+  var stage = viewer.querySelector('.stage');
+  var large = viewer.querySelector('img');
+  var toggle = viewer.querySelector('.zoom-toggle');
 
-  // As large as the window allows. Narrow windows get up to two and a half
-  // screens of width, because charts are unreadable at the width of a phone.
-  function open(image, event) {
-    var ratio = image.naturalWidth / image.naturalHeight;
-    if (!ratio) return;
-    var narrow = innerWidth < 700;
-    var width = Math.min(
-      Math.max(image.naturalWidth, image.clientWidth * 1.5),
-      narrow ? innerWidth * 2.5 : innerWidth - 32,
-      (innerHeight - 32) * ratio
-    );
-    large.src = image.currentSrc || image.src;
-    large.alt = image.alt;
-    // Tall images grow too, and scroll.
-    if (!narrow) width = Math.max(width, Math.min(image.clientWidth * 1.5, innerWidth - 32));
-    large.style.width = width + 'px';
-    viewer.setAttribute('aria-label', image.alt || 'Image');
+  var source, focus;      // the image in the post, and the point tapped on it (0 to 1)
+  var width, height;      // size when the whole image fits
+  var scale, x, y;        // zoom, and distance of the image's centre from the middle of the screen
+  var pointers = new Map(), moved, pinch;
 
-    // Show the part that was tapped, or the middle when opened by keyboard.
-    var box = image.getBoundingClientRect();
-    var x = event.detail ? (event.clientX - box.left) / box.width : .5;
-    var y = event.detail ? (event.clientY - box.top) / box.height : 0;
-    viewer.showModal();
-    viewer.scrollTo(x * width - viewer.clientWidth / 2, y * width / ratio - viewer.clientHeight / 2);
+  function draw(smooth) {
+    var maxX = Math.max(0, (width * scale - stage.clientWidth) / 2);
+    var maxY = Math.max(0, (height * scale - stage.clientHeight) / 2);
+    x = Math.min(maxX, Math.max(-maxX, x));
+    y = Math.min(maxY, Math.max(-maxY, y));
+    large.classList.toggle('smooth', !!smooth);
+    large.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+    var zoomed = scale > 1.01;
+    viewer.classList.toggle('zoomed', zoomed);
+    toggle.querySelector('path').setAttribute('d', zoomed ? 'M1 6h10' : 'M1 6h10M6 1v10');
+    toggle.querySelector('span').textContent = zoomed ? 'Zoom out' : 'Zoom in';
+    toggle.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
   }
+
+  // Fit the whole image beside the buttons: between them when the screen is
+  // tall, and to their left when it is short, such as a phone on its side.
+  function fit() {
+    var ratio = source.naturalWidth / source.naturalHeight;
+    var short = stage.clientHeight < 500;
+    width = Math.min(
+      Math.max(source.naturalWidth, source.clientWidth) * 1.5,
+      stage.clientWidth - (short ? 120 : 16),
+      (stage.clientHeight - (short ? 16 : 136)) * ratio
+    );
+    height = width / ratio;
+    large.style.width = width + 'px';
+    large.style.height = height + 'px';
+    scale = 1;
+    x = y = 0;
+    draw();
+  }
+
+  // Zoom while keeping the point px, py (from the middle of the screen) in place.
+  function zoomAt(next, px, py, smooth) {
+    next = Math.min(8, Math.max(1, next));
+    x = px - (px - x) * next / scale;
+    y = py - (py - y) * next / scale;
+    scale = next;
+    draw(smooth);
+  }
+  function switchZoom(px, py) {
+    if (scale > 1.01) zoomAt(1, 0, 0, true);
+    else zoomAt(Math.min(3.5, Math.max(2, source.naturalWidth / width)), px, py, true);
+  }
+  function fromMiddle(event) {
+    var box = stage.getBoundingClientRect();
+    return { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 };
+  }
+
+  stage.addEventListener('pointerdown', function (event) {
+    if (event.button) return;
+    stage.setPointerCapture(event.pointerId);
+    if (!pointers.size) moved = 0;
+    pointers.set(event.pointerId, fromMiddle(event));
+    pinch = null;
+  });
+  stage.addEventListener('pointermove', function (event) {
+    var last = pointers.get(event.pointerId);
+    if (!last) return;
+    var now = fromMiddle(event);
+    pointers.set(event.pointerId, now);
+    moved += Math.abs(now.x - last.x) + Math.abs(now.y - last.y);
+    if (pointers.size === 1) {
+      if (moved < 8) return;
+      x += now.x - last.x;
+      y += now.y - last.y;
+      draw();
+    } else if (pointers.size === 2) {
+      moved = Infinity;
+      var both = Array.from(pointers.values());
+      var next = {
+        gap: Math.hypot(both[0].x - both[1].x, both[0].y - both[1].y) || 1,
+        x: (both[0].x + both[1].x) / 2,
+        y: (both[0].y + both[1].y) / 2
+      };
+      if (pinch) {
+        x += next.x - pinch.x;
+        y += next.y - pinch.y;
+        zoomAt(scale * next.gap / pinch.gap, next.x, next.y);
+      }
+      pinch = next;
+    }
+  });
+  function lift(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    pinch = null;
+    if (event.type !== 'pointerup' || pointers.size || moved >= 8) return;
+    var at = fromMiddle(event);
+    var onImage = Math.abs(at.x - x) <= width * scale / 2 && Math.abs(at.y - y) <= height * scale / 2;
+    if (onImage) switchZoom(at.x, at.y);
+    else viewer.close();
+  }
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('wheel', function (event) {
+    event.preventDefault();
+    var at = fromMiddle(event);
+    if (event.ctrlKey) return zoomAt(scale * Math.exp(-event.deltaY / 100), at.x, at.y);
+    x -= event.deltaX;
+    y -= event.deltaY;
+    draw();
+  }, { passive: false });
+
+  toggle.addEventListener('click', function () {
+    switchZoom((focus.x - .5) * width, (focus.y - .5) * height);
+  });
+  viewer.addEventListener('keydown', function (event) {
+    var step = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    x += step[0];
+    y += step[1];
+    draw(true);
+  });
+  viewer.querySelector('.close').addEventListener('click', function () { viewer.close(); });
+  addEventListener('resize', function () { if (viewer.open) fit(); });
 
   images.forEach(function (image) {
     if (image.closest('a')) return;
@@ -211,6 +312,29 @@
     button.setAttribute('aria-label', 'Enlarge image' + (image.alt ? ': ' + image.alt : ''));
     image.replaceWith(button);
     button.append(image);
-    button.addEventListener('click', function (event) { open(image, event); });
+
+    button.addEventListener('click', function (event) {
+      if (!image.naturalWidth) return;
+      var box = image.getBoundingClientRect();
+      var byKeyboard = !event.detail;
+      source = image;
+      focus = byKeyboard ? { x: .5, y: .5 } : { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+      large.src = image.currentSrc || image.src;
+      large.alt = image.alt;
+      viewer.setAttribute('aria-label', image.alt || 'Image');
+      pointers.clear();
+      document.documentElement.classList.add('viewing');
+      viewer.showModal();
+      // Focus the view itself, so no outline is drawn on a button until Tab is pressed.
+      viewer.focus();
+      fit();
+      viewer.addEventListener('close', function () {
+        document.documentElement.classList.remove('viewing');
+        // Turning the phone moves the text, so go back to the image if it has left the screen.
+        var now = image.getBoundingClientRect();
+        if (now.bottom < 0 || now.top > innerHeight) image.scrollIntoView({ block: 'center' });
+        if (byKeyboard) button.focus({ preventScroll: true });
+      }, { once: true });
+    });
   });
 })();
