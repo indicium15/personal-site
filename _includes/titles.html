@@ -1,6 +1,7 @@
-{%- comment -%} Posts as a list of titles, each with its picture. {%- endcomment -%}
+{%- comment -%} Posts as a list of titles, each with its picture. Pass projects, the projects shown on the same page, so that their posts are not shown twice. {%- endcomment -%}
 <ul class="titles" aria-label="Writing">
   {%- for post in include.posts %}
-  {% include title-row.html url=post.url title=post.title tags=post.tags image=post.cover opening=post.opening %}
+  {%- assign project = include.projects | where: "post", post.url | first %}
+  {% include title-row.html url=post.url title=post.title tags=post.tags project=project image=post.cover opening=post.opening %}
   {%- endfor %}
 </ul>

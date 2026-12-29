@@ -45,6 +45,8 @@ For a short clip, use a video instead of a GIF, which is often ten times larger.
 <video src="/assets/folder/clip.mp4" poster="/assets/folder/clip.jpg" aria-label="What the clip shows" autoplay loop muted playsinline></video>
 ```
 
+Code samples longer than 15 lines fold by themselves, with a button that shows the rest.
+
 To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
 
 ```
@@ -71,6 +73,8 @@ Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once 
 The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
 
 ## Projects on the home page
+
+A project's post isn't listed a second time under Writing. It shows there once one of its tags is tapped.
 
 Each entry in the `projects` list in `index.md` looks like this:
 
