@@ -76,7 +76,7 @@ Each entry in the `projects` list in `index.md` looks like this:
 
 ```
   - name: Kinnect
-    note: 3rd of 200 teams, Gemini 3 Hackathon
+    note: Speech or text to Singapore Sign Language
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4

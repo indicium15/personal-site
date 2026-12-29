@@ -69,12 +69,11 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 
 /* Header */
 .site-header { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-bottom: 2.6rem; padding-top: clamp(20px, 7vh, 96px); }
-.site-header nav { display: flex; flex-wrap: wrap; column-gap: 1.3rem; }
 .site-header a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-name { margin: 0 auto 0 0; font-weight: 700; }
 .site-name a { text-decoration: none; }
 
-/* Email, GitHub, LinkedIn and the light and dark button. Each can be tapped
+/* Resume, email, GitHub, LinkedIn and the light and dark button. Each can be tapped
    well outside its drawing; the row's outer edges line up with the drawings. */
 .icons { --tap: 44px; display: flex; margin: 0 calc((18px - var(--tap)) / 2); }
 .icons a, .theme-toggle { justify-content: center; width: var(--tap); height: 44px; }
@@ -88,18 +87,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .theme-toggle span { width: 18px; height: 18px; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .theme-toggle:hover span { outline: 5px solid var(--wash); }
 [data-theme="dark"] .theme-toggle span { transform: rotate(180deg); }
-/* On phones the icons move closer together so that the header stays on one line.
-   On the narrowest, the resume goes under the name instead. */
-@media (max-width: 30rem) {
-  .site-header { justify-content: space-between; column-gap: 8px; }
-  .site-name { margin: 0; }
-  .icons { --tap: clamp(30px, 26vw - 70px, 44px); }
-}
-@media (max-width: 23.4rem) {
-  .site-header { column-gap: 0; }
-  .site-header nav { order: 1; width: 100%; }
-  .icons { --tap: 36px; }
-}
+/* On phones the icons move closer together so that the header stays on one line */
+@media (max-width: 30rem) { .site-header { column-gap: 8px; } .icons { --tap: clamp(26px, 25vw - 56px, 44px); } }
 
 /* Lists of posts */
 .posts { margin: 0; padding: 0; list-style: none; }
