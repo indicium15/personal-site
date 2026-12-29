@@ -1,0 +1,10 @@
+# The books under "Reading now" on the home page, in order.
+# Finished one? Delete its lines. With no books left, the section disappears.
+
+- title: "God Emperor of Dune"
+  author: Frank Herbert
+  cover: /assets/books/god-emperor-of-dune.jpg
+
+- title: "The Brothers Karamazov"
+  author: Fyodor Dostoyevsky
+  cover: /assets/books/the-brothers-karamazov.jpg

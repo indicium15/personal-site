@@ -150,6 +150,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
   .scroll section { --side: 10rem; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); margin-left: calc(-1 * var(--side)); }
   .scroll section + section { margin-top: 4rem; }
   .scroll .side { position: sticky; top: 1rem; align-self: start; padding-top: .8rem; border: 0; }
+  .books { padding-top: 1.1rem; }
   .side .tags { flex-direction: column; align-items: flex-start; margin-bottom: 0; }
   .side .tags a { min-height: 34px; }
 }
@@ -162,9 +163,29 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
    from the bottom without changing the layout. Only transforms and opacity are
    used, because phones can do those without redrawing the page. */
 
+/* Reading now: each book stands as a spine, a strip from the middle of its cover,
+   and slides out to the whole cover. Only widths change, so the page keeps its height. */
+.shelf { --tall: 13rem; display: flex; gap: 3px; margin-bottom: .8rem; }
+.shelf button { flex: none; overflow: hidden; height: var(--tall); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shelf img { width: auto; max-width: none; height: 100%; margin: 0; }
+.shelf.closed button { width: 2.75rem; }
+.shelf.closed img { transform: translateX(-35%); opacity: .8; }
+.shelf.closed .out { width: calc(var(--tall) * var(--ratio)); }
+.shelf.closed .out img { transform: none; opacity: 1; }
+.books ul { margin: 0; padding: 0; list-style: none; }
+.books li { margin: 0; padding: .2rem 0; cursor: default; }
+.books cite { margin-right: .5em; color: var(--head); font-style: normal; }
+.books span { display: inline-block; font-size: .875rem; }
+.books .out cite { color: var(--lit); }
+@media (prefers-reduced-motion: no-preference) {
+  .shelf button { transition: width .48s cubic-bezier(.25, .1, .2, 1); }
+  .shelf img { transition: transform .48s cubic-bezier(.25, .1, .2, 1), opacity .35s; }
+}
+
 /* The browser would take moving rows for a change of layout, and scroll to make up for it */
 .settling { --sliver: .75rem; overflow-anchor: none; }
 @media (min-width: 48rem) { .settling .scroll { padding-bottom: 30vh; } } /* or a few titles share each turn of the wheel */
+.settling .scroll:has(.books) { padding-bottom: 0; } /* the books take up that room */
 /* Open pictures leave room for the titles around them */
 .settling .titles { --tallest: 55vh; }
 @supports (height: 1svh) { .settling .titles { --tallest: 55svh; } }

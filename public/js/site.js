@@ -46,7 +46,7 @@ var settling = (function () {
   var rolling = new Map(); // the pictures on their way open or closed, with their animations
 
   function parts() {
-    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .side, .titles li'))
+    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .side, .books, .titles li'))
       .filter(function (el) { return !el.hidden; });
   }
   function move(el, from, to) {
@@ -114,6 +114,8 @@ var settling = (function () {
       if (fit && row) {
         var box = row.getBoundingClientRect(), place = box.top + scrollY;
         y = Math.max(y, Math.min(place - 16, place + box.height + 16 - innerHeight));
+        // The books stay where they are, unless that takes the title off the screen
+        if (hold.matches('.books')) y = Math.min(y, place - 16);
       }
       // Enough page to stay in place, and to scroll on if there are more titles
       var rows = all.filter(function (el) { return el.matches('.titles li'); });
@@ -307,6 +309,10 @@ var titles = (function () {
     // scroll to the title above. At the top the header stays in view.
     var fit = pointed || scrollY > 0 && rows[lit] !== shown[0];
     pulled = demo = false;
+    // Someone who has scrolled all the way down is looking at the books, so the
+    // last title opens above them instead of pushing them away
+    var books = list.querySelector('.books');
+    if (books && !hold && !pointed && rows[lit] === shown[shown.length - 1] && books.getBoundingClientRect().bottom <= innerHeight) hold = books;
     var moved = settling.show(rows[lit], hold || rows[lit], false, was, fit);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = home = scrollY;
@@ -618,7 +624,7 @@ var titles = (function () {
   function finish(tag) {
     wait = 0;
     var tops = new Map();
-    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .side, .titles li');
+    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .side, .books, .titles li');
     all.forEach(function (el) {
       if (el.hidden) return;
       tops.set(el, el.getBoundingClientRect().top);
@@ -724,6 +730,53 @@ var titles = (function () {
   });
   addEventListener('popstate', function (event) {
     show(event.state && event.state.tag || '');
+  });
+})();
+
+// Reading now: point at a book, tap it or reach it with the keyboard, and it
+// slides out from its spine. Tapping it again puts it back.
+(function () {
+  var books = document.querySelector('.books');
+  if (!books) return;
+  var shelf = books.querySelector('.shelf'), mouse = null, touched = false;
+  function out(id) {
+    books.querySelectorAll('[data-book]').forEach(function (el) {
+      var on = el.dataset.book === id;
+      el.classList.toggle('out', on);
+      if (el.matches('button')) el.setAttribute('aria-expanded', on);
+    });
+  }
+  function book(event) {
+    var el = event.target.closest('[data-book]');
+    return el && el.dataset.book;
+  }
+  shelf.querySelectorAll('img').forEach(function (img) {
+    img.parentNode.style.setProperty('--ratio', img.getAttribute('width') / img.getAttribute('height') || .65);
+  });
+  out(null);
+  shelf.classList.add('closed');
+
+  books.addEventListener('pointerdown', function (event) { touched = event.pointerType !== 'mouse'; });
+  books.addEventListener('click', function (event) {
+    var id = book(event), byKey = !event.detail;
+    if (!id) return;
+    out((touched || byKey) && books.querySelector('.out[data-book="' + id + '"]') ? null : id);
+  });
+  // The page scrolling under a resting mouse doesn't count as pointing
+  addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var moved = mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
+    if (moved || !mouse) mouse = { x: event.clientX, y: event.clientY };
+    if (moved && books.contains(event.target) && book(event)) out(book(event));
+  }, { passive: true });
+  books.addEventListener('pointerleave', function (event) {
+    if (event.pointerType === 'mouse') out(null);
+  });
+  books.addEventListener('focusin', function (event) {
+    if (event.target.matches(':focus-visible')) { touched = false; out(book(event)); }
+  });
+  books.addEventListener('focusout', function (event) {
+    if (!touched && !books.contains(event.relatedTarget)) out(null);
   });
 })();
 
