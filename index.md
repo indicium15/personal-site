@@ -10,9 +10,9 @@ projects:
     shows: A robot arm sorting a table at 10 times speed, above a graph of its skills that lights up step by step. When a pick misses, the graph sends the arm back to look again.
   - name: Storytelling with DiffusionGemma
     link: https://github.com/anuragroy2001/diffusiontest
-    image: /assets/projects/loom.jpg
-    video: /assets/projects/loom.mp4
-    shows: The phrase "He rescues the princess" typed in and sent, then the story on screen rewriting itself around it
+    image: /assets/projects/storytelling.jpg
+    video: /assets/projects/storytelling.mp4
+    shows: A story on screen rewriting itself around a new phrase, "He rescues the princess", and its picture breaking into pixels and reforming to match
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
