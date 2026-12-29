@@ -99,7 +99,7 @@ The books at the bottom of the home page come from `_data/reading.yml`. Each one
   cover: /assets/books/god-emperor-of-dune.jpg
 ```
 
-Save the cover in `assets/books/`, ideally about 700 pixels tall. When the list is empty, the section disappears.
+Save the cover in `assets/books/`, ideally at least 600 pixels wide. To swap a cover, replace its file. When the list is empty, the section disappears.
 
 ## Running it locally
 

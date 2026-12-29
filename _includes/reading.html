@@ -1,20 +1,11 @@
-{%- comment -%} The books in _data/reading.yml, standing as spines. site.js slides one out when it is pointed at, tapped or reached with the keyboard. Without JavaScript the whole covers show. {%- endcomment -%}
+{%- comment -%} The books in _data/reading.yml, with their whole covers side by side. {%- endcomment -%}
 {%- if site.data.reading and site.data.reading.size > 0 %}
   <section>
   <div class="side"><h2>Reading now</h2></div>
-  <div class="books">
-    <div class="shelf">
-      {%- for book in site.data.reading %}
-      {%- if book.cover %}
-      <button type="button" data-book="{{ forloop.index }}" aria-label="Cover of {{ book.title | escape }}"><img src="{{ book.cover }}" {{ book.cover | image_size }} alt=""></button>
-      {%- endif %}
-      {%- endfor %}
-    </div>
-    <ul>
-      {%- for book in site.data.reading %}
-      <li data-book="{{ forloop.index }}"><cite>{{ book.title | escape }}</cite>{% if book.author %} <span>{{ book.author | escape }}</span>{% endif %}</li>
-      {%- endfor %}
-    </ul>
-  </div>
+  <ul class="books">
+    {%- for book in site.data.reading %}
+    <li>{% if book.cover %}<img src="{{ book.cover }}" {{ book.cover | image_size }} alt="">{% endif %}<cite>{{ book.title | escape }}</cite>{% if book.author %}<span>{{ book.author | escape }}</span>{% endif %}</li>
+    {%- endfor %}
+  </ul>
   </section>
 {%- endif %}

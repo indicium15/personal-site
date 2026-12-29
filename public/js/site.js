@@ -733,53 +733,6 @@ var titles = (function () {
   });
 })();
 
-// Reading now: point at a book, tap it or reach it with the keyboard, and it
-// slides out from its spine. Tapping it again puts it back.
-(function () {
-  var books = document.querySelector('.books');
-  if (!books) return;
-  var shelf = books.querySelector('.shelf'), mouse = null, touched = false;
-  function out(id) {
-    books.querySelectorAll('[data-book]').forEach(function (el) {
-      var on = el.dataset.book === id;
-      el.classList.toggle('out', on);
-      if (el.matches('button')) el.setAttribute('aria-expanded', on);
-    });
-  }
-  function book(event) {
-    var el = event.target.closest('[data-book]');
-    return el && el.dataset.book;
-  }
-  shelf.querySelectorAll('img').forEach(function (img) {
-    img.parentNode.style.setProperty('--ratio', img.getAttribute('width') / img.getAttribute('height') || .65);
-  });
-  out(null);
-  shelf.classList.add('closed');
-
-  books.addEventListener('pointerdown', function (event) { touched = event.pointerType !== 'mouse'; });
-  books.addEventListener('click', function (event) {
-    var id = book(event), byKey = !event.detail;
-    if (!id) return;
-    out((touched || byKey) && books.querySelector('.out[data-book="' + id + '"]') ? null : id);
-  });
-  // The page scrolling under a resting mouse doesn't count as pointing
-  addEventListener('pointermove', function (event) {
-    if (event.pointerType !== 'mouse') return;
-    var moved = mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
-    if (moved || !mouse) mouse = { x: event.clientX, y: event.clientY };
-    if (moved && books.contains(event.target) && book(event)) out(book(event));
-  }, { passive: true });
-  books.addEventListener('pointerleave', function (event) {
-    if (event.pointerType === 'mouse') out(null);
-  });
-  books.addEventListener('focusin', function (event) {
-    if (event.target.matches(':focus-visible')) { touched = false; out(book(event)); }
-  });
-  books.addEventListener('focusout', function (event) {
-    if (!touched && !books.contains(event.relatedTarget)) out(null);
-  });
-})();
-
 // Long code: only the first lines show, until the button under them is pressed.
 // Without JavaScript all of it shows.
 (function () {
