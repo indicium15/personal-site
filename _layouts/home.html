@@ -3,29 +3,23 @@ layout: default
 ---
 {{ content }}
 
-<section>
-  <h2 id="projects">Projects</h2>
-  {%- for project in page.projects %}
-  {% include project.html project=project %}
-  {%- endfor %}
-</section>
-
-<section data-filter>
-  <h2 id="writing">Writing</h2>
-  <nav aria-label="Filter by tag">
+{%- comment %} The frame holds one picture for each title below it, in the same order. site.js shows the picture of the title being read. {% endcomment %}
+<div class="scroll" data-filter>
+  <div class="frame">
+    {%- for project in page.projects %}
+    {% include slide.html url=project.post image=project.image video=project.video shows=project.shows whole=project.whole %}
+    {%- endfor %}
+    {%- for post in site.posts %}
+    {% include slide.html url=post.url image=post.cover opening=post.opening %}
+    {%- endfor %}
+  </div>
+  <ul class="titles" aria-label="Projects">
+    {%- for project in page.projects %}
+    <li><a href="{{ project.post }}">{{ project.name | escape }}</a></li>
+    {%- endfor %}
+  </ul>
+  <nav id="writing" aria-label="Filter writing by tag">
   {% include tag-list.html %}
   </nav>
-  {%- comment %} The newest post is shown large. The newest of each tag waits, hidden, until site.js shows it for that tag. {% endcomment %}
-  {%- assign newest = site.posts | first %}
-  {% include cover.html post=newest %}
-  {%- assign covers = "|" | append: newest.url | append: "|" %}
-  {%- for tag in site.tags %}
-  {%- assign post = tag[1] | first %}
-  {%- assign key = "|" | append: post.url | append: "|" %}
-  {%- unless covers contains key %}
-  {%- assign covers = covers | append: key %}
-  {% include cover.html post=post hidden=true %}
-  {%- endunless %}
-  {%- endfor %}
-  {% include post-list.html posts=site.posts cover=newest.url %}
-</section>
+  {% include titles.html posts=site.posts %}
+</div>

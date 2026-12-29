@@ -25,9 +25,9 @@ tags: football
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
-The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears when the post is shown large, on the home page or under "Read next", and beside its title in lists on wide screens. To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
+The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears above the titles on the home page while the post's title is lit, and large under "Read next". To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
 
-The large post on the home page is always the newest one. When a visitor picks a tag, it is the newest with that tag. A small square is added after the last word of every post.
+A small square is added after the last word of every post.
 
 Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Images, videos and embedded charts fill the text column by themselves, so they need no size. Readers can tap any image to enlarge it.
 
@@ -78,13 +78,12 @@ Each entry in the `projects` list in `index.md` looks like this:
 ```
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
-    text: Real-time Singapore Sign Language translation.
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4
     shows: What the picture or video shows, for screen readers
 ```
 
-`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while on screen, and stay still for visitors who have reduced motion on.
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Pictures fill the frame above the titles and lose a little at the edges. Add `whole: true` to show one uncut, on white. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
 
 ## Running it locally
 

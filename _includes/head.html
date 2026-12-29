@@ -83,7 +83,7 @@
       }
       function linkTo(entry) {
         var path = entry && entry.url && new URL(entry.url).pathname;
-        return path && document.querySelector(':is(.cover:not([hidden]) h3, .posts li:not([hidden])) a[href="' + CSS.escape(path) + '"]');
+        return path && document.querySelector(':is(.cover h3, .posts li, .titles li[data-tags]:not([hidden])) a[href="' + CSS.escape(path) + '"]');
       }
       function isBack(activation) {
         return activation.navigationType === 'traverse' && activation.from && activation.entry.index < activation.from.index;

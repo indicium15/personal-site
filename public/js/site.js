@@ -9,6 +9,11 @@
   });
 })();
 
+// The drawing on a clip's button
+function playIcon(paused) {
+  return '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + (paused ? 'M3 1l8 5-8 5z' : 'M2 1h2v10H2zM8 1h2v10H8z') + '"/></svg>';
+}
+
 // Reading progress on posts: full when the end of the article reaches the bottom of the window.
 (function () {
   var bar = document.querySelector('.progress');
@@ -26,6 +31,172 @@
   update();
 })();
 
+// Lists of titles: the title being read lights up and the frame shows its
+// picture. This only sets classes and fades pictures. The rows are never moved,
+// so scrolling stays with the browser and can't stutter.
+var titles = (function () {
+  var list = document.querySelector('.scroll');
+  if (!list) return;
+  var frame = list.querySelector('.frame');
+  var slides = Array.from(frame.children);
+  var rows = Array.from(list.querySelectorAll('.titles li'));
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var lit = -1, shown = -1, layer = 0, timer;
+  var stops = [], pinned = 0, extra = 0, end = 0, width = 0;
+  var pointed = false;  // a title is lit by the mouse or keyboard, not by scrolling
+  var held = null;      // the scroll position at which a filter lit its first title
+  var stopped = still.matches; // the visitor doesn't want clips to play
+
+  // Clips play while their title is lit, with one button for all of them
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'disc';
+  button.hidden = true;
+  if (list.querySelector('video')) frame.append(button);
+  function clip() { return shown < 0 ? null : slides[shown].querySelector('video'); }
+  function label() {
+    var video = clip();
+    button.hidden = !video;
+    if (!video) return;
+    button.innerHTML = playIcon(video.paused);
+    button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video: ' + video.getAttribute('aria-label'));
+  }
+  function play() {
+    var video = clip();
+    if (video && !stopped && onScreen) video.play().catch(label);
+  }
+  button.addEventListener('click', function () {
+    stopped = !clip().paused;
+    if (stopped) clip().pause();
+    else play();
+  });
+  frame.querySelectorAll('video').forEach(function (video) {
+    video.addEventListener('play', label);
+    video.addEventListener('pause', label);
+  });
+  var onScreen = true;
+  new IntersectionObserver(function (entries) {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    if (onScreen) play();
+    else if (clip()) clip().pause();
+  }).observe(frame);
+
+  // The new picture fades in over the old one, which stays until it is covered
+  function show(i, fade) {
+    if (i === shown) return;
+    var old = clip();
+    var next = slides[i];
+    shown = i;
+    if (old) old.pause();
+    next.style.zIndex = ++layer;
+    next.classList.add('shown');
+    frame.classList.add('ready');
+    function clean() {
+      if (i !== shown) return;
+      slides.forEach(function (slide, j) { slide.classList.toggle('shown', j === i); });
+      play();
+    }
+    label();
+    if (!fade || still.matches) return clean();
+    next.animate({ opacity: [0, 1] }, { duration: 280, easing: 'ease-out' }).onfinish = clean;
+  }
+
+  function light(i, now) {
+    if (i === lit) return;
+    if (lit >= 0) rows[lit].classList.remove('lit');
+    lit = i;
+    rows[i].classList.add('lit');
+    clearTimeout(timer);
+    if (now) return show(i, false);
+    // Wait a moment, so a quick flick doesn't flash every picture on its way
+    timer = setTimeout(function () {
+      var image = slides[i].querySelector('img');
+      var ready = image ? image.decode().catch(function () {}) : Promise.resolve();
+      ready.then(function () { if (i === lit) show(i, true); });
+    }, 90);
+  }
+
+  // Positions are read here only, never while scrolling
+  function measure() {
+    var top = function (el) { return el.getBoundingClientRect().top + scrollY; };
+    pinned = frame.offsetHeight;
+    stops = [];
+    rows.forEach(function (row, i) {
+      if (!row.hidden) stops.push({ i: i, middle: top(row) + row.offsetHeight / 2 });
+    });
+    end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    extra = Math.max(0, stops[stops.length - 1].middle - 1 - end - pinned);
+  }
+
+  // The title being read is the first one below the frame. Over the last
+  // screen of the page it is further down, so that the last title has its turn.
+  function pick() {
+    var y = Math.max(0, scrollY);
+    var last = Math.min(end, innerHeight) || 1;
+    var line = y + pinned + extra * Math.max(0, 1 - Math.max(0, end - y) / last);
+    var stop = stops.find(function (stop) { return stop.middle > line; }) || stops[stops.length - 1];
+    return stop.i;
+  }
+
+  function update() {
+    if (held !== null && Math.abs(scrollY - held) < 40) return;
+    held = null;
+    if (pointed && document.activeElement.matches('.titles a:focus-visible')) return;
+    pointed = false;
+    light(pick());
+  }
+  function layout() {
+    measure();
+    if (!pointed && held === null) light(pick(), true);
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', function () {
+    // A phone's address bar changes the height while scrolling. Ignore that.
+    if (innerWidth === width) return;
+    width = innerWidth;
+    layout();
+  });
+  addEventListener('load', layout);
+  if (document.fonts) document.fonts.ready.then(layout);
+
+  // Pointing at a title or reaching it with the keyboard lights it too. Titles
+  // passing under a resting mouse don't count.
+  var mouse = '';
+  list.addEventListener('pointermove', function (event) {
+    var at = event.clientX + ' ' + event.clientY;
+    if (event.pointerType !== 'mouse' || at === mouse) return;
+    mouse = at;
+    var row = event.target.closest('.titles li');
+    if (!row) return;
+    pointed = true;
+    light(rows.indexOf(row));
+  });
+  list.addEventListener('focusin', function (event) {
+    if (!event.target.matches('.titles a:focus-visible')) return;
+    pointed = true;
+    light(rows.indexOf(event.target.parentNode));
+  });
+
+  width = innerWidth;
+  layout();
+
+  // Show only the posts with a tag, or all of them, and light the newest
+  return function (tag, tapped) {
+    var y = scrollY;
+    var parts = rows.filter(function (row) { return row.dataset.tags !== undefined; });
+    parts.forEach(function (row) { row.hidden = tag !== '' && row.dataset.tags.split('|').indexOf(tag) === -1; });
+    // Keep the page long enough that the tags don't move under the finger
+    list.style.minHeight = '';
+    var missing = y + innerHeight - document.documentElement.scrollHeight;
+    if (tapped && missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
+    if (tapped) scrollTo(0, y);
+    pointed = false;
+    held = tapped ? y : null;
+    measure();
+    light(tapped ? rows.indexOf(parts.find(function (row) { return !row.hidden; })) : pick());
+  };
+})();
+
 // Home page: filter the writing list in place. Without JavaScript the same
 // links open the tag pages, and the address always matches what is shown.
 (function () {
@@ -40,27 +211,13 @@
     return;
   }
   var links = Array.from(writing.querySelectorAll('.tags a'));
-  var rows = Array.from(writing.querySelectorAll('.posts li'));
-  var covers = Array.from(writing.querySelectorAll('.cover'));
 
-  function show(tag) {
-    var year = '';
-    var matching = rows.filter(function (row) {
-      return tag === '' || row.dataset.tags.split('|').indexOf(tag) !== -1;
-    });
-    // The newest match is shown large, so it has no row of its own
-    var newest = matching.length && matching[0].querySelector('a').getAttribute('href');
-    covers.forEach(function (cover) { cover.hidden = cover.dataset.post !== newest; });
-    rows.forEach(function (row) {
-      row.hidden = row === matching[0] || matching.indexOf(row) === -1;
-      if (row.hidden) return;
-      row.firstElementChild.textContent = row.dataset.year === year ? '' : row.dataset.year;
-      year = row.dataset.year;
-    });
+  function show(tag, tapped) {
     links.forEach(function (link) {
       if (link.dataset.tag === tag) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    titles(tag, tapped);
   }
 
   writing.addEventListener('click', function (event) {
@@ -69,7 +226,7 @@
     event.preventDefault();
     var clear = link.hasAttribute('aria-current') || link.dataset.tag === '';
     var tag = clear ? '' : link.dataset.tag;
-    show(tag);
+    show(tag, true);
     history.pushState({ tag: tag }, '', clear ? '/' : link.getAttribute('href'));
   });
   addEventListener('popstate', function (event) {
@@ -132,24 +289,20 @@
   document.documentElement.classList.add('has-notes');
 })();
 
-// Videos: a small play and pause button. Tapping the video does the same, except
-// on the home page, where it opens the project's post. There each video also
-// loads and plays only while it is on screen.
+// Videos in posts: a small play and pause button. Tapping the video does the same.
 (function () {
-  var icons = { play: 'M3 1l8 5-8 5z', pause: 'M2 1h2v10H2zM8 1h2v10H8z' };
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('article video, .project video').forEach(function (video) {
+  document.querySelectorAll('article video').forEach(function (video) {
     var name = video.getAttribute('aria-label');
     var box = document.createElement('span');
     box.className = 'video';
-    var link = video.closest('a');
-    (link || video).replaceWith(box);
+    video.replaceWith(box);
 
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'disc';
-    box.append(link || video, button);
+    box.append(video, button);
 
     function measure() {
       if (video.videoWidth) box.style.setProperty('--ratio', video.videoWidth / video.videoHeight);
@@ -158,30 +311,17 @@
     measure();
 
     function label() {
-      var action = video.paused ? 'play' : 'pause';
-      button.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + icons[action] + '"/></svg>';
+      button.innerHTML = playIcon(video.paused);
       button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video' + (name ? ': ' + name : ''));
     }
-    var stopped = still; // the visitor doesn't want it to play
     function toggle() {
-      stopped = !video.paused;
-      if (stopped) video.pause();
-      else video.play().catch(label);
+      if (video.paused) video.play().catch(label);
+      else video.pause();
     }
     video.addEventListener('play', label);
     video.addEventListener('pause', label);
-    if (!link) video.addEventListener('click', toggle);
+    video.addEventListener('click', toggle);
     button.addEventListener('click', toggle);
-
-    if (link) {
-      label();
-      new IntersectionObserver(function (entries) {
-        var visible = entries[entries.length - 1].isIntersecting;
-        if (!visible) video.pause();
-        else if (!stopped) video.play().catch(label);
-      }, { threshold: .4 }).observe(video);
-      return;
-    }
 
     // Moving the element pauses it, so start again unless motion is unwanted.
     video.autoplay = !still;
@@ -368,50 +508,5 @@
         if (byKeyboard) button.focus({ preventScroll: true });
       }, { once: true });
     });
-  });
-})();
-
-// Lists of posts on wide screens: a title shows its post's picture in the margin.
-(function () {
-  var wide = matchMedia('(min-width: 1260px) and (hover: hover)');
-  document.querySelectorAll('.posts').forEach(function (list) {
-    if (list.closest('.read-next')) return;
-    var preview = document.createElement('img');
-    preview.className = 'preview';
-    preview.alt = '';
-    var current = null;
-
-    function show(event) {
-      var row = event.target.closest('li');
-      if (!wide.matches || !row || !row.dataset.image) return hide();
-      if (row === current) return;
-      current = row;
-      var next = new Image();
-      next.src = row.dataset.image;
-      next.decode().then(function () {
-        if (row !== current) return;
-        var hidden = !preview.classList.contains('shown');
-        preview.src = next.src;
-        if (!preview.isConnected) list.after(preview);
-        // Level with the title, but never past the bottom of the window
-        var box = row.getBoundingClientRect();
-        var height = preview.clientWidth * next.naturalHeight / next.naturalWidth;
-        var top = Math.max(16, Math.min(box.top, innerHeight - height - 16));
-        // Slide between titles, but don't slide in from an old place
-        if (hidden) preview.style.transition = 'none';
-        preview.style.transform = 'translateY(' + (top + scrollY) + 'px)';
-        preview.getBoundingClientRect();
-        preview.style.transition = '';
-        preview.classList.add('shown');
-      }).catch(hide);
-    }
-    function hide() {
-      current = null;
-      preview.classList.remove('shown');
-    }
-    list.addEventListener('mouseover', show);
-    list.addEventListener('focusin', show);
-    list.addEventListener('mouseleave', hide);
-    list.addEventListener('focusout', hide);
   });
 })();
