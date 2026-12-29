@@ -55,7 +55,7 @@ var folding = (function () {
   var turns = [];   // the scroll positions between which one picture closes and the next opens
   var moving = [];  // the elements with an animation, and their style at each frame
   var end = 0;
-  var tapped = null; // after a tag is tapped: { at, reach }, see collapse
+  var tapped = null; // after a tag is tapped: { at, reach, until }, see plan
 
   function top(el) { // on the page, ignoring the movement
     var y = 0;
@@ -91,7 +91,7 @@ var folding = (function () {
       parts.forEach(function (part, i) {
         moved[i] -= up;
         if (part.row < 0 || part.el.dataset.tags === undefined) return;
-        extra[i] = (1 - shut[i]) * (1 - away * away * (3 - 2 * away));
+        extra[i] = (1 - shut[i]) * (1 - away);
         shut[i] += extra[i];
         up += extra[i] * part.fold;
       });
@@ -157,16 +157,31 @@ var folding = (function () {
         return { from: middle - before * share, middle: middle, to: middle + after * share };
       });
 
+      var tallest = at === undefined ? 0 : places(at).shut.reduce(function (most, shut, i) {
+        return parts[i].row < 0 || parts[i].el.dataset.tags === undefined || shut === 1 ? most : Math.max(most, parts[i].fold);
+      }, 0);
+      if (tallest) {
+        tapped = { at: at, reach: Math.max(screen * .2, tallest * .65) };
+        // The first picture opens fully before the next turn begins. Later turns
+        // make way, until one is far enough on to stay as it was.
+        var free = tapped.until = at + tapped.reach;
+        turns.forEach(function (turn) {
+          if (turn.from < at || turn.from >= free) return;
+          var late = free - turn.from;
+          turn.from += late;
+          turn.middle += late;
+          turn.to += late;
+          free = turn.to + screen * .05;
+          tapped.until = turn.to;
+        });
+        end = Math.max(end, tapped.until);
+      }
+
       // Between these positions everything moves in a straight line
       var steps = [0];
       turns.forEach(function (turn) { steps.push(turn.from, turn.to); });
       steps.push(end);
-      if (at !== undefined) {
-        var shut = places(at).shut;
-        var tallest = parts.reduce(function (most, part, i) {
-          return part.row < 0 || part.el.dataset.tags === undefined || shut[i] === 1 ? most : Math.max(most, part.fold);
-        }, 0);
-        tapped = { at: at, reach: Math.max(screen * .2, tallest * .55) };
+      if (tapped) {
         for (var n = -8; n <= 8; n++) steps.push(Math.max(0, Math.min(end, at + tapped.reach * n / 8)));
         steps.sort(function (a, b) { return a - b; });
       }
@@ -211,9 +226,9 @@ var folding = (function () {
       sheet.textContent = rules.join('\n');
     },
     // How much further the page must scroll for the posts to open, if it can't
-    missing: function () { return tapped ? tapped.at + tapped.reach - end : 0; },
+    missing: function () { return tapped ? tapped.until - Math.max(1, document.documentElement.scrollHeight - innerHeight) : 0; },
     // Whether the page has scrolled far enough from a tap for them to be open
-    opened: function (y) { return !!tapped && Math.abs(y - tapped.at) >= tapped.reach; },
+    opened: function (y) { return !!tapped && (y >= tapped.until || y <= tapped.at - tapped.reach); },
     // The visible row being read. A phone's address bar changes the length of
     // the scroll, and the browser stretches the animations to match.
     pick: function (y, length) {
@@ -222,8 +237,15 @@ var folding = (function () {
       return n < 0 ? turns.length : n;
     },
     // The scroll position at which a row has just opened, with its title about a
-    // third down the screen. Further on, a tall picture pushes the title off it.
-    open: function (n) { return n ? Math.ceil(turns[n - 1].to) : 0; },
+    // third down the screen. In a short window a tall picture can push the title
+    // off it by then, so stop while it still shows.
+    open: function (n) {
+      if (!n) return 0;
+      var i = parts.findIndex(function (part) { return part.row === n; });
+      var y = Math.ceil(turns[n - 1].to), natural = top(parts[i].el);
+      while (y > turns[n - 1].middle + 1 && natural + places(y).moved[i] - y < 16) y--;
+      return y;
+    },
     // Where everything is on the screen at scroll position y, and how much of
     // its picture each row hides. The browser itself only knows a frame later.
     // So that it never paints the frame before, everything is also held there briefly.
@@ -590,9 +612,10 @@ var titles = (function () {
       if (tapped) {
         y = folding.find(tags, place, y);
         folding.plan(shown, screen, y);
-        missing = folding.missing();
-        if (missing > 0) { // enough page to open them by scrolling
-          list.style.minHeight = list.offsetHeight + missing + 'px';
+        // Enough page to open them by scrolling. A longer page changes the plan a little.
+        for (var tries = 0; tries < 9 && folding.missing() > 0; tries++) {
+          list.style.minHeight = Math.ceil(list.offsetHeight + folding.missing()) + 'px';
+          if (tries === 8) break; // the page now has the length of the last plan
           measure();
           y = folding.find(tags, place, y);
           folding.plan(shown, screen, y);
@@ -786,6 +809,12 @@ var titles = (function () {
     mark.textContent = number;
     var first = note.firstElementChild;
     (first && first.tagName === 'P' ? first : note).prepend(mark);
+    var line = document.createElement('i');
+    line.className = 'line';
+    note.prepend(line);
+    note.addEventListener('animationend', function (event) {
+      if (event.target === note) note.classList.remove('point');
+    });
 
     var button = document.createElement('button');
     button.type = 'button';
@@ -794,15 +823,48 @@ var titles = (function () {
     button.setAttribute('aria-label', 'Note ' + number);
     button.setAttribute('aria-controls', note.id);
     button.addEventListener('click', function () {
-      note.classList.toggle('open');
+      if (wide.matches) return point(note);
       button.classList.toggle('open');
       label();
+      unroll(note, button.classList.contains('open'));
     });
 
     ref.parentNode.after(note);
     ref.replaceWith(button);
     buttons.push(button);
   });
+
+  // In the text a note unrolls from the orange line above it, and rolls back
+  // up. The text before it stays where it is.
+  function unroll(note, open) {
+    if (note.rolling) return note.rolling.forEach(function (animation) { animation.reverse(); });
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches || !note.animate;
+    if (still) return note.classList.toggle('open', open);
+    note.classList.add('open');
+    var style = getComputedStyle(note);
+    var full = { height: style.height, marginTop: style.marginTop, marginBottom: style.marginBottom, paddingTop: style.paddingTop };
+    var line = note.querySelector('.line');
+    var timing = { duration: 330, easing: 'cubic-bezier(.25, .1, .2, 1)', direction: open ? 'normal' : 'reverse', fill: 'both' };
+    note.style.overflow = 'hidden';
+    note.rolling = [
+      note.animate([{ height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '2px' }, full], timing),
+      line.animate([{ transform: 'scaleX(0)' }, { transform: 'none', offset: .6 }, { transform: 'none' }], timing)
+    ];
+    note.rolling[0].onfinish = function () {
+      var button = document.querySelector('[aria-controls="' + note.id + '"]');
+      note.classList.toggle('open', button.classList.contains('open'));
+      note.style.overflow = '';
+      note.rolling.forEach(function (animation) { animation.cancel(); });
+      note.rolling = null;
+    };
+  }
+  // In the margin it is always there. The line draws above it and it lights up
+  // for a moment, so the eye finds it.
+  function point(note) {
+    note.classList.remove('point');
+    note.offsetWidth; // start again if it is still lit
+    note.classList.add('point');
+  }
 
   // In the margin a note is always visible, so there is nothing to expand.
   function label() {
