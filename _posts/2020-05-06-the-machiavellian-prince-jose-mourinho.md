@@ -18,7 +18,10 @@ sources:
 
 Jose Mourinho became a prominent figure in the footballing world in the early 2000s at FC Porto. In his first season, he won his first Primeira Liga title with a then-record number of points. He found further success in his next season, winning the Portuguese Super Cup, Primeira Liga and his first Champions League title with a win over Monaco in 2004.
 
-<p class="full-width"><img src="https://talksport.com/wp-content/uploads/sites/5/2018/11/UnitedMourinho3.jpg" alt="Mourinho" align="center"/></p>
+<figure>
+  <img src="{{'/'|relative_url}}assets/mourinho/bench.jpg" alt="Jose Mourinho sitting on the bench with his arms folded"/>
+  <figcaption>Mourinho in Kyiv with Chelsea, October 2015. Photo: <a href="https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mourinho_-_%D0%96%D0%BE%D0%B7%D0%B5_%D0%9C%D0%BE%D1%83%D1%80%D0%B8%D0%BD%D1%8C%D1%8E_(22362930671).jpg">Aleksandr Osipov</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, resized</figcaption>
+</figure>
 
 His high-profile move to Chelsea came with a similar amount of success, with back-to-back title wins. However, what truly set him apart from his peers was his demeanor. He became a fan favorite with his entertaining press conferences, where he didn’t refrain from speaking what was on his mind, reminding people of his credentials, or attempting to get into his opponents’ heads with bizarrely creative insults. 
 
