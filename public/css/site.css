@@ -232,6 +232,21 @@ iframe { display: block; width: 100%; border: 0; background: #fff; }
 table { display: block; overflow-x: auto; margin-bottom: 1.1rem; border-collapse: collapse; font-size: .9rem; }
 td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text-align: left; }
 
+/* The expected goals pitch, in _includes/xg-pitch.html */
+.xg-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .8rem; margin: 0 0 .8rem; }
+.xg-value b { min-width: 5ch; color: var(--head); font-size: 2.4rem; line-height: 1.2; }
+@media (max-width: 30rem) { .xg-value { display: block; } .xg-value b { display: block; } }
+.xg-pitch { position: relative; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.xg-pitch svg { display: block; overflow: visible; width: 100%; fill: none; stroke: var(--head); stroke-width: 1.5; }
+.xg-pitch path { vector-effect: non-scaling-stroke; }
+.xg-pitch .xg-spot { stroke-width: 5; stroke-linecap: round; }
+.xg-pitch .xg-line { stroke: var(--mark); stroke-width: 2; }
+.xg-shot { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; touch-action: none; -webkit-touch-callout: none; cursor: grab; }
+.xg-shot::before { width: 20px; height: 20px; border: 2px solid var(--bg); border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 1.5px var(--head); content: ""; }
+.xg-shot:is(:hover, :active)::before { box-shadow: 0 0 0 1.5px var(--head), 0 0 0 8px var(--wash); }
+.xg-shot:active { cursor: grabbing; }
+.xg-shot:focus-visible { outline-offset: -6px; }
+
 /* Round buttons on videos and enlarged images: a quiet disc in a larger tap area */
 .disc { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--head); cursor: pointer; }
 .disc::before { grid-area: 1 / 1; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); opacity: .85; content: ""; }
