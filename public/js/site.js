@@ -53,7 +53,7 @@ var folding = (function () {
   document.head.append(sheet);
   var parts = [];   // everything that moves, from top to bottom
   var turns = [];   // the scroll positions between which one picture closes and the next opens
-  var moving = [];  // the elements with an animation
+  var moving = [];  // the elements with an animation, and their style at each frame
   var end = 0;
 
   function top(el) { // on the page, ignoring the movement
@@ -101,7 +101,7 @@ var folding = (function () {
     plan: function (rows, screen) {
       var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       document.documentElement.classList.add('folding');
-      moving.forEach(function (el) { animate(el); });
+      moving.forEach(function (one) { animate(one.el); });
       moving = [];
       parts = [];
       document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer').forEach(function (el) {
@@ -156,7 +156,7 @@ var folding = (function () {
           return (100 * y / end).toFixed(4) + '%{' + property(values[n]) + '}';
         }).join('') + '}');
         animate(el, name);
-        moving.push(el);
+        moving.push({ el: el, style: function (frame) { return property(value(frame)).split(':'); } });
       }
       function slide(y) { return 'transform:translate3d(0,' + y.toFixed(2) + 'px,0)'; }
       parts.forEach(function (part, i) {
@@ -193,6 +193,21 @@ var folding = (function () {
     },
     // The scroll position at which a row is fully open
     open: function (n) { return n ? (turns[n - 1].to + (turns[n] ? turns[n].from : end)) / 2 : 0; },
+    // Where everything is on the screen at scroll position y, and how much of
+    // its picture each row hides. The browser itself only knows a frame later.
+    // So that it never paints the frame before, everything is also held there briefly.
+    at: function (y) {
+      var length = document.documentElement.scrollHeight - innerHeight;
+      var frame = places(Math.min(end, y * end / (length || end)));
+      moving.forEach(function (one) {
+        var style = one.style(frame), still = {};
+        still[style[0]] = [style[1], style[1]];
+        one.el.animate(still, 80);
+      });
+      return parts.map(function (part, i) {
+        return { el: part.el, top: top(part.el) + frame.moved[i] - y, shut: part.picture ? frame.shut[i] * (part.height + 2) : 0 };
+      });
+    },
     // The scroll position nearest y that puts something at a height on the screen
     find: function (el, height, y) {
       var i = parts.findIndex(function (part) { return part.el === el; });
@@ -240,11 +255,12 @@ var settling = (function () {
   return {
     open: function () { return open; },
     // Open a row and close the last one, while hold stays where it is on the
-    // screen, or where it was: { top, y } with y the scroll position
+    // screen, or where it was: { top, y, tops } with y the scroll position and
+    // tops where everything was
     show: function (row, hold, now, was) {
-      if (row === open) return;
+      if (row === open) return false;
       var all = parts();
-      var before = all.map(function (el) { return el.getBoundingClientRect().top; });
+      var before = all.map(function (el) { return was && was.tops ? was.tops.get(el) : el.getBoundingClientRect().top; });
       var y0 = was ? was.y : scrollY;
       var held = (was ? was.top : hold.getBoundingClientRect().top) + y0;
       var list = document.querySelector('.scroll');
@@ -263,7 +279,7 @@ var settling = (function () {
       var missing = y + innerHeight + (row === rows[rows.length - 1] ? 0 : 80) - root.scrollHeight;
       if (missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
       if (Math.abs(y - scrollY) >= 1) scrollTo(0, y);
-      if (now) return;
+      if (now) return true;
       var after = all.map(function (el) { return el.getBoundingClientRect().top; });
       all.forEach(function (el, i) {
         var y = before[i] - after[i];
@@ -275,6 +291,7 @@ var settling = (function () {
         roll(last, true);
         running[running.length - 1].onfinish = function () { last.classList.remove('closing'); };
       }
+      return true;
     }
   };
 })();
@@ -390,12 +407,16 @@ var titles = (function () {
   function settle(hold, was) {
     clearTimeout(rest);
     if (touching || scrollY < 0 || !settling) return;
-    if (settling.open() === rows[lit]) return base = scrollY;
-    settling.show(rows[lit], hold || rows[lit], false, was);
+    if (settling.open() === rows[lit]) {
+      base = scrollY;
+      return;
+    }
+    var moved = settling.show(rows[lit], hold || rows[lit], false, was);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = scrollY;
     measure();
     start(lit);
+    return moved;
   }
   function waitForRest() {
     if (!settling) return;
@@ -481,18 +502,19 @@ var titles = (function () {
   list.classList.add('reading');
 
   // Show only the posts with a tag, or all of them, and light the newest
-  return function (tag, tapped) {
+  var parts = rows.filter(function (row) { return row.dataset.tags !== undefined; });
+  function leaves(row, tag) { return tag !== '' && row.dataset.tags.split('|').indexOf(tag) === -1; }
+  function apply(tag, tapped, tops) {
     var y = scrollY;
     var tags = list.querySelector('nav');
     var place = tags.getBoundingClientRect().top;
-    var parts = rows.filter(function (row) { return row.dataset.tags !== undefined; });
-    parts.forEach(function (row) { row.hidden = tag !== '' && row.dataset.tags.split('|').indexOf(tag) === -1; });
+    parts.forEach(function (row) { row.hidden = leaves(row, tag); });
     if (settling) {
       measure();
       pointed = false;
       held = null;
       light(tapped ? rows.indexOf(parts.find(function (row) { return !row.hidden; })) : pick());
-      return settle(tags, tapped && { top: place, y: y });
+      return settle(tags, tapped && { top: place, y: y, tops: tops });
     }
     // Keep the page long enough that the tags don't move under the finger
     list.style.minHeight = '';
@@ -508,6 +530,101 @@ var titles = (function () {
     held = tapped ? y : null;
     measure();
     light(tapped ? rows.indexOf(parts.find(function (row) { return !row.hidden; })) : pick());
+  }
+  if (!folding && !settling) return apply;
+
+  // Tapping a tag first draws the line through the titles on screen that don't
+  // match, and fades them. Then the rest close up and the new ones fade in.
+  // This moves things with translate, which adds to the transforms they have.
+  var struck = new Map(); // the rows on their way out, with their lines and animations
+  var gliding = [], due = 0, wait;
+  function release(row, back) {
+    var out = struck.get(row);
+    if (!out) return;
+    var opacity = getComputedStyle(row).opacity;
+    out.lines.forEach(function (line) { line.remove(); });
+    out.fade.cancel();
+    row.classList.remove('leaving');
+    struck.delete(row);
+    if (back) row.animate({ opacity: [opacity, 1] }, 120);
+  }
+  function strike(row, delay) {
+    var box = row.getBoundingClientRect();
+    var text = document.createRange();
+    text.selectNodeContents(row.querySelector('.title'));
+    var rects = Array.from(text.getClientRects()).filter(function (rect) { return rect.width > 1; });
+    var total = rects.reduce(function (sum, rect) { return sum + rect.width; }, 0);
+    var done = 0;
+    var lines = rects.map(function (rect) { // one for each line of the title, drawn in turn
+      var line = document.createElement('i');
+      line.className = 'strike';
+      line.style.cssText = 'left:' + (rect.left - box.left) + 'px;top:' + (rect.top - box.top + rect.height * .54) + 'px;width:' + rect.width + 'px';
+      row.append(line);
+      line.animate({ transform: ['scaleX(0)', 'none'] }, { delay: delay + 180 * done / total, duration: 180 * rect.width / total, fill: 'backwards' });
+      done += rect.width;
+      return line;
+    });
+    row.classList.add('leaving');
+    struck.set(row, { lines: lines, fade: row.animate({ opacity: [1, 0] }, { delay: delay + 160, duration: 140, fill: 'both' }) });
+  }
+  function shutBy(row) { // how much of its picture a row hides now
+    var line = row.querySelector('.line'), picture = row.querySelector('.picture');
+    return line.offsetTop + line.offsetHeight + row.getBoundingClientRect().top - picture.getBoundingClientRect().top;
+  }
+  function finish(tag) {
+    wait = 0;
+    var tops = new Map(), shut = new Map();
+    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer');
+    all.forEach(function (el) {
+      if (el.hidden) return;
+      tops.set(el, el.getBoundingClientRect().top);
+      if (folding && el.matches('.titles li')) shut.set(el, shutBy(el));
+    });
+    gliding.forEach(function (animation) { animation.cancel(); });
+    gliding = [];
+    struck.forEach(function (out, row) { release(row); });
+    var moved = apply(tag, true, tops);
+    var timing = { duration: 280, easing: 'cubic-bezier(.25, .1, .2, 1)' };
+    function glide(el, from) {
+      if (Math.abs(from) < 1) return;
+      gliding.push(el.animate({ translate: ['0 ' + from + 'px', '0 0'] }, timing));
+    }
+    var now = folding ? folding.at(scrollY) : Array.from(all).filter(function (el) { return !el.hidden; }).map(function (el) {
+      return { el: el, top: el.getBoundingClientRect().top };
+    });
+    now.forEach(function (part) {
+      var el = part.el;
+      if (!tops.has(el)) {
+        // once the others are mostly out of the way
+        gliding.push(el.animate({ opacity: [0, 1] }, { delay: moved === true ? 260 : 150, duration: 200, fill: 'backwards' }));
+        return;
+      }
+      if (moved === true) return; // opening a picture moved everything already
+      glide(el, tops.get(el) - part.top);
+      if (!shut.has(el)) return;
+      var picture = el.querySelector('.picture');
+      var more = shut.get(el) - part.shut; // roll its picture from how open it was
+      glide(picture, -more);
+      glide(picture.firstElementChild, more);
+    });
+  }
+  return function (tag, tapped) {
+    clearTimeout(wait);
+    if (!tapped) {
+      struck.forEach(function (out, row) { release(row); });
+      return apply(tag);
+    }
+    struck.forEach(function (out, row) { if (!leaves(row, tag)) release(row, true); });
+    var fresh = parts.filter(function (row) {
+      if (row.hidden || struck.has(row) || !leaves(row, tag)) return false;
+      var box = row.getBoundingClientRect();
+      return box.bottom > 0 && box.top < innerHeight;
+    });
+    fresh.forEach(function (row, n) { strike(row, 60 * n / fresh.length); });
+    var clock = performance.now();
+    if (fresh.length) due = clock + 360;
+    if (!struck.size || due <= clock) return finish(tag);
+    wait = setTimeout(function () { finish(tag); }, due - clock);
   };
 })();
 
@@ -526,11 +643,32 @@ var titles = (function () {
   }
   var links = Array.from(writing.querySelectorAll('.tags a'));
 
+  // The filled box behind the current tag slides over to the next one
+  var nav = writing.querySelector('nav');
+  var box = document.createElement('i');
+  box.className = 'box';
+  function current() { return box.isConnected ? box : nav.querySelector('[aria-current]'); }
+  function slide(from) {
+    var to = nav.querySelector('[aria-current]').getBoundingClientRect();
+    var frame = nav.getBoundingClientRect();
+    box.getAnimations().forEach(function (animation) { animation.onfinish = null; animation.cancel(); });
+    box.style.cssText = 'left:' + (to.left - frame.left) + 'px;top:' + (to.top - frame.top) + 'px;width:' + to.width + 'px;height:' + to.height + 'px';
+    nav.append(box);
+    nav.classList.add('sliding');
+    box.animate({ transform: ['translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scaleX(' + from.width / to.width + ')', 'none'] },
+      { duration: 280, easing: 'cubic-bezier(.25, .1, .2, 1)' }).onfinish = function () {
+      box.remove();
+      nav.classList.remove('sliding');
+    };
+  }
+
   function show(tag, tapped) {
+    var from = current().getBoundingClientRect();
     links.forEach(function (link) {
       if (link.dataset.tag === tag) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    if (tapped && (folding || settling)) slide(from);
     titles(tag, tapped);
   }
 
