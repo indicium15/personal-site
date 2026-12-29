@@ -11,7 +11,7 @@ demo: https://kinnect-sgsl.web.app/
   <img src="{{'/'|relative_url}}assets/gemini-hackathon/cover.jpeg" alt="Audience at the Gemini hackathon in front of a screen that says Let’s Hack"/>
 </p>
 
-Update: In partnership with better.sg, Kinnect is now available [here](https://kinnect-sgsl.web.app/).  
+Update: In partnership with better.sg, [Kinnect is now available online](https://kinnect-sgsl.web.app/).  
 
 I first stumbled upon Singapore Sign Language while I was looking for electives at NTU. While I was never able to take the module myself, NTU's excellent [website](https://blogs.ntu.edu.sg/sgslsignbank/) allowed me to learn more about the history of Sign Language in Singapore. In particular, I was impressed by their extensive recording and documentation of more than a thousand unique signs.
 
@@ -28,7 +28,7 @@ While brainstorming for the Gemini 3 Hackathon, [Anurag](https://www.linkedin.co
 
 ## 1. Dataset Preparation
 ### 1.1. Web Scraping
-Using `selenium` and `BeautifulSoup`, we wrote a scraper to create a local copy of the Sign Bank dataset. A GIF and JSON metadata file was saved for each sign in the dataset, as shown below.
+Using `selenium` and `BeautifulSoup`, we wrote a scraper to create a local copy of the Sign Bank dataset. A GIF and JSON metadata file was saved for each sign in the dataset, as shown below in shortened form.
 
 <figure>
   <video src="{{'/'|relative_url}}assets/gemini-hackathon/abuse.mp4" poster="{{'/'|relative_url}}assets/gemini-hackathon/abuse.jpg" aria-label="Sign For Abuse" autoplay loop muted playsinline></video>
@@ -38,50 +38,15 @@ Using `selenium` and `BeautifulSoup`, we wrote a scraper to create a local copy 
 ```json
 {
   "sign": "abuse",
-  "gif_url": "https://blogs.ntu.edu.sg/sgslsignbank/files/formidable/3/2025-02-03/2.-Abuse-095bde.gif",
-  "description": null,
-  "visual_guide": "N/A",
-  "translation_equivalents": "N/A",
+  …
   "parameters": {
     "Handshape": {
       "Dominant Hand": "S",
       "Non-Dominant Hand": "1"
     },
-    "Orientation": {
-      "Dominant Hand": "Palm-down",
-      "Non-Dominant Hand": "Palm-out"
-    },
-    "Location": {
-      "Dominant Hand": "Neutral space",
-      "Non-Dominant Hand": "Neutral space"
-    },
-    "Movements": {
-      "Dominant Hand": "N/A",
-      "Non-Dominant Hand": "N/A"
-    },
-    "Non-manual Markers": {
-      "Dominant Hand": "N/A",
-      "Non-Dominant Hand": "N/A"
-    }
+    …
   },
-  "units": [
-    {
-      "step": "Step 1",
-      "filename": "units/1.png"
-    },
-    {
-      "step": "Step 2",
-      "filename": "units/2.png"
-    },
-    {
-      "step": "Step 3",
-      "filename": "units/3.png"
-    },
-    {
-      "step": "Step 4",
-      "filename": "units/4.png"
-    }
-  ],
+  "units": [{ "step": "Step 1", "filename": "units/1.png" }, …],
   "description_of_sign": "Dominant hand S waves back and forth behind non-dominant 1-hand."
 }
 ```
@@ -200,4 +165,4 @@ With that being said, we're far from finished with building on this idea. Our te
 2. Enhancing translation accuracy and improving sentence-level planning
 3. Attempting to tackle sign-to-text translation to close the loop and make this a two-way solution. 
 
-We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Kinnect). If you would like to try Kinnect yourself, it is now publicly available [here](https://kinnect-sgsl.web.app/). 
+We believe that this application has the potential to bridge communication gaps in Singapore. If you are working in accessibility, sign linguistics, or multimodal AI and would like to collaborate or share feedback, please [reach out](mailto:chaitanya.jadhav15@hotmail.com?subject=Inquiry about Kinnect). It is also publicly available, so you can [try Kinnect yourself](https://kinnect-sgsl.web.app/). 

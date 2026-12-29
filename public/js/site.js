@@ -585,9 +585,10 @@ var titles = (function () {
   layout();
   list.classList.add('reading');
 
-  // Show only the posts with a tag, or all of them, and light the newest
+  // Show only the posts with a tag, or all of them, and light the newest. Without
+  // a tag, the posts already shown under Projects stay out.
   var parts = rows.filter(function (row) { return row.dataset.tags !== undefined; });
-  function leaves(row, tag) { return tag !== '' && row.dataset.tags.split('|').indexOf(tag) === -1; }
+  function leaves(row, tag) { return tag === '' ? row.dataset.project !== undefined : row.dataset.tags.split('|').indexOf(tag) === -1; }
   function apply(tag, tapped, tops) {
     var y = scrollY;
     var tags = list.querySelector('nav');
@@ -781,6 +782,46 @@ var titles = (function () {
   });
   addEventListener('popstate', function (event) {
     show(event.state && event.state.tag || '');
+  });
+})();
+
+// Long code: only the first lines show, until the button under them is pressed.
+// Without JavaScript all of it shows.
+(function () {
+  document.querySelectorAll('article div.highlighter-rouge').forEach(function (block) {
+    var code = block.querySelector('.highlight'), pre = block.querySelector('pre');
+    var lines = pre.textContent.trimEnd().split('\n').length;
+    if (lines <= 15) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'unfold';
+    button.innerHTML = '<span>Show all ' + lines + ' lines</span>';
+    block.append(button);
+    block.classList.add('folded');
+
+    function open() {
+      if (!block.classList.contains('folded')) return;
+      var from = code.offsetHeight;
+      block.classList.remove('folded');
+      code.scrollTop = 0;
+      function done() {
+        button.remove();
+        block.classList.remove('unfolding');
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !code.animate) return done();
+      block.classList.add('unfolding');
+      var timing = { duration: 330, easing: 'cubic-bezier(.25, .1, .2, 1)' };
+      code.animate({ height: [from + 'px', code.offsetHeight + 'px'] }, timing).onfinish = done;
+      button.animate({ height: [button.offsetHeight + 'px', '0px'], opacity: [1, 0] }, timing);
+    }
+    button.addEventListener('click', function () {
+      // The button goes away, so the keyboard carries on from the code
+      pre.tabIndex = -1;
+      pre.focus({ preventScroll: true });
+      open();
+    });
+    // Searching the page, or selecting text, can reach the hidden lines
+    code.addEventListener('scroll', open);
   });
 })();
 
