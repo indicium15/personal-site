@@ -8,7 +8,7 @@ layout: default
   <h2>Projects</h2>
   <ul class="titles" aria-label="Projects">
     {%- for project in page.projects %}
-    {% include title-row.html url=project.post title=project.name note=project.note image=project.image video=project.video shows=project.shows %}
+    {% include title-row.html url=project.post title=project.name image=project.image video=project.video shows=project.shows %}
     {%- endfor %}
   </ul>
   <h2 id="writing">Writing</h2>

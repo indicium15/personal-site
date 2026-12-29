@@ -76,14 +76,13 @@ Each entry in the `projects` list in `index.md` looks like this:
 
 ```
   - name: Kinnect
-    note: Speech or text to Singapore Sign Language
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4
     shows: What the picture or video shows, for screen readers
 ```
 
-`note` is the small line under the title, and can be left out. `image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
 
 ## Running it locally
 
