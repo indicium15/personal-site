@@ -39,7 +39,7 @@ function playIcon(paused) {
 // finger can scroll on meanwhile.
 var settling = (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still || !Element.prototype.animate) return null;
+  if (still || !Element.prototype.animate || !document.querySelector('.scroll')) return null;
   var root = document.documentElement;
   var timing = { duration: 480, easing: 'cubic-bezier(.25, .1, .2, 1)' };
   var open = null, running = [];
@@ -239,7 +239,7 @@ var titles = (function () {
     // from there on the open one counts too
     var at = settling && base !== null ? shown.indexOf(settling.open()) : -1;
     // With all closed after a tap on a tag, the first post is the next one
-    if (settling && base !== null && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
+    if (settling && base !== null && y !== base && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
     return at < 0 ? stop.i : next(at, stops.indexOf(stop), y);
   }
 
@@ -247,13 +247,17 @@ var titles = (function () {
   // that is still on the screen, so going a little too far never skips one.
   // More than a screen at once is a flick, and leads to the title where it ends.
   var pulled = false; // the page is at its top, and was pulled or wheeled further
+  // Whether the page is scrolled by wheel or touch. At its top those can still
+  // lead back a title at a time. Keys and the scrollbar can't, so they go to the first.
+  var byHand = false;
   function next(at, n, y) {
     if (y === base) return stops[pulled && y === 0 && at > 0 ? at - 1 : at].i;
+    if (y === 0 && !byHand) return stops[0].i;
     if (Math.abs(y - base) > screen) return stops[n].i;
     if (y > base) {
       // Its turn comes early, so that half a screen of scrolling rarely gets past it.
       // At the end of the page there is no more to scroll, so it comes at once
-      var bottom = y + screen >= document.documentElement.scrollHeight - 2;
+      var bottom = y + innerHeight >= document.documentElement.scrollHeight - 2;
       if (n <= at) return stops[at + 1] && (bottom || stops[at + 1].top < y + screen * .55) ? stops[at + 1].i : stops[at].i;
       while (++at < n && stops[at].top < y);
     } else {
@@ -274,12 +278,13 @@ var titles = (function () {
     if (settling.open() === rows[lit]) {
       base = scrollY;
       pulled = false;
+      if (innerHeight !== screen) measure(); // a phone's address bar came or went
       return;
     }
     // The picture opens below its title and could end up off the screen, mostly when
     // going up. The page then moves on to show it, which also leaves room to
     // scroll to the title above. At the top the header stays in view.
-    var fit = scrollY > 0 && (pointed || rows[lit] !== shown[0]);
+    var fit = pointed || scrollY > 0 && rows[lit] !== shown[0];
     pulled = false;
     var moved = settling.show(rows[lit], hold || rows[lit], false, was, fit);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
@@ -307,7 +312,7 @@ var titles = (function () {
   if (settling) {
     var from = 0; // where the finger came down
     addEventListener('touchstart', function (event) {
-      touching = true;
+      touching = byHand = true;
       from = event.touches[0].clientY;
     }, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (name) {
@@ -320,8 +325,12 @@ var titles = (function () {
         waitForRest();
       }, { passive: true });
     });
+    ['keydown', 'mousedown'].forEach(function (name) {
+      addEventListener(name, function () { byHand = false; }, { passive: true });
+    });
     // At the very top there is nothing left to scroll, so turning the wheel leads back a title
     addEventListener('wheel', function (event) {
+      byHand = true;
       if (scrollY > 0 || event.deltaY >= 0 || lit === stops[0].i) return;
       if (base === 0) pulled = true;
       light(pick());
@@ -358,7 +367,11 @@ var titles = (function () {
     cap = tallest();
     layout();
   });
-  addEventListener('load', layout);
+  addEventListener('load', function () {
+    layout();
+    // The browser has scrolled to its place by now, so the first scroll counts from here
+    if (settling && base === null) base = Math.max(0, scrollY);
+  });
   addEventListener('pageshow', function (event) { if (event.persisted) layout(); });
   if (document.fonts) document.fonts.ready.then(layout);
 
