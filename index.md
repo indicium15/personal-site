@@ -30,4 +30,4 @@ projects:
     shows: Passes, a cross and a goal being recorded on the pitch in the football tracker
 ---
 
-I'm an AI Engineer at PhillipCapital in Singapore. After hours, I build AI that does things in the real world: an avatar that signs, a robot arm that looks again when it misses, tools that follow a football match. Most of it starts at a hackathon. The rest of the time I'm writing about football and art, which I've done since 2017.
+Hi, I'm Chaitanya, an AI Engineer at PhillipCapital in Singapore. This little corner of the internet is where I write essays and share projects I've made.
