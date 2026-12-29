@@ -1,24 +1,5 @@
-{% comment %} ---- Open Graph: extract first image from post content ---- {% endcomment %}
-{% assign og_image = '' %}
-{% assign og_content = page.content | replace: '<p class="full-width no-margin">', '<p class="full-width">' %}
-{% if og_content contains '<p class="full-width">' %}
-  {% assign _og_parts = og_content | split: '<p class="full-width">' %}
-  {% if _og_parts.size > 1 %}
-    {% assign _og_block = _og_parts[1] | split: '</p>' | first %}
-    {% if _og_block contains '<img' %}
-      {% assign _og_src_parts = _og_block | split: 'src="' %}
-      {% if _og_src_parts.size > 1 %}
-        {% assign _og_raw = _og_src_parts[1] | split: '"' | first %}
-        {% if _og_raw contains 'http' %}
-          {% assign og_image = _og_raw %}
-        {% else %}
-          {% assign _og_clean = _og_raw | remove_first: '//' | remove_first: '/' %}
-          {% assign og_image = 'https://' | append: site.url | append: '/' | append: _og_clean %}
-        {% endif %}
-      {% endif %}
-    {% endif %}
-  {% endif %}
-{% endif %}
+{% comment %} ---- Open Graph: preview card drawn by _plugins/cards.rb ---- {% endcomment %}
+{% assign og_image = page.card | default: "/cards/site.png" | prepend: site.url %}
 
 {% comment %} ---- Open Graph: build title and description ---- {% endcomment %}
 {% if page.title == 'Home' or page.title == nil %}
@@ -29,56 +10,120 @@
 
 {% if page.description and page.description != '' %}
   {% assign og_description = page.description %}
-{% elsif page.excerpt %}
-  {% assign og_description = page.excerpt | strip_html | strip_newlines | truncate: 160 %}
+{% elsif page.layout == 'post' %}
+  {% comment %} Leave the side note numbers out {% endcomment %}
+  {% capture og_text %}{% assign parts = page.content | split: '<sup' %}{% for part in parts %}{{ part | split: '</sup>' | last }}{% endfor %}{% endcapture %}
+  {% assign og_description = og_text | strip_html | normalize_whitespace | truncate: 160 %}
 {% else %}
   {% assign og_description = site.title %}
 {% endif %}
 
 <head>
-  <link href="http://gmpg.org/xfn/11" rel="profile">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta charset="utf-8">
 
   <!-- Enable responsiveness on mobile devices-->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>
     {% if page.title == "Home" %}
     {{ site.title }}
     {% else %}
-    {{ page.title }}
+    {{ page.title | escape }}
     {% endif %}
   </title>
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="{{ site.title }}">
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
-  <meta property="og:url" content="https://{{ site.url }}{{ page.url }}">
-  <meta property="og:title" content="{{ og_title }}">
-  <meta property="og:description" content="{{ og_description }}">
-  {% if og_image != '' %}
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:title" content="{{ og_title | escape }}">
+  <meta property="og:description" content="{{ og_description | escape_once }}">
   <meta property="og:image" content="{{ og_image }}">
-  {% endif %}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ og_title | escape }}">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="{% if og_image != '' %}summary_large_image{% else %}summary{% endif %}">
-  <meta name="twitter:title" content="{{ og_title }}">
-  <meta name="twitter:description" content="{{ og_description }}">
-  {% if og_image != '' %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title | escape }}">
+  <meta name="twitter:description" content="{{ og_description | escape_once }}">
   <meta name="twitter:image" content="{{ og_image }}">
-  {% endif %}
 
   <!-- Canonical -->
-  <link rel="canonical" href="https://{{ site.url }}{{ page.url }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="/public/css/poole.css">
-  <link rel="stylesheet" href="/public/css/syntax.css">
-  <link rel="stylesheet" href="/public/css/hyde.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#30351d">
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash.
+    // Everyone starts with the olive scheme until they press the button.
+    (function () {
+      window.applyTheme = function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#30351d' : '#f8f8f5';
+        var button = document.querySelector('.theme-toggle');
+        if (button) button.setAttribute('aria-pressed', theme === 'dark');
+      };
+      applyTheme();
+      addEventListener('storage', applyTheme);
+      addEventListener('pageshow', applyTheme);
+    })();
+
+    // Moving between a list and a post, the title glides from one to the other.
+    // Browsers without page transitions load the page as usual.
+    (function () {
+      function glide(link, title) {
+        document.querySelectorAll('.gliding').forEach(function (el) { el.classList.remove('gliding'); });
+        var el = link || title;
+        if (el) el.classList.add('gliding');
+      }
+      function linkTo(entry) {
+        var path = entry && entry.url && new URL(entry.url).pathname;
+        return path && document.querySelector(':is(.cover h3, .posts li, .titles li[data-tags]:not([hidden])) a[href="' + CSS.escape(path) + '"]');
+      }
+      // A project's post can also have a title further down, off the screen. That
+      // one doesn't glide, on the way there or back. It is noted when leaving,
+      // because on the way back the page hasn't scrolled to its place yet.
+      function leaveFrom(link) {
+        var box = link && link.getBoundingClientRect();
+        var away = box && (box.bottom <= 0 || box.top >= innerHeight);
+        try { sessionStorage.setItem('no-glide', away ? link.pathname : ''); } catch (e) {}
+        return away ? null : link;
+      }
+      function returnTo(link) {
+        try { if (link && sessionStorage.getItem('no-glide') === link.pathname) return null; } catch (e) {}
+        return link;
+      }
+      function isBack(activation) {
+        return activation.navigationType === 'traverse' && activation.from && activation.entry.index < activation.from.index;
+      }
+      addEventListener('pageswap', function (event) {
+        if (!event.viewTransition || !event.activation) return;
+        var title = document.querySelector('.post-title');
+        glide(!(title && isBack(event.activation)) && leaveFrom(linkTo(event.activation.entry)), title);
+      });
+      addEventListener('pagereveal', function (event) {
+        var activation = window.navigation && navigation.activation;
+        if (!event.viewTransition || !activation) return glide();
+        var title = document.querySelector('.post-title');
+        glide((!title || isBack(activation)) && returnTo(linkTo(activation.from)), title);
+        event.viewTransition.finished.then(function () { glide(); });
+      });
+    })();
+  </script>
+  <style>
+    /* Inline because the browser decides on a page transition before site.css arrives */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
+  <link rel="preload" href="/public/fonts/quattro-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/public/fonts/quattro-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/public/css/site.css">
 
   <!-- Icons -->
   <link rel="apple-touch-icon-precomposed" sizes="144x144"
@@ -90,8 +135,5 @@
 
   <!-- Analytics -->
   <script data-goatcounter="https://indicium.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
-  {% if site.tags == "" %}
-    {% include collecttags.html %}
-  {% endif %}
+          async src="https://gc.zgo.at/count.js"></script>
 </head>

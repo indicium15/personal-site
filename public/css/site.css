@@ -1,0 +1,330 @@
+/* Colours: no. 297 in Sanzo Wada's A Dictionary of Color Combinations.
+   Olive Green #6b7140, Violet Blue #40456a, Yellow Orange #f99d1b.
+   The page backgrounds are a pale tint and a dark shade of the olive. */
+/* Deep olive is the main scheme. head.html sets data-theme="light" for
+   visitors who have chosen light with the button in the menu. */
+:root {
+  color-scheme: dark;
+  --bg: #30351d;
+  --ink: #eceadd;
+  --head: #c3ca8c;
+  --lit: #dbe2a6;
+  --mark: #f99d1b;
+  --wash: #f99d1b40;
+  --chosen: #40456a;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f8f5;
+  --ink: #40456a;
+  --head: #6b7140;
+  --lit: #2f3315;
+}
+
+/* Registered as colours so that the whole page can fade between themes */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #30351d; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #eceadd; }
+@property --head { syntax: "<color>"; inherits: true; initial-value: #c3ca8c; }
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: --bg .35s, --ink .35s, --head .35s; }
+  .theme-toggle span { transition: transform .35s; }
+}
+
+/* A post's title glides between the list and the top of the page.
+   The rule that turns this on is in head.html. */
+.gliding { view-transition-name: post-title; width: fit-content; justify-self: start; }
+::view-transition-group(post-title) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+
+@font-face { font-family: Quattro; src: url(../fonts/quattro-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Quattro; src: url(../fonts/quattro-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Quattro; src: url(../fonts/quattro-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Writer Mono"; src: url(../fonts/mono-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Writer Mono"; src: url(../fonts/mono-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+* { box-sizing: border-box; }
+
+/* Type grows gently with the window and the column is measured in type,
+   so very wide screens keep the same proportions. */
+html { font-size: clamp(16px, 13.6px + .27vw, 22px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 22px 3rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.65 Quattro, ui-monospace, monospace;
+  overflow-wrap: break-word;
+}
+
+a { color: var(--head); text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: .25em; }
+a:hover, ::selection { background: var(--wash); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+h1, h2, h3, h4 { margin: 2.6rem 0 .6rem; color: var(--head); font-size: 1rem; line-height: 1.5; text-wrap: balance; }
+main > h1, article > h1 { margin-top: 0; }
+p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0 0 1.1rem; padding-left: 1.6rem; }
+li { margin-bottom: .4rem; }
+hr { margin: 2.2rem 0; border: 0; border-top: 1px solid var(--mark); }
+blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
+
+/* Header */
+.site-header { display: flex; column-gap: 1.5rem; margin-bottom: 2.6rem; padding-top: clamp(20px, 7vh, 96px); }
+.site-header a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-name { margin: 0 auto 0 0; font-weight: 700; white-space: nowrap; }
+.site-name a { text-decoration: none; }
+
+/* Resume, email, GitHub, LinkedIn and the light and dark button. Each can be tapped
+   well outside its drawing; the row's outer edges line up with the drawings. */
+.icons { --tap: 44px; display: flex; margin: 0 calc((18px - var(--tap)) / 2); }
+.icons a, .theme-toggle { justify-content: center; width: var(--tap); height: 44px; }
+.icons a:hover { background: none; }
+.icons svg { width: 18px; height: 18px; fill: currentColor; }
+.icons a:hover svg { outline: 5px solid var(--wash); background: var(--wash); }
+
+/* Light and dark button: a half-filled circle that turns over */
+.theme-toggle { display: grid; place-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--head); cursor: pointer; }
+:root:not([data-theme]) .theme-toggle { display: none; }
+.theme-toggle span { width: 18px; height: 18px; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.theme-toggle:hover span { outline: 5px solid var(--wash); }
+[data-theme="dark"] .theme-toggle span { transform: rotate(180deg); }
+/* On phones the icons move closer together so that the header stays on one line */
+@media (max-width: 30rem) { .site-header { column-gap: 8px; } .icons { --tap: clamp(26px, 25vw - 56px, 44px); } }
+
+/* Lists of posts */
+.posts { margin: 0; padding: 0; list-style: none; }
+.posts li { margin: 0; padding: .55rem 0; }
+/* Titles aren't underlined, here, on the home page or under Sources, so that
+   orange marks links inside the text */
+.posts a, .cover h3 a, .sources a { text-decoration: none; }
+
+/* A post shown large. The words sit close under their picture. */
+.visual { display: block; }
+.visual:hover { background: none; }
+.visual img { max-height: var(--tallest); object-fit: contain; }
+.cover { margin: .8rem 0 1.6rem; }
+.cover h3 { margin: .8rem 0 .2rem; font-size: 1.2rem; font-weight: 400; line-height: 1.35; }
+.cover h3 a { color: var(--lit); }
+.cover p:not(.meta) { margin: .4rem 0; }
+.cover .meta { font-size: .875rem; }
+
+/* The home page and tag pages: each title has its picture under it, and the
+   one being read is lit. Every picture's space is always there. Where the
+   browser can move things along with the scroll by itself, site.js has it
+   fold the other pictures away; in older ones it opens them once the scroll
+   comes to rest. With reduced motion they all stay open, dimmed. */
+.titles { --tallest: 75vh; margin: 0; padding: 0; list-style: none; }
+@supports (height: 1svh) { .titles { --tallest: 75svh; } }
+.titles li { margin: 0 0 1.4rem; }
+.titles li[hidden] { display: none; }
+.titles a { text-decoration: none; }
+.titles a:hover { background: none; }
+.title { display: block; padding: .6rem 0; font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; scroll-margin: 20vh 0; }
+
+.line { display: block; height: 2px; background: var(--mark); transform-origin: 0 0; }
+.picture > div { position: relative; }
+.picture a { display: block; color: var(--ink); }
+/* Always as wide as the line above. In a short window a tall one loses a little
+   at the bottom, and less at the top, where faces are. */
+.picture img, .picture video { max-height: var(--tallest); object-fit: cover; object-position: 50% 25%; transform-origin: 50% 0; }
+.picture .disc { position: absolute; right: 2px; bottom: 2px; }
+.reading .title { color: var(--lit); opacity: .72; }
+.reading .near .title { opacity: .84; }
+.reading .picture { opacity: .3; }
+.reading .line { opacity: 0; }
+.reading .lit :is(.title, .picture, .line) { opacity: 1; }
+
+/* Folding: site.js writes the movement as animations that follow the scroll.
+   Transitions are off, since Safari plays the two together less smoothly. */
+.folding :is(.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .picture, .picture > div) { will-change: transform; }
+.folding .titles :is(.title, .line, .picture) { transition: none; }
+.folding .titles :is(.line, .picture) { opacity: 1; }
+.folding .picture { pointer-events: none; }
+.folding .picture > div { pointer-events: auto; }
+:is(.folding, .settling) .picture .disc { top: 2px; bottom: auto; }
+.folding li:not(.lit) .disc { visibility: hidden; }
+/* A title on its way out when a tag is tapped */
+.leaving { position: relative; pointer-events: none; }
+.strike { position: absolute; height: 2px; background: var(--mark); transform-origin: 0 0; }
+.scroll nav { padding: 0 0 .4rem; }
+.scroll h2 { margin: 2.4rem 0 .4rem; scroll-margin-top: 1rem; }
+.scroll .titles + h2 { margin-top: 3.6rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .title, .line, .picture { transition: opacity .35s; }
+}
+
+/* A picture unrolls from the line under its title: the outer box slides one way
+   and the inner one the other way by the same amount, which hides the picture
+   from the bottom without changing the layout. Only transforms and opacity are
+   used, because phones can do those without redrawing the page. */
+.folding .picture, .settling .picture { overflow: hidden; }
+
+/* Settling: for browsers that can't fold, once the scroll has come to rest */
+/* The browser would take moving rows for a change of layout, and scroll to make up for it */
+.folding, .settling { overflow-anchor: none; }
+@media (min-width: 48rem) { .settling .scroll { padding-bottom: 30vh; } } /* or a few titles share each turn of the wheel */
+.settling .titles li { position: relative; margin-bottom: .6rem; }
+.settling .titles .open { margin-bottom: 1.4rem; }
+.settling .titles .picture { height: 0; opacity: 1; transition: none; }
+.settling .titles .open .picture { height: auto; }
+.settling .titles .closing .picture { position: absolute; top: 100%; width: 100%; height: auto; pointer-events: none; }
+.settling .titles .line { opacity: 1; transform: scaleX(0); transition: transform .45s cubic-bezier(.3, 0, .1, 1); }
+.settling .titles .lit .line { transform: none; }
+.settling li:not(.lit) .disc { visibility: hidden; }
+
+/* Tags: smaller than the titles, with room around each one to tap */
+.tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }
+.tags li { margin: 0; }
+.tags a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .45em; text-decoration-thickness: 1px; }
+.tags a:hover { background: linear-gradient(var(--wash), var(--wash)) center / 100% 1.9em no-repeat; }
+/* The chosen tag is violet, the third colour of the scheme */
+.tags a[aria-current] { background: linear-gradient(var(--chosen), var(--chosen)) center / 100% 1.9em no-repeat; color: #eceadd; text-decoration: none; }
+.scroll nav { position: relative; }
+.box { position: absolute; z-index: -1; transform-origin: 0 0; background: linear-gradient(var(--chosen), var(--chosen)) center / 100% 1.9em no-repeat; font-size: .8125rem; pointer-events: none; }
+.sliding .tags a { background: none; }
+.tags a[aria-current]:not([data-tag=""])::after { content: "\2715" / ""; margin-left: .5em; }
+
+/* Posts */
+.post-title { margin-bottom: .5rem; font-size: 1.4rem; line-height: 1.3; }
+.meta { margin-bottom: 0; }
+.meta + .tags { margin-bottom: 1.4rem; }
+.progress { position: fixed; z-index: 1; top: 0; left: 0; width: 100%; height: 4px; background: var(--mark); transform: scaleX(0); transform-origin: 0 0; }
+/* A small square after a post's last word. Drawn as the background of an empty
+   inline box, because an inline-block could wrap onto a line of its own. */
+.end-mark { margin-left: .15em; padding-left: .55em; background: linear-gradient(var(--head), var(--head)) 0 55% / .55em .55em no-repeat; }
+.end-line { line-height: 1; }
+/* The end of a post: what to read next */
+.read-next { margin-top: 3.2rem; }
+.read-next h2 { margin: 0 0 .8rem; }
+/* The arrow after the last row's link, which opens the full list */
+.all svg { width: .875em; height: .625em; margin-left: .6em; fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .all svg { transition: transform .2s ease-out; }
+  .all a:is(:hover, :active, :focus-visible) svg { transform: translateX(.35em); }
+}
+/* Sources: a small numbered list, each publication on the line under its title */
+.sources { margin-top: 2.6rem; font-size: .875rem; line-height: 1.5; }
+.sources ol { padding-left: 2rem; }
+.sources li { margin-bottom: .7rem; padding-left: .3rem; }
+.sources li::marker { color: var(--head); }
+.sources span { display: block; }
+/* Side notes: written as footnotes in Markdown. site.js puts each one in the
+   margin on wide screens, and behind its number on small ones. */
+.footnotes { margin-top: 2.6rem; font-size: .875rem; }
+sup { line-height: 0; }
+.note-ref { position: relative; padding: 0 .2em; border: 0; background: none; color: var(--head); font: inherit; font-weight: 700; line-height: 1; text-decoration: underline var(--mark) 2px; text-underline-offset: .2em; cursor: pointer; }
+.note-ref::after { position: absolute; inset: -14px -10px; content: ""; }
+.note-ref:hover, .note-ref.open { background: var(--wash); }
+.note { display: none; font-size: .8125rem; font-style: normal; line-height: 1.5; }
+.note > b, .note > .line + p > b:first-child { margin-right: .4em; color: var(--head); }
+.note > * { margin-bottom: .5rem; }
+.note > :last-child { margin-bottom: 0; }
+@media screen {
+  .has-notes .footnotes { display: none; }
+  .note.open { position: relative; display: block; float: left; clear: both; box-sizing: content-box; width: 100%; margin: .5rem 0 .7rem; padding-top: .6rem; }
+  .note .line { position: absolute; top: 0; left: 0; width: 100%; }
+}
+@media screen and (min-width: 1260px) {
+  .note, .note.open { --width: min(17rem, (100vw - 42rem) / 2 - 3rem); display: block; float: right; clear: right; width: var(--width); margin: .25rem calc(-2rem - var(--width)) 1.2rem 0; padding: 0; border: 0; }
+  .note-ref.open:not(:hover) { background: none; }
+  .note { position: relative; }
+  .note .line { position: absolute; top: -.45rem; left: 0; width: 100%; opacity: 0; }
+  .note.point { animation: lit 1.5s; }
+  .note.point .line { animation: draw 1.5s; }
+  @keyframes lit { 20%, 65% { background: var(--wash); color: var(--lit); } }
+  @keyframes draw {
+    0% { opacity: 1; transform: scaleX(0); animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+    22%, 65% { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .note.point, .note.point .line { animation-name: shown; animation-timing-function: steps(1); }
+    .note.point { animation-name: marked; }
+    @keyframes shown { 0%, 99% { opacity: 1; } }
+    @keyframes marked { 0%, 99% { background: var(--wash); color: var(--lit); } }
+  }
+}
+
+/* Images, videos and charts all fill the column and keep their proportions.
+   Tall ones stop at --tallest and sit centred. site.js sets --ratio. */
+main { --tallest: max(85vh, 26rem); }
+@supports (height: 1svh) { main { --tallest: max(85svh, 26rem); } }
+img, video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+article img, article video { max-height: var(--tallest); object-fit: contain; }
+.zoom, .video { display: block; width: min(100%, var(--tallest) * var(--ratio, 9)); margin: 0 auto; }
+.zoom { padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; }
+.video { position: relative; }
+.video video { cursor: pointer; }
+figure, .full-width, article iframe, p:has(> :is(img, video, .zoom, .video)) { margin: 1.8rem 0; }
+article > :is(img, video, .zoom, .video) { margin: 1.8rem auto; }
+figcaption { margin-top: .7rem; font-size: .875rem; font-style: italic; line-height: 1.5; text-align: center; }
+iframe { display: block; width: 100%; border: 0; background: #fff; }
+table { display: block; overflow-x: auto; margin-bottom: 1.1rem; border-collapse: collapse; font-size: .9rem; }
+td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text-align: left; }
+
+/* The expected goals pitch, in _includes/xg-pitch.html */
+.xg-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .8rem; margin: 0 0 .8rem; }
+.xg-value b { min-width: 5ch; color: var(--head); font-size: 2.4rem; line-height: 1.2; }
+@media (max-width: 30rem) { .xg-value { display: block; } .xg-value b { display: block; } }
+.xg-pitch { position: relative; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.xg-pitch svg { display: block; overflow: visible; width: 100%; fill: none; stroke: var(--head); stroke-width: 1.5; }
+.xg-pitch path { vector-effect: non-scaling-stroke; }
+.xg-pitch .xg-spot { stroke-width: 5; stroke-linecap: round; }
+.xg-pitch .xg-line { stroke: var(--mark); stroke-width: 2; }
+.xg-shot { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; touch-action: none; -webkit-touch-callout: none; cursor: grab; }
+.xg-shot::before { width: 20px; height: 20px; border: 2px solid var(--bg); border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 1.5px var(--head); content: ""; }
+.xg-shot:is(:hover, :active)::before { box-shadow: 0 0 0 1.5px var(--head), 0 0 0 8px var(--wash); }
+.xg-shot:active { cursor: grabbing; }
+.xg-shot:focus-visible { outline-offset: -6px; }
+
+/* Round buttons on videos and enlarged images: a quiet disc in a larger tap area */
+.disc { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--head); cursor: pointer; }
+.disc::before { grid-area: 1 / 1; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); opacity: .85; content: ""; }
+.disc svg { position: relative; grid-area: 1 / 1; width: 12px; height: 12px; fill: currentColor; stroke: currentColor; }
+.disc:hover::before { opacity: 1; }
+.video .disc { position: absolute; right: 2px; bottom: 2px; }
+
+/* An enlarged image, alone on the page's colour. The page behind is hidden, not
+   just covered, because Safari shows it through its see-through bars. */
+.viewing { overflow: hidden; }
+.viewing body > :not(.viewer) { visibility: hidden; }
+.viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--bg); color: var(--ink); touch-action: none; }
+.viewer:focus { outline: none; }
+.viewer::backdrop { background: var(--bg); }
+.stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage img { grid-area: 1 / 1; max-width: none; margin: 0; cursor: zoom-in; }
+.zoomed .stage img { cursor: grab; }
+.viewer .close { position: absolute; top: 12px; right: 12px; }
+.zoom-toggle { position: absolute; bottom: 14px; left: 50%; display: flex; align-items: center; gap: .6em; min-height: 44px; padding: 0 1.1em; border: 0; border-radius: 22px; background: var(--bg); color: var(--head); font: inherit; font-size: .875rem; transform: translateX(-50%); cursor: pointer; }
+.zoom-toggle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
+.zoom-toggle span { text-decoration: underline var(--mark) 2px; text-underline-offset: .25em; }
+@media (max-height: 499px) {
+  .zoom-toggle { right: 12px; bottom: 12px; left: auto; padding: 0 16px; transform: none; }
+  .zoom-toggle span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage img.smooth { transition: transform .25s ease-out; }
+}
+
+/* Code, in the fixed-width sibling of the main typeface */
+code, pre { font-family: "Writer Mono", ui-monospace, monospace; }
+code { font-size: .9em; }
+pre code { font-size: inherit; }
+pre { overflow-x: auto; margin: 0 0 1.1rem; padding: 1rem 0; border-block: 1px solid var(--mark); font-size: .85rem; line-height: 1.5; overflow-wrap: normal; }
+.highlight pre { margin: 0; }
+div.highlighter-rouge { margin-bottom: 1.1rem; }
+/* Long samples show ten lines, and unroll from the orange line when the button
+   under it is pressed. site.js adds the button. */
+.unfold { display: block; width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid var(--mark); background: none; color: var(--head); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+.unfold span { text-decoration: underline var(--mark) 1px; text-underline-offset: .25em; }
+.unfold:hover span { background: var(--wash); }
+:is(.folded, .unfolding) pre { border-bottom: 0; }
+.unfolding > .highlight, .unfolding .unfold { overflow: hidden; }
+@media screen {
+  .folded > .highlight { overflow: hidden; height: calc(1rem + 10 * 1.5 * .85rem); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+}
+@media print {
+  .unfold { display: none; }
+  .folded pre { border-bottom: 1px solid var(--mark); }
+}
+.highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .nt, .highlight .nl { color: var(--head); font-weight: 700; }
+.highlight .c, .highlight .c1, .highlight .cm { font-style: italic; }

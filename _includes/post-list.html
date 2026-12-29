@@ -1,0 +1,9 @@
+{%- comment -%} A short list of posts. With all_url and all_topic, the last row links to the full list. {%- endcomment -%}
+<ul class="posts">
+  {%- for post in include.posts %}
+  <li><a href="{{ post.url }}">{{ post.title | escape }}</a></li>
+  {%- endfor %}
+  {%- if include.all_url %}
+  <li class="all"><a href="{{ include.all_url }}">All {% if include.all_topic != "" %}{{ include.all_topic }} {% endif %}posts<svg viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5h12M8 1l4 4-4 4"/></svg></a></li>
+  {%- endif %}
+</ul>

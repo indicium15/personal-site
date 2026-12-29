@@ -1,0 +1,12 @@
+{%- comment -%} All tags, most used first. include.current is the selected tag, if any. {%- endcomment -%}
+{%- capture keys -%}
+{%- for tag in site.tags -%}{{ 9999 | minus: tag[1].size }}#{{ tag[0] }}|{%- endfor -%}
+{%- endcapture -%}
+{%- assign keys = keys | split: "|" | sort -%}
+<ul class="tags">
+  <li><a href="/#writing" data-tag=""{% unless include.current %} aria-current="true"{% endunless %}>all</a></li>
+  {%- for key in keys %}
+  {%- assign parts = key | split: "#" %}
+  <li><a href="{% if parts[1] == include.current %}/#writing{% else %}/tag/{{ parts[1] | replace: ' ', '_' }}/{% endif %}" data-tag="{{ parts[1] }}"{% if parts[1] == include.current %} aria-current="true"{% endif %}>#{{ parts[1] }}</a></li>
+  {%- endfor %}
+</ul>

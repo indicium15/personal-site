@@ -1,118 +1,100 @@
-# Hyde
+# chaitanyajadhav.com
 
-Hyde is a brazen two-column [Jekyll](http://jekyllrb.com) theme that pairs a prominent sidebar with uncomplicated content. It's based on [Poole](http://getpoole.com), the Jekyll butler.
+A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text lives in Markdown files.
 
-![Hyde screenshot](https://f.cloud.github.com/assets/98681/1831228/42af6c6a-7384-11e3-98fb-e0b923ee0468.png)
+| To change | Edit |
+| --- | --- |
+| The introduction on the home page | `index.md` |
+| The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md`; `post` is the project's post on this site, or use `link` for a page elsewhere until there is one |
+| A post | `_posts/YYYY-MM-DD-name.md` |
+| Colours, type and spacing | `public/css/site.css` |
+| Email, GitHub and LinkedIn icons in the header | `_config.yml` |
 
-
-## Contents
-
-- [Usage](#usage)
-- [Options](#options)
-  - [Sidebar menu](#sidebar-menu)
-  - [Sticky sidebar content](#sticky-sidebar-content)
-  - [Themes](#themes)
-  - [Reverse layout](#reverse-layout)
-- [Development](#development)
-- [Author](#author)
-- [License](#license)
-
-
-## Usage
-
-Hyde is a theme built on top of [Poole](https://github.com/poole/poole), which provides a fully furnished Jekyll setup—just download and start the Jekyll server. See [the Poole usage guidelines](https://github.com/poole/poole#usage) for how to install and use Jekyll.
-
-
-## Options
-
-Hyde includes some customizable options, typically applied via classes on the `<body>` element.
-
-
-### Sidebar menu
-
-Create a list of nav links in the sidebar by assigning each Jekyll page the correct layout in the page's [front-matter](http://jekyllrb.com/docs/frontmatter/).
+## Writing a post
 
 ```
 ---
-layout: page
-title: About
+layout: post
+title: "Title"
+date: 2026-01-31
+categories: FOOTBALL
+tags: football
 ---
 ```
 
-**Why require a specific layout?** Jekyll will return *all* pages, including the `atom.xml`, and with an alphabetical sort order. To ensure the first link is *Home*, we exclude the `index.html` page from this list by specifying the `page` layout.
+`categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
+The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears under the post's title on the home page and tag pages, and large under "Read next". To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
 
-### Sticky sidebar content
+A small square is added after the last word of every post.
 
-By default Hyde ships with a sidebar that affixes it's content to the bottom of the sidebar. You can optionally disable this by removing the `.sidebar-sticky` class from the sidebar's `.container`. Sidebar content will then normally flow from top to bottom.
+Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Images, videos and embedded charts fill the text column by themselves, so they need no size. Readers can tap any image to enlarge it.
 
-```html
-<!-- Default sidebar -->
-<div class="sidebar">
-  <div class="container sidebar-sticky">
-    ...
-  </div>
-</div>
+To add a caption:
 
-<!-- Modified sidebar -->
-<div class="sidebar">
-  <div class="container">
-    ...
-  </div>
-</div>
+```
+<figure>
+  <img src="/assets/folder/name.png" alt="What the image shows">
+  <figcaption>The caption</figcaption>
+</figure>
 ```
 
+For a short clip, use a video instead of a GIF, which is often ten times larger. The site adds the play and pause button. `poster` is a still shown until the video plays.
 
-### Themes
-
-Hyde ships with eight optional themes based on the [base16 color scheme](https://github.com/chriskempson/base16). Apply a theme to change the color scheme (mostly applies to sidebar and links).
-
-![Hyde in red](https://f.cloud.github.com/assets/98681/1831229/42b0b354-7384-11e3-8462-31b8df193fe5.png)
-
-There are eight themes available at this time.
-
-![Hyde theme classes](https://f.cloud.github.com/assets/98681/1817044/e5b0ec06-6f68-11e3-83d7-acd1942797a1.png)
-
-To use a theme, add anyone of the available theme classes to the `<body>` element in the `default.html` layout, like so:
-
-```html
-<body class="theme-base-08">
-  ...
-</body>
+```
+<video src="/assets/folder/clip.mp4" poster="/assets/folder/clip.jpg" aria-label="What the clip shows" autoplay loop muted playsinline></video>
 ```
 
-To create your own theme, look to the Themes section of [included CSS file](https://github.com/poole/hyde/blob/master/public/css/hyde.css). Copy any existing theme (they're only a few lines of CSS), rename it, and change the provided colors.
+Code samples longer than 15 lines fold by themselves, with a button that shows the rest.
 
-### Reverse layout
+To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
 
-![Hyde with reverse layout](https://f.cloud.github.com/assets/98681/1831230/42b0d3ac-7384-11e3-8d54-2065afd03f9e.png)
-
-Hyde's page orientation can be reversed with a single class.
-
-```html
-<body class="layout-reverse">
-  ...
-</body>
+```
+sources:
+  - title: "The Genius of Sherlock Explained"
+    from: Fstoppers
+    url: https://fstoppers.com/critiques/genius-sherlock-explained-161363
 ```
 
+Keep the quotes around titles, because a colon in an unquoted title breaks the build.
 
-## Development
+To add a side note, use a Markdown footnote. It shows in the margin on wide screens and opens when its number is tapped on small ones.
 
-Hyde has two branches, but only one is used for active development.
+```
+My Extended Essay[^essay] was centered around...
 
-- `master` for development.  **All pull requests should be submitted against `master`.**
-- `gh-pages` for our hosted site, which includes our analytics tracking code. **Please avoid using this branch.**
+[^essay]: A 4000-word research paper that I wrote while doing the IB Diploma.
+```
 
+To point a side note at an entry in `sources`, write `[^name]: {% include source.html n=1 %}`, where `n` is its place in the list.
 
-## Author
+Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
-**Mark Otto**
-- <https://github.com/mdo>
-- <https://twitter.com/mdo>
+The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
 
+## Projects on the home page
 
-## License
+A project's post isn't listed a second time under Writing. It shows there once one of its tags is tapped.
 
-Open sourced under the [MIT license](LICENSE.md).
+Each entry in the `projects` list in `index.md` looks like this:
 
-<3
+```
+  - name: Kinnect
+    post: /hackathon/2026/01/12/gemini-hackathon/
+    image: /assets/projects/kinnect.jpg
+    video: /assets/projects/kinnect.mp4
+    shows: What the picture or video shows, for screen readers
+```
+
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
+
+## Running it locally
+
+```
+bundle install
+bundle exec jekyll serve
+```
+
+## Credits
+
+The typefaces are iA Writer Quattro and, for code, iA Writer Mono, both from [iA Fonts](https://github.com/iaolo/iA-Fonts) (licence in `public/fonts`). The colours are no. 297 in Sanzo Wada's *A Dictionary of Color Combinations*.

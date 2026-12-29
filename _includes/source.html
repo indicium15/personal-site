@@ -1,0 +1,5 @@
+{%- comment -%} One entry from the post's sources, for use in a side note. Pass n, its number in the list. {%- endcomment -%}
+{%- assign i = include.n | minus: 1 -%}
+{%- assign source = page.sources[i] -%}
+<a href="{{ source.url | escape }}">{{ source.title | default: source.from | escape }}</a>{% if source.title and source.from %}, {{ source.from | escape }}{% endif %}
+{%- comment %}{% endcomment -%}

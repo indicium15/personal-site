@@ -4,6 +4,8 @@ title: "Open Source Web Apps for Sports Event Tracking"
 date: 2025-07-03
 categories: PROJECTS
 tags: projects
+image: /assets/projects/tracker.jpg
+demo: https://event-tracking-jkomar.pythonanywhere.com
 comments: true
 ---
 
@@ -16,7 +18,7 @@ When push comes to shove and data needs to be collected manually, open source da
 ## Available Sports
 ### Football
 <p class="full-width"><img src="{{'/'|relative_url}}assets/data-collection-apps/football.png" alt="Screenshot of Football Event Tracker" align="center"/></p>
-Available [here](https://event-tracking-jkomar.pythonanywhere.com/football/), the football event tracker was the first application to be developed. After a few development iterations, it now contains the following features:
+The [football event tracker](https://event-tracking-jkomar.pythonanywhere.com/football/) was the first application to be developed. After a few development iterations, it now contains the following features:
 
 1. A timer to record the timestamp of session events
 2. Keyboard shortcut support for faster tagging
@@ -30,13 +32,13 @@ After tagging events, users can download a CSV with event information and a PDF 
 
 ### Tennis
 <p class="full-width"><img src="{{'/'|relative_url}}assets/data-collection-apps/tennis.png" alt="Screenshot of Tennis Event Tracker" align="center"/></p>
-Available [here](https://event-tracking-jkomar.pythonanywhere.com/tennis/), this web app builds upon the features of the football tracker while incorporating relevant data fields such as Grip and Outcome.
+The [tennis event tracker](https://event-tracking-jkomar.pythonanywhere.com/tennis/) builds upon the features of the football tracker while incorporating relevant data fields such as Grip and Outcome.
 
 <hr>
 
 ### Floorball
 <p class="full-width"><img src="{{'/'|relative_url}}assets/data-collection-apps/floorball.png" alt="Screenshot of Floorball Event Tracker" align="center"/></p>
-Available [here](https://event-tracking-jkomar.pythonanywhere.com/floorball/), this web app is not as fleshed out as the previous sports. However, it is still a functioning tool that can provide users with accurate coordinates with respect to the dimensions of a floorball court. 
+The [floorball event tracker](https://event-tracking-jkomar.pythonanywhere.com/floorball/) is not as fleshed out as the previous sports. However, it is still a functioning tool that can provide users with accurate coordinates with respect to the dimensions of a floorball court. 
 
 <hr>
 
@@ -48,4 +50,4 @@ I've identified a few ways in which these applications can be improved:
 2. Finding a user-friendly way to integrate video displays of sessions in the web app alongside the existing UI.
 3. Adding advanced metrics that are calculated based on the collected events for each sport.
 
-User feedback is also essential in developing these applications. If you have any suggestions, feel free to reach out via [email](mailto:chaitanya.jadhav15@hotmail.com) or [Linkedin](https://www.linkedin.com/in/chaitanya-jadhav-134392191/).
+User feedback is also essential in developing these applications. If you have any suggestions, feel free to reach out via [email](mailto:chaitanya.jadhav15@hotmail.com) or [LinkedIn](https://www.linkedin.com/in/chaitanya-jadhav-134392191/).

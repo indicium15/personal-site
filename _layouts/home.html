@@ -1,0 +1,20 @@
+---
+layout: default
+---
+{{ content }}
+
+{%- comment %} site.js lights the title being read, with its picture. {% endcomment %}
+<div class="scroll" data-filter>
+  <h2>Projects</h2>
+  <ul class="titles" aria-label="Projects">
+    {%- for project in page.projects %}
+    {%- assign url = project.post | default: project.link %}
+    {% include title-row.html url=url title=project.name image=project.image video=project.video shows=project.shows %}
+    {%- endfor %}
+  </ul>
+  <h2 id="writing">Writing</h2>
+  <nav aria-label="Filter writing by tag">
+  {% include tag-list.html %}
+  </nav>
+  {% include titles.html posts=site.posts projects=page.projects %}
+</div>

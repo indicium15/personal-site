@@ -1,26 +1,15 @@
 ---
-layout: page
+layout: null
 permalink: /archive/
-title: Archive
+sitemap: false
 ---
-
-
-<div id="archives">
-{% for category in site.categories %}
-  <div class="archive-group">
-    {% capture category_name %}{{ category | first }}{% endcapture %}
-    <div id="#{{ category_name | slugize }}"></div>
-    <p></p>
-
-    <h2 class="category-head">{{ category_name }}</h2>
-    <a name="{{ category_name | slugize }}"></a>
-    {% for post in site.categories[category_name] %}
-    <article class="recent-posts">
-      <h4><a href="{{ post.url }}">{{post.title}} </a><small>[{{ post.date | date_to_string }} - {% include read-time.html content = post.content %}]</small></h4>
-    </article>
-    
-    {% endfor %}
-    <hr></hr>
-  </div>
-{% endfor %}
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ site.title }}</title>
+  <meta http-equiv="refresh" content="0; url=/#writing">
+  <link rel="canonical" href="{{ site.url }}/">
+</head>
+<body><a href="/#writing">All writing</a></body>
+</html>

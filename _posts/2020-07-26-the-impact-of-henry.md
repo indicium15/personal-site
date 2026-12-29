@@ -8,7 +8,7 @@ comments: true
 ---
 
 
-After an outstanding twenty-year playing career, mercurial forward Thierry Henry entered the coaching world with the aim of emulating the success he achieved as a player. Following stints as a youth coach at Arsenal and an assistant coach at Belgium, Henry took over the reigns of a struggling AS Monaco from Leonardo Jardim in October 2018.
+After an outstanding twenty-year playing career, mercurial forward Thierry Henry entered the coaching world with the aim of emulating the success he achieved as a player. Following stints as a youth coach at Arsenal and an assistant coach at Belgium, Henry took over the reins of a struggling AS Monaco from Leonardo Jardim in October 2018.
 
 <!--more-->
 
@@ -38,7 +38,7 @@ Another example of this defensive strategy can be seen in the picture below with
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/3.png" alt="Defensive Shape" align="center"/></p>
 
-Once the ball reaches United’s wide players, Montreal trigger a more aggressive version of their press. Their midfielders shift over to the ball-side to block passing lines to United midfielders running in behind. One or more Impact player(s) aggressively presses the player with the ball to force him to play in a 1v1 situation.
+Once the ball reaches United’s wide players, Montreal trigger a more aggressive version of their press. Their midfielders shift over to the ball-side to block passing lines to United midfielders running in behind. One or more Impact players aggressively press the player with the ball to force him to play in a 1v1 situation.
 
 Throughout the match, this scheme was employed successfully by Montreal, allowing them to break down United’s attacking movements and regain possession consistently.
 
@@ -46,7 +46,7 @@ Throughout the match, this scheme was employed successfully by Montreal, allowin
 
 Over the course of ninety minutes, however, Montreal did show some defensive weaknesses. Maintaining the aforementioned fluidity requires a high level of communication and discipline. At times, Montreal’s players did not cover the spaces created by the aggressive pressing on the wings.
 
-In particular, Montreal’s right sided center-back Rod Fanni has a habit of pushing up to cover the space created by Montreal’s midfielders. This leaves the last line of defense vulnerable to diagonal runs in behind.
+In particular, Montreal’s right-sided center-back Rod Fanni has a habit of pushing up to cover the space created by Montreal’s midfielders. This leaves the last line of defense vulnerable to diagonal runs in behind.
 
 This was exploited by United on more than one occasion, and going forward, other teams might be able to take advantage of this to create good chances.
 
@@ -54,7 +54,7 @@ This was exploited by United on more than one occasion, and going forward, other
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/6.png" alt="Defensive Shape" align="center"/></p>
 
-Fanni’s pressure is necessary in these scenarios, however it can cause more harm than good if Montreal’s midfielders are not able to cover the runs that this pressure invites. This is definitely something that the team should look into if they want to improve defensively.
+Fanni’s pressure is necessary in these scenarios; however, it can cause more harm than good if Montreal’s midfielders are not able to cover the runs that this pressure invites. This is definitely something that the team should look into if they want to improve defensively.
 
 Montreal also struggled sometimes with their defensive positioning, due to two reasons:
 
@@ -74,7 +74,7 @@ At times, Montreal’s midfield duo of Wanyama and Piette were often found out o
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/9.png" alt="Defensive Shape" align="center"/></p>
 
-In the example above, Montreal’s defence collapses as their right back, Brault-Guillard is forced to move inward to press United’s left winger Asad. This allows United’s LB to run down the line, culminating in a chance created from a cross.
+In the example above, Montreal’s defence collapses as their right back, Brault-Guillard, is forced to move inward to press United’s left winger Asad. This allows United’s LB to run down the line, culminating in a chance created from a cross.
 
 Montreal’s LB Corrales is also guilty of the same — at times, his positioning is too narrow, allowing United’s wide players to get into dangerous attacking positions from the right flank.
 
@@ -84,7 +84,7 @@ Overall, Montreal’s press, when carried out well, negated United’s offense e
 
 Montreal have a unique approach to playing out from goal kicks — their wing backs, Corrales and Brault-Guillard, are given freedom to aggressively move up the pitch, while Montreal’s midfielders, Taïder and Piette, occupy their positions. Wanyama sits in front of the center-backs as a passing option. When it works, this setup creates space for Wanyama to drive into and move the ball forward.
 
-In the example below Wanyama was presented with a number of options to move the ball forward once United’s first line of pressure was bypassed.
+In the example below, Wanyama was presented with a number of options to move the ball forward once United’s first line of pressure was bypassed.
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/10.png" alt="Defensive Shape" align="center"/></p>
 
@@ -102,11 +102,11 @@ Montreal instead found more success in possession with a midfield duo of Wanyama
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/13.png" alt="Defensive Shape" align="center"/></p>
 
-They also found success with a more conservative system, where only the ball-side wing back pushed up the field. In the picture below, we can see that Brault-Guillard is positioned near the half-way line, allowing Piette to take up a role in the right half-space. Taïder and Wanyama are in the left half-space, with Taïder in a more advanced role, as opposed to covering for Corrales. This sequence led to some promising combination play, and Montreal should look to use a system similar to this going forward.
+They also found success with a more conservative system, where only the ball-side wing back pushed up the field. In the picture below, we can see that Brault-Guillard is positioned near the halfway line, allowing Piette to take up a role in the right half-space. Taïder and Wanyama are in the left half-space, with Taïder in a more advanced role, as opposed to covering for Corrales. This sequence led to some promising combination play, and Montreal should look to use a system similar to this going forward.
 
 <p class="full-width"><img src="{{'/'|relative_url}}assets/henry/14.png" alt="Defensive Shape" align="center"/></p>
 
-Montreal’s struggles with building out from defense were very noticeable in this game. However, they did not struggle with retaining possession in United’s half. One can interpret this as a positive sign, chalking down their problems to a system that needs improvement, rather than players lacking the technical ability to play a possession-oriented game.
+Montreal’s struggles with building out from defense were very noticeable in this game. However, they did not struggle with retaining possession in United’s half. One can interpret this as a positive sign, chalking up their problems to a system that needs improvement, rather than players lacking the technical ability to play a possession-oriented game.
 
 ## Playing Through the Team’s Strengths
 
