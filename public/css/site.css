@@ -172,6 +172,24 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .settling .titles .lit .line { transform: none; }
 .settling li:not(.lit) .disc { visibility: hidden; }
 
+/* TRIAL (see site.js): a strip of every closed picture shows, tinted olive */
+.slivers { --sliver: .75rem; }
+.slivers.settling .titles li { margin-bottom: .8rem; }
+.slivers.settling .titles .open { margin-bottom: 1.4rem; }
+.slivers.settling .titles .picture { height: var(--sliver); }
+.slivers.settling .titles .open .picture { height: auto; }
+.slivers.settling .titles .closing { padding-bottom: var(--sliver); }
+.slivers.settling .titles .closing .picture { top: auto; height: auto; }
+.slivers.settling .picture > div { overflow: hidden; isolation: isolate; opacity: .6; transition: opacity .35s; } /* or white pictures glare */
+.slivers.settling .open .picture > div { opacity: 1; }
+.slivers.settling li:not(.open) .picture a { transform: translateY(-35%); }
+.slivers.settling .titles .lit:not(.open) .line { transform: scaleX(0); }
+.slivers.settling .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; transition: opacity .35s; }
+.slivers.settling .open .picture > div::after { opacity: 0; }
+.trial { position: fixed; z-index: 5; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; transform: translateX(-50%); border: 1px solid var(--head); background: var(--bg); font-size: .8125rem; white-space: nowrap; }
+.trial a { padding: .7rem .8rem; text-decoration: none; }
+.trial [aria-current] { background: var(--chosen); color: #eceadd; }
+
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }
 .tags li { margin: 0; }

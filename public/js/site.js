@@ -31,6 +31,30 @@ function playIcon(paused) {
   update();
 })();
 
+// TRIAL, only on a local copy or a preview. The address chooses how the home page
+// scrolls: ?slivers and ?pause both open a picture once the scroll pauses, and
+// ?slivers also shows a strip of every closed picture. ?older is what older
+// phones get. A small switch at the bottom of the home page goes between them.
+var trial = (function () {
+  if (!/^localhost$|^127\.|^192\.168\.|\.local$|\.\w+-github-io\.pages\.dev$/.test(location.hostname)) return '';
+  var mode = (/[?&](slivers|pause|older)\b/.exec(location.search) || ['', ''])[1];
+  if (document.querySelector('[data-filter]')) {
+    var bar = document.createElement('nav');
+    bar.className = 'trial';
+    bar.setAttribute('aria-label', 'Scrolling to try');
+    [['slivers', 'Slivers'], ['pause', 'Plain titles'], ['', 'Live now']].forEach(function (one) {
+      var link = document.createElement('a');
+      link.href = '/' + (one[0] && '?' + one[0]);
+      link.textContent = one[1];
+      if (one[0] === mode) link.setAttribute('aria-current', 'true');
+      bar.append(link);
+    });
+    document.body.append(bar);
+  }
+  if (mode === 'slivers') document.documentElement.classList.add('slivers');
+  return mode;
+})();
+
 // Folding pictures: each one opens as its title is reached and closes as the
 // next one opens. Safari scrolls ahead of scripts, so a script that moves rows
 // while scrolling stutters. Here the whole movement is worked out in advance as
@@ -43,9 +67,7 @@ var folding = (function () {
   // Safari does this outside the page's own thread from version 26.4, which is
   // also the first with grid-lanes. Older ones would stutter.
   var safari = 'GestureEvent' in window;
-  // On a preview, ?older in the address shows what older phones get
-  var older = /[?&]older\b/.test(location.search) && /^localhost$|^127\.|\.\w+-github-io\.pages\.dev$/.test(location.hostname);
-  var able = !older && window.CSS && CSS.supports('animation-timeline: scroll()') &&
+  var able = !trial && window.CSS && CSS.supports('animation-timeline: scroll()') &&
     (!safari || CSS.supports('display: grid-lanes')) &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!able) return null;
@@ -341,6 +363,7 @@ var settling = (function () {
   var root = document.documentElement;
   var timing = { duration: 480, easing: 'cubic-bezier(.25, .1, .2, 1)' };
   var open = null, running = [];
+  var rolling = new Map(); // the pictures on their way open or closed, with their animations
 
   function parts() {
     return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li'))
@@ -350,13 +373,34 @@ var settling = (function () {
     running.push(el.animate({ transform: [from, to] }, timing));
   }
   function slide(y) { return 'translate3d(0,' + y + 'px,0)'; }
-  // Unroll a picture from the line above it, or roll it back
-  function roll(row, back) {
-    var picture = row.querySelector('.picture');
-    var height = picture.offsetHeight + 2;
-    var steps = back ? [0, height] : [height, 0];
-    move(picture, slide(-steps[0]), slide(-steps[1]));
-    move(picture.firstElementChild, slide(steps[0]), slide(steps[1]));
+  function sliver() { // how much of a closed picture shows, in pixels
+    return trial === 'slivers' ? .75 * parseFloat(getComputedStyle(root).fontSize) : 0;
+  }
+  function showing(row) { // how much of its picture a row shows now, even half way
+    return row.querySelector('.picture').getBoundingClientRect().bottom - row.querySelector('.line').getBoundingClientRect().bottom;
+  }
+  function stop(row) {
+    (rolling.get(row) || []).forEach(function (animation) { animation.cancel(); });
+    rolling.delete(row);
+    row.classList.remove('closing');
+  }
+  // Unroll a picture from the line above it, or roll it back, from as far as it
+  // was. A closed sliver shows a strip from further down the picture, which
+  // slides into place as it opens.
+  function roll(row, from, to) {
+    var picture = row.querySelector('.picture'), inner = picture.firstElementChild;
+    var height = picture.offsetHeight, least = sliver();
+    // 2px more than the picture, so rounding never leaves a hairline of it
+    var steps = [from, to].map(function (part) { return part > 1 ? height - part : height + 2; });
+    var animations = [
+      picture.animate({ transform: [slide(-steps[0]), slide(-steps[1])] }, timing),
+      inner.animate({ transform: [slide(steps[0]), slide(steps[1])] }, timing)
+    ];
+    if (least) animations.push(inner.querySelector('a').animate({ transform: [from, to].map(function (part) {
+      return slide(-.35 * height * Math.min(1, Math.max(0, (height - part) / (height - least))));
+    }) }, timing));
+    rolling.set(row, animations);
+    animations[0].onfinish = function () { stop(row); };
   }
 
   root.classList.add('settling');
@@ -375,9 +419,13 @@ var settling = (function () {
       list.style.minHeight = '';
       running.forEach(function (animation) { animation.cancel(); });
       running = [];
-      document.querySelectorAll('.closing').forEach(function (el) { el.classList.remove('closing'); });
       var last = open === row ? null : open;
       var next = open === row ? null : row;
+      // Either may still be moving, and then carries on from where it is
+      var lastFrom = last && !last.hidden ? showing(last) : 0;
+      var nextFrom = next ? showing(next) : 0;
+      if (last) stop(last);
+      if (next) stop(next);
       if (last) last.classList.remove('open');
       if (next) next.classList.add('open');
       open = row;
@@ -394,11 +442,10 @@ var settling = (function () {
         var y = before[i] - after[i];
         if (Math.abs(y) >= 1) move(el, slide(y), 'none');
       });
-      if (next) roll(next);
+      if (next) roll(next, nextFrom, next.querySelector('.picture').offsetHeight);
       if (last && !last.hidden) {
         last.classList.add('closing');
-        roll(last, true);
-        running[running.length - 1].onfinish = function () { last.classList.remove('closing'); };
+        roll(last, lastFrom, sliver());
       }
       return true;
     }
@@ -519,6 +566,7 @@ var titles = (function () {
 
   // Without folding, the lit title opens when the page is at rest: no finger on
   // it and no scrolling for a moment
+  var pause = trial ? 180 : 110; // long enough to lift the fingers between two flicks
   var touching = false, rest;
   var closed = false; // a tap on a tag closed the posts, until the page scrolls
   function settle(hold, was) {
@@ -555,7 +603,7 @@ var titles = (function () {
       measure();
       folding.at(scrollY);
     }, 250);
-    if (settling) rest = setTimeout(function () { settle(); }, 110);
+    if (settling) rest = setTimeout(function () { settle(); }, pause);
   }
   if (settling) {
     addEventListener('touchstart', function () { touching = true; }, { passive: true });
@@ -632,6 +680,17 @@ var titles = (function () {
     pointed = true;
     light(rows.indexOf(event.target.parentNode));
     closed = false;
+    settle();
+  });
+
+  // Tapping a sliver opens it. Once open, it leads to the post.
+  if (trial === 'slivers' && settling) list.addEventListener('click', function (event) {
+    var row = event.target.closest('.picture') && event.target.closest('.titles li');
+    if (!row || row === settling.open() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    pointed = true;
+    closed = false;
+    light(rows.indexOf(row));
     settle();
   });
 
