@@ -180,7 +180,12 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .settling .titles .closing .picture { position: absolute; width: 100%; height: auto; pointer-events: none; }
 .settling .picture .disc { top: 2px; bottom: auto; }
 .settling li:not(.lit) .disc { visibility: hidden; }
-@media (hover: hover) { .settling .titles li:hover .title { opacity: 1; } }
+/* While scrolling, only the title that is about to open is bright. The pointer
+   brightens the one it moves onto. */
+.settling .titles .title { opacity: .64; transition-duration: .15s; }
+[data-theme="light"] .settling .titles .title { opacity: .7; }
+.settling .titles.titles .lit .title, .settling.pointing.pointing li:hover .title { opacity: 1; }
+.settling .lit:not(.open) .picture > div { opacity: .9; }
 /* A sliver is a strip from a third of the way down the picture, tinted olive.
    It is dimmed too, or white pictures would glare. */
 .settling li:not(.open) .picture a { transform: translateY(-35%); }
