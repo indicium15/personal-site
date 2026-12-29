@@ -1,7 +1,6 @@
 ---
 layout: home
 title: Home
-description: AI Engineer in Singapore working on AI/ML and sports analytics projects, and writing since 2017.
 projects:
   - name: Graph as Policy for a Robot Arm
     link: https://github.com/anuragroy2001/physical_ai_hackathon

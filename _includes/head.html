@@ -15,7 +15,8 @@
   {% capture og_text %}{% assign parts = page.content | split: '<sup' %}{% for part in parts %}{{ part | split: '</sup>' | last }}{% endfor %}{% endcapture %}
   {% assign og_description = og_text | strip_html | normalize_whitespace | truncate: 160 %}
 {% else %}
-  {% assign og_description = site.title %}
+  {% comment %} No description means the preview shows only the title {% endcomment %}
+  {% assign og_description = '' %}
 {% endif %}
 
 <head>
@@ -37,7 +38,7 @@
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:title" content="{{ og_title | escape }}">
-  <meta property="og:description" content="{{ og_description | escape_once }}">
+  {% if og_description != '' %}<meta property="og:description" content="{{ og_description | escape_once }}">{% endif %}
   <meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -46,7 +47,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ og_title | escape }}">
-  <meta name="twitter:description" content="{{ og_description | escape_once }}">
+  {% if og_description != '' %}<meta name="twitter:description" content="{{ og_description | escape_once }}">{% endif %}
   <meta name="twitter:image" content="{{ og_image }}">
 
   <!-- Canonical -->
