@@ -109,10 +109,9 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .cover .meta { font-size: .875rem; }
 
 /* The home page and tag pages: each title has its picture under it, and the
-   one being read is lit. Every picture's space is always there. Where the
-   browser can move things along with the scroll by itself, site.js has it
-   fold the other pictures away; in older ones it opens them once the scroll
-   comes to rest. With reduced motion they all stay open, dimmed. */
+   one being read is lit. site.js closes the others to slivers, and opens the
+   lit one once the scroll comes to rest. With reduced motion, or without
+   JavaScript, they all stay open. */
 .titles { --tallest: 75vh; margin: 0; padding: 0; list-style: none; }
 @supports (height: 1svh) { .titles { --tallest: 75svh; } }
 .titles li { margin: 0 0 1.4rem; }
@@ -134,15 +133,6 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .reading .line { opacity: 0; }
 .reading .lit :is(.title, .picture, .line) { opacity: 1; }
 
-/* Folding: site.js writes the movement as animations that follow the scroll.
-   Transitions are off, since Safari plays the two together less smoothly. */
-.folding :is(.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .picture, .picture > div) { will-change: transform; }
-.folding .titles :is(.title, .line, .picture) { transition: none; }
-.folding .titles :is(.line, .picture) { opacity: 1; }
-.folding .picture { pointer-events: none; }
-.folding .picture > div { pointer-events: auto; }
-:is(.folding, .settling) .picture .disc { top: 2px; bottom: auto; }
-.folding li:not(.lit) .disc { visibility: hidden; }
 /* A title on its way out when a tag is tapped */
 .leaving { position: relative; pointer-events: none; }
 .strike { position: absolute; height: 2px; background: var(--mark); transform-origin: 0 0; }
@@ -157,20 +147,32 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
    and the inner one the other way by the same amount, which hides the picture
    from the bottom without changing the layout. Only transforms and opacity are
    used, because phones can do those without redrawing the page. */
-.folding .picture, .settling .picture { overflow: hidden; }
 
-/* Settling: for browsers that can't fold, once the scroll has come to rest */
 /* The browser would take moving rows for a change of layout, and scroll to make up for it */
-.folding, .settling { overflow-anchor: none; }
+.settling { --sliver: .75rem; overflow-anchor: none; }
 @media (min-width: 48rem) { .settling .scroll { padding-bottom: 30vh; } } /* or a few titles share each turn of the wheel */
-.settling .titles li { position: relative; margin-bottom: .6rem; }
+/* Open pictures leave room for the titles around them */
+.settling .titles { --tallest: 55vh; }
+@supports (height: 1svh) { .settling .titles { --tallest: 55svh; } }
+.settling .titles li { position: relative; margin-bottom: .8rem; }
 .settling .titles .open { margin-bottom: 1.4rem; }
-.settling .titles .picture { height: 0; opacity: 1; transition: none; }
-.settling .titles .open .picture { height: auto; }
-.settling .titles .closing .picture { position: absolute; top: 100%; width: 100%; height: auto; pointer-events: none; }
+.settling .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
 .settling .titles .line { opacity: 1; transform: scaleX(0); transition: transform .45s cubic-bezier(.3, 0, .1, 1); }
-.settling .titles .lit .line { transform: none; }
+.settling .titles .open.lit .line { transform: none; }
+.settling .titles .picture { overflow: hidden; height: var(--sliver); opacity: 1; transition: none; }
+.settling .titles .open .picture { height: auto; }
+.settling .titles .closing { padding-bottom: var(--sliver); }
+.settling .titles .closing .picture { position: absolute; width: 100%; height: auto; pointer-events: none; }
+.settling .picture .disc { top: 2px; bottom: auto; }
 .settling li:not(.lit) .disc { visibility: hidden; }
+@media (hover: hover) { .settling .titles li:hover .title { opacity: 1; } }
+/* A sliver is a strip from a third of the way down the picture, tinted olive.
+   It is dimmed too, or white pictures would glare. */
+.settling li:not(.open) .picture a { transform: translateY(-35%); }
+.settling .picture > div { overflow: hidden; isolation: isolate; opacity: .6; transition: opacity .35s; }
+.settling .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; transition: opacity .35s; }
+.settling .open .picture > div { opacity: 1; }
+.settling .open .picture > div::after { opacity: 0; }
 
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }
