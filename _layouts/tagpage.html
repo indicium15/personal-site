@@ -8,11 +8,6 @@ layout: default
 {%- assign tagged = site.tags[page.tag] %}
 {%- if tagged %}
 <div class="scroll">
-  <div class="frame">
-    {%- for post in tagged %}
-    {% include slide.html url=post.url image=post.cover opening=post.opening %}
-    {%- endfor %}
-  </div>
   {% include titles.html posts=tagged %}
 </div>
 {%- endif %}

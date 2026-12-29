@@ -101,33 +101,30 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .cover p:not(.meta) { margin: .4rem 0; }
 .cover .meta { font-size: .875rem; }
 
-/* The home page and tag pages: one frame stays at the top while plain titles
-   scroll under it, and shows the picture of the title being read. The rows
-   scroll by themselves. site.js never moves or resizes anything meanwhile,
-   because Safari scrolls ahead of scripts and the page would stutter. */
-.scroll { --frame: min(28rem, (100vw - 44px) / 1.5, 46vh); }
-@supports (height: 1svh) { .scroll { --frame: min(28rem, (100vw - 44px) / 1.5, 46svh); } }
-.frame { position: sticky; z-index: 1; top: 0; margin: 0 -.5rem; padding: .8rem .5rem .5rem; background: var(--bg); }
-.frame { display: grid; grid-template-rows: var(--frame); }
-.frame > * { grid-area: 1 / 1; }
-.frame > a { overflow: hidden; visibility: hidden; background: var(--bg); text-decoration: none; }
-.frame > a:first-child, .frame.ready > .shown { visibility: visible; }
-.frame.ready > a:not(.shown) { visibility: hidden; }
-.frame img, .frame video { width: 100%; height: 100%; object-fit: cover; }
-.frame .whole { background: #fff; }
-.frame .whole > * { object-fit: contain; }
-.frame span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; color: var(--ink); }
-.frame .disc { z-index: 9999; align-self: end; justify-self: end; margin: 2px; }
-.frame .disc[hidden] { display: none; }
-.titles { margin: 0; padding: 0; list-style: none; }
-.titles li { margin: 0; }
+/* The home page and tag pages: each title has its picture under it, and only
+   the one being read is lit. Every picture's space is always there, and site.js
+   changes nothing but this light, because Safari scrolls ahead of scripts and
+   would stutter if anything moved. Without JavaScript everything is lit. */
+.titles { --tallest: 60vh; margin: 0; padding: 0; list-style: none; }
+@supports (height: 1svh) { .titles { --tallest: 60svh; } }
+.titles li { margin: 0 0 1.4rem; }
 .titles li[hidden] { display: none; }
-.titles a { display: block; padding: .8rem 0; color: var(--head); font-size: 1.2rem; line-height: 1.45; text-decoration: none; text-wrap: pretty; scroll-margin: calc(var(--frame) + 2rem) 0 2rem; }
+.titles a { text-decoration: none; }
 .titles a:hover { background: none; }
-.frame.ready ~ .titles a { color: var(--dim); }
-.frame.ready ~ .titles .lit a { color: var(--lit); }
-.scroll nav { padding-top: 1.8rem; scroll-margin-top: calc(var(--frame) + 1rem); }
-@media (prefers-reduced-motion: no-preference) { .titles a { transition: color .25s; } }
+.title { display: block; padding: .6rem 0; font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; scroll-margin: 20vh 0; }
+.picture { position: relative; }
+.picture a { display: block; color: var(--ink); }
+.picture img, .picture video { max-height: var(--tallest); object-fit: contain; object-position: 0 0; }
+.picture .disc { position: absolute; right: 2px; bottom: 2px; }
+.reading .title { color: var(--dim); }
+.reading .picture { opacity: .22; }
+.reading .lit .title { color: var(--lit); }
+.reading .lit .picture { opacity: 1; }
+.scroll nav { padding: 1.2rem 0 .4rem; scroll-margin-top: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .title { transition: color .3s; }
+  .picture { transition: opacity .3s; }
+}
 
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }

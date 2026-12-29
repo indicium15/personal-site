@@ -7,7 +7,6 @@ projects:
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4
-    whole: true
     shows: A person signing in Kinnect, with a stick figure below copying the signs
   - name: RPG
     post: /hackathon/2026/03/23/cerebralvalley-gemini-hackathon/

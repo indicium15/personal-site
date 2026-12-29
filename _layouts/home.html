@@ -3,19 +3,11 @@ layout: default
 ---
 {{ content }}
 
-{%- comment %} The frame holds one picture for each title below it, in the same order. site.js shows the picture of the title being read. {% endcomment %}
+{%- comment %} site.js lights the title being read, with its picture. {% endcomment %}
 <div class="scroll" data-filter>
-  <div class="frame">
-    {%- for project in page.projects %}
-    {% include slide.html url=project.post image=project.image video=project.video shows=project.shows whole=project.whole %}
-    {%- endfor %}
-    {%- for post in site.posts %}
-    {% include slide.html url=post.url image=post.cover opening=post.opening %}
-    {%- endfor %}
-  </div>
   <ul class="titles" aria-label="Projects">
     {%- for project in page.projects %}
-    <li><a href="{{ project.post }}">{{ project.name | escape }}</a></li>
+    {% include title-row.html url=project.post title=project.name image=project.image video=project.video shows=project.shows %}
     {%- endfor %}
   </ul>
   <nav id="writing" aria-label="Filter writing by tag">
