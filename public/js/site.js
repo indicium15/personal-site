@@ -191,8 +191,9 @@ var folding = (function () {
       var n = turns.findIndex(function (turn) { return y < turn.middle; });
       return n < 0 ? turns.length : n;
     },
-    // The scroll position at which a row is fully open
-    open: function (n) { return n ? (turns[n - 1].to + (turns[n] ? turns[n].from : end)) / 2 : 0; },
+    // The scroll position at which a row has just opened, with its title about a
+    // third down the screen. Further on, a tall picture pushes the title off it.
+    open: function (n) { return n ? Math.ceil(turns[n - 1].to) : 0; },
     // Where everything is on the screen at scroll position y, and how much of
     // its picture each row hides. The browser itself only knows a frame later.
     // So that it never paints the frame before, everything is also held there briefly.
@@ -302,7 +303,7 @@ var titles = (function () {
   if (!list) return;
   var rows = Array.from(list.querySelectorAll('.titles li'));
   var lit = -1, timer;
-  var shown = [], stops = [], reach = 0, extra = 0, end = 0, screen = 0, width = 0;
+  var shown = [], stops = [], reach = 0, extra = 0, end = 0, screen = 0, width = 0, cap;
   var pointed = false;  // a title is lit by the mouse or keyboard, not by scrolling
   var held = null;      // the scroll position at which a filter lit its first title
   var base = null;      // where the page was last at rest
@@ -358,6 +359,11 @@ var titles = (function () {
     var video = rows[i].querySelector('video');
     // Wait a moment, so a quick flick doesn't start every clip on its way
     if (video) timer = setTimeout(function () { play(video); }, 150);
+  }
+
+  function tallest() { // the most height a picture may take, in pixels
+    var picture = list.querySelector('.picture :is(img, video)');
+    return picture && getComputedStyle(picture).maxHeight;
   }
 
   // Positions are read here only, never while scrolling
@@ -460,9 +466,11 @@ var titles = (function () {
   }
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', function () {
-    // A phone's address bar changes the height while scrolling. Ignore that.
-    if (innerWidth === width) return;
+    // A phone's address bar changes the height while scrolling, but not the
+    // size of the pictures. Ignore that.
+    if (innerWidth === width && tallest() === cap) return;
     width = innerWidth;
+    cap = tallest();
     layout();
   });
   addEventListener('load', function () {
@@ -498,6 +506,7 @@ var titles = (function () {
   });
 
   width = innerWidth;
+  cap = tallest();
   layout();
   list.classList.add('reading');
 

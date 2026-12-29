@@ -85,19 +85,32 @@
         var path = entry && entry.url && new URL(entry.url).pathname;
         return path && document.querySelector(':is(.cover h3, .posts li, .titles li[data-tags]:not([hidden])) a[href="' + CSS.escape(path) + '"]');
       }
+      // A project's post can also have a title further down, off the screen. That
+      // one doesn't glide, on the way there or back. It is noted when leaving,
+      // because on the way back the page hasn't scrolled to its place yet.
+      function leaveFrom(link) {
+        var box = link && link.getBoundingClientRect();
+        var away = box && (box.bottom <= 0 || box.top >= innerHeight);
+        try { sessionStorage.setItem('no-glide', away ? link.pathname : ''); } catch (e) {}
+        return away ? null : link;
+      }
+      function returnTo(link) {
+        try { if (link && sessionStorage.getItem('no-glide') === link.pathname) return null; } catch (e) {}
+        return link;
+      }
       function isBack(activation) {
         return activation.navigationType === 'traverse' && activation.from && activation.entry.index < activation.from.index;
       }
       addEventListener('pageswap', function (event) {
         if (!event.viewTransition || !event.activation) return;
         var title = document.querySelector('.post-title');
-        glide(!(title && isBack(event.activation)) && linkTo(event.activation.entry), title);
+        glide(!(title && isBack(event.activation)) && leaveFrom(linkTo(event.activation.entry)), title);
       });
       addEventListener('pagereveal', function (event) {
         var activation = window.navigation && navigation.activation;
         if (!event.viewTransition || !activation) return glide();
         var title = document.querySelector('.post-title');
-        glide((!title || isBack(activation)) && linkTo(activation.from), title);
+        glide((!title || isBack(activation)) && returnTo(linkTo(activation.from)), title);
         event.viewTransition.finished.then(function () { glide(); });
       });
     })();
