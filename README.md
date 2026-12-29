@@ -6,10 +6,9 @@ A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text l
 | --- | --- |
 | The introduction on the home page | `index.md` |
 | The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md` |
-| The About page | `about.md` |
 | A post | `_posts/YYYY-MM-DD-name.md` |
 | Colours, type and spacing | `public/css/site.css` |
-| Links in the footer | `_config.yml` |
+| Email, GitHub and LinkedIn icons in the header | `_config.yml` |
 
 ## Writing a post
 
@@ -77,13 +76,14 @@ Each entry in the `projects` list in `index.md` looks like this:
 
 ```
   - name: Kinnect
+    note: 3rd of 200 teams, Gemini 3 Hackathon
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4
     shows: What the picture or video shows, for screen readers
 ```
 
-`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
+`note` is the small line under the title, and can be left out. `image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
 
 ## Running it locally
 

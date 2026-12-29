@@ -121,7 +121,7 @@ var folding = (function () {
       moving.forEach(function (one) { animate(one.el); });
       moving = [];
       parts = [];
-      document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer').forEach(function (el) {
+      document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li').forEach(function (el) {
         if (el.hidden) return;
         var row = rows.indexOf(el);
         var picture = row < 0 ? null : el.querySelector('.picture');
@@ -287,7 +287,7 @@ var settling = (function () {
   var open = null, running = [];
 
   function parts() {
-    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer'))
+    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li'))
       .filter(function (el) { return !el.hidden; });
   }
   function move(el, from, to) {
@@ -672,7 +672,7 @@ var titles = (function () {
   function finish(tag) {
     wait = 0;
     var tops = new Map(), shut = new Map();
-    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer');
+    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li');
     all.forEach(function (el) {
       if (el.hidden) return;
       tops.set(el, el.getBoundingClientRect().top);
