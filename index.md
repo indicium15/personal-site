@@ -7,7 +7,7 @@ projects:
     link: https://github.com/anuragroy2001/physical_ai_hackathon
     image: /assets/projects/sorter.jpg
     video: /assets/projects/sorter.mp4
-    shows: A robot arm sorting tissues into a metal pan and wooden blocks into a glass bowl
+    shows: Objects on a table labelled useful or rubbish, then a robot arm putting tissues in a metal bin and wooden blocks in a glass bowl
   - name: Live Storytelling with DiffusionGemma
     link: https://github.com/anuragroy2001/diffusiontest
     image: /assets/projects/loom.jpg
