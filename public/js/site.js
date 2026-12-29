@@ -238,8 +238,9 @@ var titles = (function () {
     // Opening a picture changes the length of the page, and with it that place, so
     // from there on the open one counts too
     var at = settling && base !== null ? shown.indexOf(settling.open()) : -1;
-    // Before the first one has opened by itself, it is next for as long as it is on the screen
-    if (demo) return y < stops[0].top ? stops[0].i : stop.i;
+    // Before the first one has opened by itself, the next is the first one still on the
+    // screen, or after more than a screen the one where the scroll ends, as in next
+    if (demo) return (y <= screen && stops.find(function (one) { return one.top >= y; }) || stop).i;
     // With all closed after a tap on a tag, the first post is the next one
     if (settling && base !== null && y !== base && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
     return at < 0 ? stop.i : next(at, stops.indexOf(stop), y);
@@ -313,21 +314,21 @@ var titles = (function () {
   }
   function waitForRest() {
     clearTimeout(rest);
-    if (!settling) return;
+    if (!settling || struck && struck.size) return; // titles are on their way out, see below
     // The last few pixels of a scroll come slowly. The line carries on through
     // them, and only goes back for another title or a real scroll.
     if (burning && (burning !== rows[lit] || Math.abs(scrollY - lighted) > screen * .25)) unlight();
-    if (burning) rest = setTimeout(function () { settle(); }, Math.max(pause, due - performance.now()));
+    if (burning) rest = setTimeout(function () { settle(); }, Math.max(pause, burnt - performance.now()));
     else rest = setTimeout(fuse, pause);
   }
   // The line crosses the title like a fuse. Its picture starts to open just before
   // the line gets to the end, so that the two are one movement.
-  var burning = null, lighted = 0, due = 0;
+  var burning = null, lighted = 0, burnt = 0;
   function fuse() {
     if (touching || closed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
     lighted = scrollY;
-    due = performance.now() + burn * .85;
+    burnt = performance.now() + burn * .85;
     burning.style.setProperty('--fuse', burn + 'ms');
     burning.classList.add('fuse');
     // Get the picture ready meanwhile, so that it doesn't hold up the opening
@@ -585,6 +586,8 @@ var titles = (function () {
       struck.forEach(function (out, row) { release(row); });
       return apply(tag);
     }
+    clearTimeout(rest); // nothing opens meanwhile
+    unlight();
     struck.forEach(function (out, row) { if (!leaves(row, tag)) release(row, true); });
     var fresh = parts.filter(function (row) {
       if (row.hidden || struck.has(row) || !leaves(row, tag)) return false;
