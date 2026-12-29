@@ -1,7 +1,7 @@
 ---
 layout: home
 title: Home
-description: AI Engineer in Singapore working on AI/ML and sports analytics projects, and writing since 2017.
+description: AI Engineer at PhillipCapital in Singapore. This little corner of the internet is where I write essays and share projects I've made.
 projects:
   - name: Graph as Policy for a Robot Arm
     link: https://github.com/anuragroy2001/physical_ai_hackathon
