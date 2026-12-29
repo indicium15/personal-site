@@ -3,11 +3,11 @@ layout: home
 title: Home
 description: AI Engineer in Singapore working on AI/ML and sports analytics projects, and writing since 2017.
 projects:
-  - name: Table-Tidying Robot Arm
+  - name: Graph as Policy for a Robot Arm
     link: https://github.com/anuragroy2001/physical_ai_hackathon
-    image: /assets/projects/sorter.jpg
-    video: /assets/projects/sorter.mp4
-    shows: Objects on a table labelled useful or rubbish, then a robot arm putting tissues in a metal bin and wooden blocks in a glass bowl
+    image: /assets/projects/gap.jpg
+    video: /assets/projects/gap.mp4
+    shows: A robot arm sorting a table at 10 times speed, above a graph of its skills that lights up step by step. When a pick misses, the graph sends the arm back to look again.
   - name: Live Storytelling with DiffusionGemma
     link: https://github.com/anuragroy2001/diffusiontest
     image: /assets/projects/loom.jpg
