@@ -5,16 +5,22 @@ layout: default
 
 {%- comment %} site.js lights the title being read, with its picture. {% endcomment %}
 <div class="scroll" data-filter>
-  <h2>Projects</h2>
+  <section>
+  <div class="side"><h2>Projects</h2></div>
   <ul class="titles" aria-label="Projects">
     {%- for project in page.projects %}
     {%- assign url = project.post | default: project.link %}
     {% include title-row.html url=url title=project.name image=project.image video=project.video shows=project.shows %}
     {%- endfor %}
   </ul>
-  <h2 id="writing">Writing</h2>
+  </section>
+  <section id="writing">
+  <div class="side">
+  <h2>Writing</h2>
   <nav aria-label="Filter writing by tag">
   {% include tag-list.html %}
   </nav>
+  </div>
   {% include titles.html posts=site.posts projects=page.projects %}
+  </section>
 </div>
