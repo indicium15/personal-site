@@ -150,12 +150,22 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
   .scroll section { --side: 10rem; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); margin-left: calc(-1 * var(--side)); }
   .scroll section + section { margin-top: 4rem; }
   .scroll .side { position: sticky; top: 1rem; align-self: start; padding-top: .8rem; border: 0; }
+  .side h2 { max-width: 8rem; } /* a longer name takes two lines, clear of the list */
+  .scroll .books { padding-top: 1.18rem; } /* level with the capitals of the name beside it */
   .side .tags { flex-direction: column; align-items: flex-start; margin-bottom: 0; }
   .side .tags a { min-height: 34px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .title, .line, .picture { transition: opacity .35s; }
 }
+
+/* Currently Reading: whole covers, all the same size. Two fit side by side on
+   a phone and four on a laptop, and more go on the next row. */
+.books { display: grid; grid-template-columns: repeat(auto-fill, min(8.6rem, 50% - .5rem)); gap: 1rem; margin: 0; padding: .5rem 0 0; list-style: none; }
+.books li { margin: 0; }
+.books img { aspect-ratio: 326 / 500; object-fit: cover; }
+.books a { display: block; }
+.books a:hover img { outline: 5px solid var(--wash); }
 
 /* A picture unrolls from the line under its title: the outer box slides one way
    and the inner one the other way by the same amount, which hides the picture
@@ -164,7 +174,10 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 
 /* The browser would take moving rows for a change of layout, and scroll to make up for it */
 .settling { --sliver: .75rem; overflow-anchor: none; }
-@media (min-width: 48rem) { .settling .scroll { padding-bottom: 30vh; } } /* or a few titles share each turn of the wheel */
+@media (min-width: 48rem) {
+  .settling .scroll { padding-bottom: 30vh; } /* or a few titles share each turn of the wheel */
+  .settling .scroll:has(.books) { padding-bottom: max(0px, 30vh - 18rem); } /* the books take up most of that */
+}
 /* Open pictures leave room for the titles around them */
 .settling .titles { --tallest: 55vh; }
 @supports (height: 1svh) { .settling .titles { --tallest: 55svh; } }
