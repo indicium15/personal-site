@@ -1,10 +1,11 @@
-{%- comment -%} The books in _data/reading.yml, with their whole covers side by side. {%- endcomment -%}
+{%- comment -%} The books in _data/reading.yml, as whole covers side by side. The name of the section is in the h2. {%- endcomment -%}
 {%- if site.data.reading and site.data.reading.size > 0 %}
   <section>
-  <div class="side"><h2>Reading now</h2></div>
+  <div class="side"><h2>Reading</h2></div>
   <ul class="books">
     {%- for book in site.data.reading %}
-    <li>{% if book.cover %}<img src="{{ book.cover }}" {{ book.cover | image_size }} alt="">{% endif %}<cite>{{ book.title | escape }}</cite>{% if book.author %}<span>{{ book.author | escape }}</span>{% endif %}</li>
+    {%- capture name %}{{ book.title }}{% if book.author %} by {{ book.author }}{% endif %}{% endcapture %}
+    <li>{% if book.link %}<a href="{{ book.link }}">{% endif %}{% if book.cover %}<img src="{{ book.cover }}" {{ book.cover | image_size }} alt="{{ name | escape }}">{% else %}{{ name | escape }}{% endif %}{% if book.link %}</a>{% endif %}</li>
     {%- endfor %}
   </ul>
   </section>
