@@ -107,7 +107,7 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
    because Safari scrolls ahead of scripts and the page would stutter. */
 .scroll { --frame: min(28rem, (100vw - 44px) / 1.5, 46vh); }
 @supports (height: 1svh) { .scroll { --frame: min(28rem, (100vw - 44px) / 1.5, 46svh); } }
-.frame { position: sticky; z-index: 1; top: 0; padding: .8rem 0 .5rem; background: var(--bg); }
+.frame { position: sticky; z-index: 1; top: 0; margin: 0 -.5rem; padding: .8rem .5rem .5rem; background: var(--bg); }
 .frame { display: grid; grid-template-rows: var(--frame); }
 .frame > * { grid-area: 1 / 1; }
 .frame > a { overflow: hidden; visibility: hidden; background: var(--bg); text-decoration: none; }
