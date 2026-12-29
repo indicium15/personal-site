@@ -101,10 +101,10 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .cover p:not(.meta) { margin: .4rem 0; }
 .cover .meta { font-size: .875rem; }
 
-/* The home page and tag pages: each title has its picture under it, and only
-   the one being read is lit. Every picture's space is always there, and site.js
-   changes nothing but this light, because Safari scrolls ahead of scripts and
-   would stutter if anything moved. Without JavaScript everything is lit. */
+/* The home page and tag pages: each title has its picture under it, and the
+   one being read is lit. Every picture's space is always there. Where the
+   browser can move things along with the scroll by itself, site.js has it
+   fold the other pictures away. Elsewhere they stay open and dimmed. */
 .titles { --tallest: 60vh; margin: 0; padding: 0; list-style: none; }
 @supports (height: 1svh) { .titles { --tallest: 60svh; } }
 .titles li { margin: 0 0 1.4rem; }
@@ -112,7 +112,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .titles a { text-decoration: none; }
 .titles a:hover { background: none; }
 .title { display: block; padding: .6rem 0; font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; scroll-margin: 20vh 0; }
-.picture { position: relative; }
+
+.picture > div { position: relative; }
 .picture a { display: block; color: var(--ink); }
 .picture img, .picture video { max-height: var(--tallest); object-fit: contain; object-position: 0 0; }
 .picture .disc { position: absolute; right: 2px; bottom: 2px; }
@@ -120,6 +121,14 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .reading .picture { opacity: .22; }
 .reading .lit .title { color: var(--lit); }
 .reading .lit .picture { opacity: 1; }
+/* Folding: the outer box slides up and the inner one down by the same amount,
+   which hides the picture from the bottom without changing the layout */
+.folding :is(.site-header, .site-footer, main > :not(.scroll), .scroll > nav, .titles li, .picture, .picture > div) { will-change: transform; }
+.folding .picture { overflow: hidden; opacity: 1; pointer-events: none; }
+.folding .picture > div { pointer-events: auto; }
+.folding .picture .disc { top: 2px; bottom: auto; }
+.folding li:not(.lit) .disc { visibility: hidden; }
+.folding .title:hover { color: var(--lit); }
 .scroll nav { padding: 1.2rem 0 .4rem; scroll-margin-top: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
   .title { transition: color .3s; }
