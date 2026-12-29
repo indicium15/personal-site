@@ -149,6 +149,7 @@ var titles = (function () {
   var held = null;      // the scroll position at which a filter lit its first title
   var seen = scrollY;   // the last scroll position heard of
   var base = null;      // where the page was last at rest
+  var home = 0;         // where it was when the open title opened
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var stopped = still; // the visitor doesn't want clips to play
 
@@ -267,14 +268,14 @@ var titles = (function () {
     if (y === 0 && !byHand) return stops[0].i;
     // The open title rarely rests right at the spot. The spot starts out from there
     // and is back in its place after a third of a screen, or at the end of the page.
-    var far = Math.abs(y - base);
     // After a tap on a tag it can be off the screen, and then it doesn't count.
-    var gone = none || stops[at].middle < base || stops[at].middle > base + screen;
-    var off = gone ? 0 : stops[at].middle - reading(base, end);
-    var n = nearest(reading(y, end) + off * Math.max(0, 1 - far / Math.max(1, Math.min(screen / 3, y > base ? end - base : base))));
+    var gone = none || stops[at].middle < home || stops[at].middle > home + screen;
+    var off = gone ? 0 : stops[at].middle - reading(home, end);
+    var room = Math.min(screen / 3, y > home ? end - home : home);
+    var n = nearest(reading(y, end) + off * Math.max(0, 1 - Math.abs(y - home) / Math.max(1, room)));
     // Scrolling on never leads back. A small scroll leads to the very next title,
     // so going a little too far never skips one.
-    var most = gone && !none || far > screen * .25 ? stops.length : 1;
+    var most = gone && !none || Math.abs(y - base) > screen * .25 ? stops.length : 1;
     n = y > base ? Math.min(Math.max(n, at), at + most) : Math.max(Math.min(n, at), at - most);
     return stops[Math.max(0, Math.min(n, stops.length - 1))].i;
   }
@@ -307,7 +308,7 @@ var titles = (function () {
     pulled = demo = false;
     var moved = settling.show(rows[lit], hold || rows[lit], false, was, fit);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
-    held = base = scrollY;
+    held = base = home = scrollY;
     measure();
     start(lit, 480); // once it is open, or the clip makes the opening stutter
     return moved;
@@ -322,7 +323,7 @@ var titles = (function () {
     closed = !project;
     light(rows.indexOf(project || first));
     var moved = settling.show(project, tags, false, was);
-    held = base = scrollY;
+    held = base = home = scrollY;
     measure();
     return moved;
   }
@@ -429,29 +430,31 @@ var titles = (function () {
   addEventListener('load', function () {
     layout();
     // The browser has scrolled to its place by now, so the first scroll counts from here
-    if (settling && base === null) base = Math.max(0, scrollY);
+    if (settling && base === null) base = home = Math.max(0, scrollY);
   });
   addEventListener('pageshow', function (event) { if (event.persisted) layout(); });
   if (document.fonts) document.fonts.ready.then(layout);
 
   // Pointing at a title or reaching it with the keyboard lights it too. Titles
   // passing under a resting mouse don't count.
-  var mouse = null, scrolled = 0;
+  var mouse = null, moved = false, scrolled = 0;
   var aim, aimed = false; // the pointer rests on a closed title, whose line then runs
-  list.addEventListener('pointermove', function (event) {
+  addEventListener('pointermove', function (event) {
     if (event.pointerType !== 'mouse') return;
     var x = event.clientX, y = event.clientY;
-    if (mouse && Math.abs(x - mouse.x) + Math.abs(y - mouse.y) < 3) return;
-    var first = !mouse;
-    mouse = { x: x, y: y };
-    // A hand that scrolls can shake the pointer
-    if (first || performance.now() - scrolled < 150) return;
+    moved = mouse ? Math.abs(x - mouse.x) + Math.abs(y - mouse.y) > 2 : !settling;
+    if (moved || !mouse) mouse = { x: x, y: y };
+  }, true);
+  list.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse' || !moved) return;
     var row = event.target.closest('.titles li');
     if (!settling) {
       if (!row) return;
       pointed = true;
       return light(rows.indexOf(row));
     }
+    // A hand that scrolls can shake the pointer
+    if (performance.now() - scrolled < 150) return;
     list.classList.add('pointing');
     if (aimed && row === rows[lit]) return;
     leave();
@@ -516,7 +519,7 @@ var titles = (function () {
       settling.show(rows[kept.row], rows[kept.row], true);
       list.style.minHeight = kept.least;
       scrollTo(0, kept.y);
-      held = base = scrollY;
+      held = base = home = scrollY;
       start(kept.row);
     }
     // On arriving at the top, all are closed and the first one opens by itself, to show how it works
