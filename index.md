@@ -8,11 +8,6 @@ projects:
     image: /assets/projects/gap.jpg
     video: /assets/projects/gap.mp4
     shows: A robot arm sorting a table at 10 times speed, above a graph of its skills that lights up step by step. When a pick misses, the graph sends the arm back to look again.
-  - name: Live Storytelling with DiffusionGemma
-    link: https://github.com/anuragroy2001/diffusiontest
-    image: /assets/projects/loom.jpg
-    video: /assets/projects/loom.mp4
-    shows: The phrase "a stolen accordion" being sent to The Loom and woven into a story on its big screen
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
