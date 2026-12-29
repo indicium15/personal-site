@@ -1,7 +1,7 @@
 {%- comment -%} The books in _data/reading.yml, as whole covers side by side. The name of the section is in the h2. {%- endcomment -%}
 {%- if site.data.reading and site.data.reading.size > 0 %}
   <section>
-  <div class="side"><h2>Reading</h2></div>
+  <div class="side"><h2>Currently Reading</h2></div>
   <ul class="books">
     {%- for book in site.data.reading %}
     {%- capture name %}{{ book.title }}{% if book.author %} by {{ book.author }}{% endif %}{% endcapture %}

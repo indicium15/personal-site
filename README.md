@@ -6,7 +6,7 @@ A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text l
 | --- | --- |
 | The introduction on the home page | `index.md` |
 | The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md`; `post` is the project's post on this site, or use `link` for a page elsewhere until there is one |
-| The books under Reading | `_data/reading.yml` |
+| The books under Currently Reading | `_data/reading.yml` |
 | A post | `_posts/YYYY-MM-DD-name.md` |
 | Colours, type and spacing | `public/css/site.css` |
 | Email, GitHub and LinkedIn icons in the header | `_config.yml` |
@@ -89,7 +89,7 @@ Each entry in the `projects` list in `index.md` looks like this:
 
 `image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
 
-## Reading
+## Currently Reading
 
 The books at the bottom of the home page come from `_data/reading.yml`. Each one looks like this:
 
