@@ -9,7 +9,7 @@ A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text l
 | The About page | `about.md` |
 | A post | `_posts/YYYY-MM-DD-name.md` |
 | Colours, type and spacing | `public/css/site.css` |
-| Links in the footer | `_config.yml` |
+| Email, GitHub and LinkedIn icons in the header | `_config.yml` |
 
 ## Writing a post
 
