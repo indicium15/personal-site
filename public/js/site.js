@@ -31,35 +31,12 @@ function playIcon(paused) {
   update();
 })();
 
-// TRIAL, only on a local copy: with ?new the orange line crosses a title before
-// its picture opens, and the first one opens by itself when the page loads. A small
-// switch at the bottom of the home page goes between that and the live version.
-var trial = (function () { // how long the line takes, in milliseconds
-  if (!/^localhost$|^127\.|^192\.168\.|\.local$/.test(location.hostname)) return 0;
-  var on = /[?&](new|line)\b/.test(location.search);
-  if (document.querySelector('[data-filter]')) {
-    var bar = document.createElement('nav');
-    bar.className = 'trial';
-    bar.setAttribute('aria-label', 'Version to try');
-    [[true, 'New'], [false, 'Live now']].forEach(function (one) {
-      var link = document.createElement('a');
-      link.href = one[0] ? '/?new' : '/';
-      link.textContent = one[1];
-      if (one[0] === on) link.setAttribute('aria-current', 'true');
-      bar.append(link);
-    });
-    document.body.append(bar);
-  }
-  if (on) document.documentElement.classList.add('fused');
-  return on ? 400 : 0;
-})();
-
-// Closed pictures show as slivers. Once the scroll has come to rest, the title
-// being read opens its picture and the last one closes. While scrolling, nothing
-// moves: Safari scrolls ahead of scripts, so a script that moves rows then
-// stutters. To open one, the page is laid out anew at once, everything is put
-// back where it was with transforms, and it then slides to its new place. A
-// finger can scroll on meanwhile.
+// Closed pictures show as slivers. Once the scroll has come to rest, an orange
+// line crosses the title being read, its picture opens and the last one closes.
+// While scrolling, nothing moves: Safari scrolls ahead of scripts, so a script
+// that moves rows then stutters. To open one, the page is laid out anew at once,
+// everything is put back where it was with transforms, and it then slides to its
+// new place. A finger can scroll on meanwhile.
 var settling = (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || !Element.prototype.animate || !document.querySelector('.scroll')) return null;
@@ -293,8 +270,8 @@ var titles = (function () {
   }
 
   // The lit title opens when the page is at rest: no finger on it and no
-  // scrolling for a moment
-  var pause = 180; // long enough to lift the fingers between two flicks
+  // scrolling for a moment, and then the time the line takes
+  var pause = 80, burn = 400; // in milliseconds
   var touching = false, rest;
   var closed = false; // a tap on a tag closed the posts, until the page scrolls
   var demo = false; // the page has just loaded, with all closed, and will open the first one
@@ -317,7 +294,7 @@ var titles = (function () {
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = scrollY;
     measure();
-    start(lit, trial ? 480 : 150); // once it is open, or the clip makes the opening stutter
+    start(lit, 480); // once it is open, or the clip makes the opening stutter
     return moved;
   }
   // Close the posts, unless a project is being read. tags stay where they were.
@@ -337,12 +314,11 @@ var titles = (function () {
   function waitForRest() {
     clearTimeout(rest);
     if (!settling) return;
-    if (!trial) return rest = setTimeout(function () { settle(); }, pause);
     // The last few pixels of a scroll come slowly. The line carries on through
     // them, and only goes back for another title or a real scroll.
     if (burning && (burning !== rows[lit] || Math.abs(scrollY - lighted) > screen * .25)) unlight();
-    if (burning) rest = setTimeout(function () { settle(); }, Math.max(80, due - performance.now()));
-    else rest = setTimeout(fuse, 80);
+    if (burning) rest = setTimeout(function () { settle(); }, Math.max(pause, due - performance.now()));
+    else rest = setTimeout(fuse, pause);
   }
   // The line crosses the title like a fuse. Its picture starts to open just before
   // the line gets to the end, so that the two are one movement.
@@ -351,14 +327,14 @@ var titles = (function () {
     if (touching || closed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
     lighted = scrollY;
-    due = performance.now() + trial * .85;
-    burning.style.setProperty('--fuse', trial + 'ms');
+    due = performance.now() + burn * .85;
+    burning.style.setProperty('--fuse', burn + 'ms');
     burning.classList.add('fuse');
     // Get the picture ready meanwhile, so that it doesn't hold up the opening
     var media = burning.querySelector('.picture :is(video, img)');
     if (media && media.matches('video')) media.preload = 'auto';
     else if (media) media.decode().catch(function () {});
-    rest = setTimeout(function () { settle(); }, trial * .85);
+    rest = setTimeout(function () { settle(); }, burn * .85);
   }
   function unlight() {
     if (burning) burning.classList.remove('fuse');
@@ -488,7 +464,7 @@ var titles = (function () {
       start(kept.row);
     }
     // On arriving at the top, all are closed and the first one opens by itself, to show how it works
-    demo = !!trial && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
+    demo = list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
       !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
     if (demo) (function begin() {
       if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
