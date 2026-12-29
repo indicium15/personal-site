@@ -31,6 +31,29 @@ function playIcon(paused) {
   update();
 })();
 
+// TRIAL, only on a local copy: ?line=400 has the orange line cross a title in 400
+// milliseconds before its picture opens, and opens the first one by itself when the
+// page loads. A small switch at the bottom of the home page offers a few speeds.
+// Without it, the page opens pictures as on the live site.
+var trial = (function () {
+  if (!/^localhost$|^127\.|^192\.168\.|\.local$/.test(location.hostname)) return 0;
+  var line = Number((/[?&]line=(\d+)/.exec(location.search) || [])[1]) || 0;
+  if (document.querySelector('[data-filter]')) {
+    var bar = document.createElement('nav');
+    bar.className = 'trial';
+    bar.setAttribute('aria-label', 'Speed to try');
+    [[250, 'Quick'], [400, 'Medium'], [600, 'Slow'], [0, 'Live now']].forEach(function (one) {
+      var link = document.createElement('a');
+      link.href = '/' + (one[0] && '?line=' + one[0] || '');
+      link.textContent = one[1];
+      if (one[0] === line) link.setAttribute('aria-current', 'true');
+      bar.append(link);
+    });
+    document.body.append(bar);
+  }
+  return line;
+})();
+
 // Closed pictures show as slivers. Once the scroll has come to rest, the title
 // being read opens its picture and the last one closes. While scrolling, nothing
 // moves: Safari scrolls ahead of scripts, so a script that moves rows then
@@ -238,6 +261,8 @@ var titles = (function () {
     // Opening a picture changes the length of the page, and with it that place, so
     // from there on the open one counts too
     var at = settling && base !== null ? shown.indexOf(settling.open()) : -1;
+    // Before the first one has opened by itself, it is next for as long as it is on the screen
+    if (demo) return y < stops[0].top ? stops[0].i : stop.i;
     // With all closed after a tap on a tag, the first post is the next one
     if (settling && base !== null && y !== base && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
     return at < 0 ? stop.i : next(at, stops.indexOf(stop), y);
@@ -272,8 +297,10 @@ var titles = (function () {
   var pause = 180; // long enough to lift the fingers between two flicks
   var touching = false, rest;
   var closed = false; // a tap on a tag closed the posts, until the page scrolls
+  var demo = false; // the page has just loaded, with all closed, and will open the first one
   function settle(hold, was) {
     clearTimeout(rest);
+    unlight();
     if (touching || closed || scrollY < 0 || !settling) return;
     if (settling.open() === rows[lit]) {
       base = scrollY;
@@ -285,7 +312,7 @@ var titles = (function () {
     // going up. The page then moves on to show it, which also leaves room to
     // scroll to the title above. At the top the header stays in view.
     var fit = pointed || scrollY > 0 && rows[lit] !== shown[0];
-    pulled = false;
+    pulled = demo = false;
     var moved = settling.show(rows[lit], hold || rows[lit], false, was, fit);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = scrollY;
@@ -296,6 +323,8 @@ var titles = (function () {
   // Close the posts, unless a project is being read. tags stay where they were.
   function collapse(first, tags, was) {
     clearTimeout(rest);
+    unlight();
+    demo = false;
     var project = settling.open();
     if (project && project.dataset.tags !== undefined) project = null;
     closed = !project;
@@ -307,7 +336,22 @@ var titles = (function () {
   }
   function waitForRest() {
     clearTimeout(rest);
-    if (settling) rest = setTimeout(function () { settle(); }, pause);
+    unlight();
+    if (settling) rest = setTimeout(trial ? fuse : function () { settle(); }, trial ? 80 : pause);
+  }
+  // The line crosses the title like a fuse, and its picture opens when it gets to
+  // the end. Scrolling on pulls it back.
+  var burning = null;
+  function fuse() {
+    if (touching || closed || scrollY < 0 || settling.open() === rows[lit]) return settle();
+    burning = rows[lit];
+    burning.style.setProperty('--fuse', trial + 'ms');
+    burning.classList.add('fuse');
+    rest = setTimeout(function () { settle(); }, trial);
+  }
+  function unlight() {
+    if (burning) burning.classList.remove('fuse');
+    burning = null;
   }
   if (settling) {
     var from = 0; // where the finger came down
@@ -352,7 +396,7 @@ var titles = (function () {
     measure();
     if (pointed || held !== null) return;
     light(pick());
-    if (settling && settling.open() !== rows[lit]) {
+    if (settling && !demo && settling.open() !== rows[lit]) {
       settling.show(rows[lit], rows[lit], true);
       measure();
       start(lit);
@@ -429,12 +473,23 @@ var titles = (function () {
       held = base = scrollY;
       start(kept.row);
     }
+    // On arriving at the top, all are closed and the first one opens by itself, to show how it works
+    demo = !!trial && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
+      !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
+    if (demo) (function begin() {
+      if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
+      if (demo) rest = setTimeout(fuse, 600);
+    })();
   }
 
   width = innerWidth;
   cap = tallest();
   layout();
   list.classList.add('reading');
+  // Only what happens from now on moves, not the closing of all pictures before the first frame
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { document.documentElement.classList.add('begun'); });
+  });
 
   // Show only the posts with a tag, or all of them, and light the newest. Without
   // a tag, the posts already shown under Projects stay out.
