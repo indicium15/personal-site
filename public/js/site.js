@@ -143,9 +143,11 @@ var titles = (function () {
   if (!list) return;
   var rows = Array.from(list.querySelectorAll('.titles li'));
   var lit = -1, timer;
-  var shown = [], stops = [], reach = 0, extra = 0, end = 0, screen = 0, width = 0, cap;
-  var pointed = false;  // a title is lit by the mouse or keyboard, not by scrolling
+  var spot = .45;       // the reading spot: how far down the screen, a little above the middle
+  var shown = [], stops = [], screen = 0, width = 0, cap;
+  var pointed = false;  // a title is lit by a tap, the pointer or the keyboard, not by scrolling
   var held = null;      // the scroll position at which a filter lit its first title
+  var seen = scrollY;   // the last scroll position heard of
   var base = null;      // where the page was last at rest
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var stopped = still; // the visitor doesn't want clips to play
@@ -207,68 +209,79 @@ var titles = (function () {
   }
 
   // Positions are read here only, never while scrolling
+  // Not getBoundingClientRect, which would follow a row that is still moving
+  function place(el) {
+    for (var top = 0; el; el = el.offsetParent) top += el.offsetTop;
+    return top;
+  }
   function measure() {
     screen = innerHeight;
     shown = rows.filter(function (row) { return !row.hidden; });
-    reach = screen * .4;
     stops = [];
     rows.forEach(function (row, i) {
       if (row.hidden) return;
-      // Not getBoundingClientRect, which would follow a row that is still moving
-      var top = 0;
-      for (var el = row; el; el = el.offsetParent) top += el.offsetTop;
-      stops.push({ i: i, top: top, bottom: top + row.offsetHeight });
+      var top = place(row);
+      stops.push({ i: i, top: top, middle: top + row.querySelector('.title').offsetHeight / 2, bottom: top + row.offsetHeight });
     });
+  }
+
+  // The title being read is the one nearest the reading spot. At the top of the
+  // page the spot is higher, and over its last screen it moves down, so that the
+  // first and the last title have their turn. All are positions on the page.
+  function reading(y, end) {
+    var first = stops[0].middle, last = stops[stops.length - 1].middle, range = Math.min(end, screen) || 1;
+    var raise = Math.max(0, screen * spot - first) * Math.max(0, 1 - 4 * y / screen);
+    var lower = Math.max(0, last - end - screen * spot) * Math.max(0, 1 - (end - y) / range);
+    return y + screen * spot - raise + lower;
+  }
+  function nearest(at) { // a number in stops
+    return stops.reduce(function (best, stop, n) {
+      return Math.abs(stop.middle - at) < Math.abs(stops[best].middle - at) ? n : best;
+    }, 0);
+  }
+  // With reduced motion every picture is open, and the row under the spot is the one
+  function under(y, end) {
+    var line = screen * .4, last = stops[stops.length - 1];
+    line += y + Math.max(0, last.top + 1 - end - line) * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
     // The space around the tags belongs half to the title before it
-    stops.forEach(function (stop, n) {
-      if (stops[n + 1]) stop.bottom = (stop.bottom + stops[n + 1].top) / 2;
-    });
-    end = Math.max(0, document.documentElement.scrollHeight - screen);
-    extra = Math.max(0, stops[stops.length - 1].top + 1 - end - reach);
+    var stop = stops.find(function (stop, n) { return (stops[n + 1] ? (stop.bottom + stops[n + 1].top) / 2 : stop.bottom) > line; });
+    return (stop || last).i;
   }
-
-  // The title being read is the one a little above the middle of the screen.
-  // Over the last screen of the page the place is lower, so that the last title
-  // has its turn, and at the top it is higher for the first one.
   function pick() {
-    var y = Math.max(0, scrollY);
-    var first = settling ? Math.max(0, reach - stops[0].top - 20) * Math.max(0, 1 - 4 * y / screen) : 0;
-    var line = y + reach - first + extra * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
-    var stop = stops.find(function (stop) { return stop.bottom > line; }) || stops[stops.length - 1];
-    // Opening a picture changes the length of the page, and with it that place, so
-    // from there on the open one counts too
-    var at = settling && base !== null ? shown.indexOf(settling.open()) : -1;
-    // Before the first one has opened by itself, the next is the first one still on the
-    // screen, or after more than a screen the one where the scroll ends, as in next
-    if (demo) return (y <= screen && stops.find(function (one) { return one.top >= y; }) || stop).i;
+    var y = Math.max(0, scrollY), end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    if (!settling) return under(y, end);
+    if (base === null) {
+      // A link to a part of the page, such as /#writing, leads to its first title
+      var part = list.querySelector(':target');
+      var first = part && stops.find(function (stop) { return stop.top >= place(part); });
+      return (first || stops[nearest(reading(y, end))]).i;
+    }
+    var at = demo ? 0 : shown.indexOf(settling.open());
     // With all closed after a tap on a tag, the first post is the next one
-    if (settling && base !== null && y !== base && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
-    return at < 0 ? stop.i : next(at, stops.indexOf(stop), y);
+    var none = at < 0;
+    if (none) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
+    if (y === base) {
+      if (none) return stops[nearest(reading(y, end))].i;
+      return stops[pulled && y === 0 && at > 0 ? at - 1 : at].i;
+    }
+    if (y === 0 && !byHand) return stops[0].i;
+    // The open title rarely rests right at the spot. The spot starts out from there
+    // and is back in its place after a third of a screen, or at the end of the page.
+    var far = Math.abs(y - base);
+    // After a tap on a tag it can be off the screen, and then it doesn't count.
+    var gone = none || stops[at].middle < base || stops[at].middle > base + screen;
+    var off = gone ? 0 : stops[at].middle - reading(base, end);
+    var n = nearest(reading(y, end) + off * Math.max(0, 1 - far / Math.max(1, Math.min(screen / 3, y > base ? end - base : base))));
+    // Scrolling on never leads back. A small scroll leads to the very next title,
+    // so going a little too far never skips one.
+    var most = gone && !none || far > screen * .25 ? stops.length : 1;
+    n = y > base ? Math.min(Math.max(n, at), at + most) : Math.max(Math.min(n, at), at - most);
+    return stops[Math.max(0, Math.min(n, stops.length - 1))].i;
   }
-
-  // A scroll leads to the very next title in its direction, as long as
-  // that is still on the screen, so going a little too far never skips one.
-  // More than a screen at once is a flick, and leads to the title where it ends.
   var pulled = false; // the page is at its top, and was pulled or wheeled further
   // Whether the page is scrolled by wheel or touch. At its top those can still
   // lead back a title at a time. Keys and the scrollbar can't, so they go to the first.
   var byHand = false;
-  function next(at, n, y) {
-    if (y === base) return stops[pulled && y === 0 && at > 0 ? at - 1 : at].i;
-    if (y === 0 && !byHand) return stops[0].i;
-    if (Math.abs(y - base) > screen) return stops[n].i;
-    if (y > base) {
-      // Its turn comes early, so that half a screen of scrolling rarely gets past it.
-      // At the end of the page there is no more to scroll, so it comes at once
-      var bottom = y + innerHeight >= document.documentElement.scrollHeight - 2;
-      if (n <= at) return stops[at + 1] && (bottom || stops[at + 1].top < y + screen * .55) ? stops[at + 1].i : stops[at].i;
-      while (++at < n && stops[at].top < y);
-    } else {
-      if (n >= at) return stops[at].i;
-      while (--at > n && stops[at].top + 60 > y + screen);
-    }
-    return stops[at].i;
-  }
 
   // The lit title opens when the page is at rest: no finger on it and no
   // scrolling for a moment, and then the time the line takes
@@ -278,8 +291,9 @@ var titles = (function () {
   var demo = false; // the page has just loaded, with all closed, and will open the first one
   function settle(hold, was) {
     clearTimeout(rest);
-    if (touching || closed || scrollY < 0 || !settling) return;
+    if (touching || closed && !aimed || scrollY < 0 || !settling) return;
     unlight();
+    closed = aimed = false;
     if (settling.open() === rows[lit]) {
       base = scrollY;
       pulled = false;
@@ -302,7 +316,7 @@ var titles = (function () {
   function collapse(first, tags, was) {
     clearTimeout(rest);
     unlight();
-    demo = false;
+    demo = aimed = false;
     var project = settling.open();
     if (project && project.dataset.tags !== undefined) project = null;
     closed = !project;
@@ -318,14 +332,14 @@ var titles = (function () {
     // The last few pixels of a scroll come slowly. The line carries on through
     // them, and only goes back for another title or a real scroll.
     if (burning && (burning !== rows[lit] || Math.abs(scrollY - lighted) > screen * .25)) unlight();
-    if (burning) rest = setTimeout(function () { settle(); }, Math.max(pause, burnt - performance.now()));
-    else rest = setTimeout(fuse, pause);
+    if (burning) rest = setTimeout(function () { late() || settle(); }, Math.max(pause, burnt - performance.now()));
+    else rest = setTimeout(function () { late() || fuse(); }, pause);
   }
   // The line crosses the title like a fuse. Its picture starts to open just before
   // the line gets to the end, so that the two are one movement.
   var burning = null, lighted = 0, burnt = 0;
   function fuse() {
-    if (touching || closed || scrollY < 0 || settling.open() === rows[lit]) return settle();
+    if (touching || closed && !aimed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
     lighted = scrollY;
     burnt = performance.now() + burn * .85;
@@ -335,7 +349,7 @@ var titles = (function () {
     var media = burning.querySelector('.picture :is(video, img)');
     if (media && media.matches('video')) media.preload = 'auto';
     else if (media) media.decode().catch(function () {});
-    rest = setTimeout(function () { settle(); }, burn * .85);
+    rest = setTimeout(function () { late() || settle(); }, burn * .85);
   }
   function unlight() {
     if (burning) burning.classList.remove('fuse');
@@ -370,7 +384,17 @@ var titles = (function () {
     }, { passive: true });
   }
 
+  // On a busy device a timer can run before the page has heard of the latest scroll
+  function late() {
+    if (Math.abs(scrollY - seen) < 2) return false;
+    update();
+    return true;
+  }
   function update() {
+    seen = scrollY;
+    scrolled = performance.now();
+    clearTimeout(aim);
+    list.classList.remove('pointing');
     follow();
     waitForRest();
   }
@@ -378,7 +402,7 @@ var titles = (function () {
     var arrived = settling && scrollY <= 0 && held > 0; // the last few pixels to the top count
     if (held !== null && !arrived && Math.abs(scrollY - held) < (settling ? 16 : 40)) return;
     held = null;
-    closed = false;
+    closed = aimed = false;
     if (pointed && document.activeElement.matches('.title:focus-visible')) return;
     pointed = false;
     light(pick());
@@ -412,17 +436,48 @@ var titles = (function () {
 
   // Pointing at a title or reaching it with the keyboard lights it too. Titles
   // passing under a resting mouse don't count.
-  var mouse = '';
+  var mouse = null, scrolled = 0;
+  var aim, aimed = false; // the pointer rests on a closed title, whose line then runs
   list.addEventListener('pointermove', function (event) {
-    var at = event.clientX + ' ' + event.clientY;
-    // Rows that open would move away from under the pointer, so there it only brightens the title
-    if (settling || event.pointerType !== 'mouse' || at === mouse) return;
-    mouse = at;
+    if (event.pointerType !== 'mouse') return;
+    var x = event.clientX, y = event.clientY;
+    if (mouse && Math.abs(x - mouse.x) + Math.abs(y - mouse.y) < 3) return;
+    var first = !mouse;
+    mouse = { x: x, y: y };
+    // A hand that scrolls can shake the pointer
+    if (first || performance.now() - scrolled < 150) return;
     var row = event.target.closest('.titles li');
-    if (!row) return;
-    pointed = true;
-    light(rows.indexOf(row));
+    if (!settling) {
+      if (!row) return;
+      pointed = true;
+      return light(rows.indexOf(row));
+    }
+    list.classList.add('pointing');
+    if (aimed && row === rows[lit]) return;
+    leave();
+    if (!row || row === settling.open() || event.buttons || struck.size) return;
+    // Crossing the list on the way somewhere else opens nothing
+    aim = setTimeout(function () {
+      clearTimeout(rest);
+      unlight();
+      pointed = aimed = true;
+      light(rows.indexOf(row));
+      fuse();
+    }, 100);
   });
+  list.addEventListener('pointerleave', function (event) {
+    if (settling && event.pointerType === 'mouse') leave();
+  });
+  // The pointer has moved off before its title opened, so the open one is lit again
+  function leave() {
+    clearTimeout(aim);
+    if (!aimed) return;
+    aimed = pointed = false;
+    clearTimeout(rest);
+    unlight();
+    light(settling.open() ? rows.indexOf(settling.open()) : pick());
+    if (demo) waitForRest();
+  }
   list.addEventListener('focusin', function (event) {
     if (!event.target.matches('.title:focus-visible')) return;
     pointed = true;
@@ -469,7 +524,7 @@ var titles = (function () {
       !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
     if (demo) (function begin() {
       if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
-      if (demo) rest = setTimeout(fuse, 600);
+      if (demo) rest = setTimeout(function () { late() || fuse(); }, 600);
     })();
   }
 
