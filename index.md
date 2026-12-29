@@ -13,7 +13,7 @@ projects:
     image: /assets/projects/rpg.jpg
     video: /assets/projects/rpg.mp4
     shows: A floor plan of an office pantry drawn by RPG, with furniture named as the pointer moves over it
-  - name: Open Source Match Tracker
+  - name: Sports Event Tracker Apps
     post: /projects/2025/07/03/open-source-web-apps-for-sports-event-tracking/
     image: /assets/projects/tracker.jpg
     video: /assets/projects/tracker.mp4
