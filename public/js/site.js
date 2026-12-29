@@ -62,11 +62,34 @@ var folding = (function () {
     for (; el; el = el.offsetParent) y += el.offsetTop;
     return y;
   }
+  // How far a turn has come, from 0 to 1. It starts and stops gently, or every
+  // title would change speed at once.
+  function done(turn, y) {
+    var part = Math.max(0, Math.min(1, (y - turn.from) / (turn.to - turn.from)));
+    var ramp = .15, most = 1 / (1 - ramp);
+    if (part < ramp) return most * part * part / (2 * ramp);
+    if (part > 1 - ramp) return 1 - most * (1 - part) * (1 - part) / (2 * ramp);
+    return most * (part - ramp / 2);
+  }
   function openness(n, y) { // how far open row n is, from 0 to 1
-    var before = turns[n - 1], after = turns[n];
-    var opened = before ? (y - before.from) / (before.to - before.from) : 1;
-    var closed = after ? (y - after.from) / (after.to - after.from) : 0;
-    return Math.max(0, Math.min(1, opened, 1 - closed));
+    if (n > turns.length) return 0;
+    return Math.min(n ? done(turns[n - 1], y) : 1, turns[n] ? 1 - done(turns[n], y) : 1);
+  }
+  // Between two turns a picture is fully open, and the page moves at under half
+  // speed, so there is time to look at it. The turns make up for it. Without
+  // this the titles would creep backwards during a turn.
+  var slower = .55;
+  function drift(y) {
+    if (!turns.length) return 0;
+    var last = turns[0].from * slower / 2; // half as much before the first, for a quick start
+    var sum = Math.min(y, turns[0].from) * slower / 2;
+    turns.forEach(function (turn) {
+      var next = turn.rest * slower / 2;
+      if (y > turn.from) sum = last - (last + next) * done(turn, y);
+      if (y > turn.to) sum = -next + Math.min(y - turn.to, turn.rest) * slower;
+      last = next;
+    });
+    return sum;
   }
   // Where everything is at scroll position y, relative to its natural place
   function places(y) {
@@ -79,24 +102,23 @@ var folding = (function () {
     for (var i = at + 1; i < parts.length; i++) moved[i] = moved[i - 1] - shut[i - 1] * parts[i - 1].fold;
     for (i = at - 1; i >= 0; i--) moved[i] = moved[i + 1] + shut[i] * parts[i].fold;
     // The row being read, as a number that slides from one row to the next
-    var focus = turns.reduce(function (sum, turn) {
-      return sum + Math.max(0, Math.min(1, (y - turn.from) / (turn.to - turn.from)));
-    }, 0);
+    var focus = turns.reduce(function (sum, turn) { return sum + done(turn, y); }, 0);
+    var slow = drift(y);
+    moved = moved.map(function (place) { return place + slow; });
     // After a tag is tapped the posts are closed, and open as the page scrolls
     // away from there. What is above them, the tags included, isn't affected.
-    var extra = parts.map(function () { return 0; });
     if (tapped) {
       var away = Math.min(1, Math.abs(y - tapped.at) / tapped.reach);
       var up = 0;
       parts.forEach(function (part, i) {
         moved[i] -= up;
         if (part.row < 0 || part.el.dataset.tags === undefined) return;
-        extra[i] = (1 - shut[i]) * (1 - away);
-        shut[i] += extra[i];
-        up += extra[i] * part.fold;
+        var closed = (1 - shut[i]) * (1 - away);
+        shut[i] += closed;
+        up += closed * part.fold;
       });
     }
-    return { moved: moved, shut: shut, focus: focus, extra: extra };
+    return { moved: moved, shut: shut, focus: focus };
   }
   // Titles fade with their distance from the one being read, but stay readable
   function brightness(distance) {
@@ -104,6 +126,19 @@ var folding = (function () {
     var near = Math.min(3, Math.floor(distance));
     var far = Math.min(3, near + 1);
     return levels[near] + (levels[far] - levels[near]) * (Math.min(3, distance) - near);
+  }
+
+  function first(rows) { // the first post among the rows
+    return rows.findIndex(function (row) { return row.dataset.tags !== undefined; });
+  }
+
+  // Work something out as if the first post never makes way for the next
+  function before(rows, work) {
+    var all = turns;
+    turns = all.slice(0, first(rows));
+    var result = work();
+    turns = all;
+    return result;
   }
 
   function animate(el, name) {
@@ -130,10 +165,11 @@ var folding = (function () {
       });
       end = Math.max(1, document.documentElement.scrollHeight - screen);
 
-      // A title is read about a third down the screen, but no lower than where it
-      // would be with every picture above it closed, or a gap would open above the
-      // header. Near the end of the page it is read lower for the same reason, and
-      // so that the last title has its turn.
+      // While a picture is open its title is about a quarter down the screen. Half
+      // way through its turn it is lower by half its height, but no lower than where
+      // it would be with every picture above it closed, or a gap would open above
+      // the header. Near the end of the page it is read lower for the same reason,
+      // and so that the last title has its turn.
       var folds = rows.map(function (row, n) {
         return parts.find(function (part) { return part.row === n; }).fold;
       });
@@ -143,7 +179,7 @@ var folding = (function () {
         var place = top(row);
         below -= folds[n];
         var line = Math.max(
-          Math.min(screen * .36, place - above),
+          Math.min(screen * .25 + row.offsetHeight / 2, screen * .6, place - above),
           screen - (end + screen - place - below) + Math.min(110, end / 4)
         );
         above += folds[n];
@@ -154,10 +190,13 @@ var folding = (function () {
         var after = (n < middles.length - 1 ? middles[n + 1] : end) - middle;
         // Longer beside a tall picture, so rows never rush against the scroll
         var share = Math.min(.47, Math.max(.34, .8 * Math.max(folds[n], folds[n + 1]) / (before + after)));
-        return { from: middle - before * share, middle: middle, to: middle + after * share };
+        // The last one has nothing to make room for, and may take nearly all of what is left
+        var rest = n < middles.length - 1 ? after * share : Math.min(after * .9, folds[n + 1] * .6);
+        return { from: middle - before * share, middle: middle, to: middle + rest };
       });
+      turns.forEach(function (turn, n) { turn.rest = turns[n + 1] ? turns[n + 1].from - turn.to : 0; });
 
-      var tallest = at === undefined ? 0 : places(at).shut.reduce(function (most, shut, i) {
+      var tallest = at === undefined ? 0 : before(rows, function () { return places(at); }).shut.reduce(function (most, shut, i) {
         return parts[i].row < 0 || parts[i].el.dataset.tags === undefined || shut === 1 ? most : Math.max(most, parts[i].fold);
       }, 0);
       if (tallest) {
@@ -165,8 +204,8 @@ var folding = (function () {
         // The first picture opens fully before the next turn begins. Later turns
         // make way, until one is far enough on to stay as it was.
         var free = tapped.until = at + tapped.reach;
-        turns.forEach(function (turn) {
-          if (turn.from < at || turn.from >= free) return;
+        turns.forEach(function (turn, n) {
+          if (n < first(rows) || turn.from >= free) return;
           var late = free - turn.from;
           turn.from += late;
           turn.middle += late;
@@ -179,12 +218,15 @@ var folding = (function () {
 
       // Between these positions everything moves in a straight line
       var steps = [0];
-      turns.forEach(function (turn) { steps.push(turn.from, turn.to); });
+      turns.forEach(function (turn) {
+        [0, .05, .1, .15, .85, .9, .95, 1].forEach(function (part) { steps.push(turn.from + (turn.to - turn.from) * part); });
+        steps.push(Math.min(end, turn.to + turn.rest));
+      });
       steps.push(end);
       if (tapped) {
         for (var n = -8; n <= 8; n++) steps.push(Math.max(0, Math.min(end, at + tapped.reach * n / 8)));
-        steps.sort(function (a, b) { return a - b; });
       }
+      steps.sort(function (a, b) { return a - b; });
       steps = steps.filter(function (y, n) { return !n || y > steps[n - 1]; });
       var frames = steps.map(places);
       var rules = [];
@@ -206,8 +248,6 @@ var folding = (function () {
         // 2px more than the picture, so rounding never leaves a hairline of it
         follow(part.picture, slide, function (frame) { return -frame.shut[i] * (part.height + 2); });
         follow(part.picture.firstElementChild, slide, function (frame) { return frame.shut[i] * (part.height + 2); });
-        follow(part.picture.querySelector('img, video'), function (size) { return 'transform:scale(' + size.toFixed(4) + ')'; },
-          function (frame) { return 1 + .12 * (frame.focus < part.row ? frame.shut[i] : frame.extra[i]); });
         follow(part.el.querySelector('.title'), function (level) { return 'opacity:' + level.toFixed(3); },
           function (frame) { return brightness(Math.abs(frame.focus - part.row)); });
       });
@@ -237,7 +277,7 @@ var folding = (function () {
       return n < 0 ? turns.length : n;
     },
     // The scroll position at which a row has just opened, with its title about a
-    // third down the screen. In a short window a tall picture can push the title
+    // quarter down the screen. In a short window a tall picture can push the title
     // off it by then, so stop while it still shows.
     open: function (n) {
       if (!n) return 0;
@@ -261,14 +301,19 @@ var folding = (function () {
         return { el: part.el, top: top(part.el) + frame.moved[i] - y, shut: part.picture ? frame.shut[i] * (part.height + 2) : 0 };
       });
     },
-    // The scroll position nearest y that puts something at a height on the screen
-    find: function (el, height, y) {
+    // The scroll position nearest y that puts something at a height on the
+    // screen. With rows, while the first post is still the one being read.
+    find: function (el, height, y, rows) {
       var i = parts.findIndex(function (part) { return part.el === el; });
       var natural = top(el), best = y, off = Infinity;
-      for (var at = 0; at <= end; at++) {
-        var miss = Math.abs(natural + places(at).moved[i] - at - height) + Math.abs(at - y) / 1e4;
-        if (miss < off) { off = miss; best = at; }
+      function look() {
+        for (var at = 0; at <= (rows ? end + innerHeight : end); at++) {
+          var miss = Math.abs(natural + places(at).moved[i] - at - height) + Math.abs(at - y) / 1e4;
+          if (miss < off) { off = miss; best = at; }
+        }
       }
+      if (rows) before(rows, look);
+      else look();
       return best;
     }
   };
@@ -301,7 +346,6 @@ var settling = (function () {
     var steps = back ? [0, height] : [height, 0];
     move(picture, slide(-steps[0]), slide(-steps[1]));
     move(picture.firstElementChild, slide(steps[0]), slide(steps[1]));
-    if (!back) move(picture.querySelector('img, video') || picture.firstElementChild.firstElementChild, 'scale(1.12)', 'none');
   }
 
   root.classList.add('settling');
@@ -605,20 +649,23 @@ var titles = (function () {
     }
     // Keep the page long enough that the tags don't move under the finger
     list.style.minHeight = '';
-    var missing = y + innerHeight - document.documentElement.scrollHeight;
-    if (tapped && missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
+    // (twice, because the list's height takes in the space below its last title)
+    for (var pass = 0; tapped && pass < 2; pass++) {
+      var missing = y + innerHeight - document.documentElement.scrollHeight;
+      if (missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
+    }
     if (tapped) scrollTo(0, y);
     if (folding) {
       measure();
       if (tapped) {
-        y = folding.find(tags, place, y);
+        y = folding.find(tags, place, y, shown);
         folding.plan(shown, screen, y);
         // Enough page to open them by scrolling. A longer page changes the plan a little.
         for (var tries = 0; tries < 9 && folding.missing() > 0; tries++) {
           list.style.minHeight = Math.ceil(list.offsetHeight + folding.missing()) + 'px';
           if (tries === 8) break; // the page now has the length of the last plan
           measure();
-          y = folding.find(tags, place, y);
+          y = folding.find(tags, place, y, shown);
           folding.plan(shown, screen, y);
         }
         scrollTo(0, y);
