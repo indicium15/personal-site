@@ -491,7 +491,10 @@ var titles = (function () {
     // The tags may be stuck to the top of the screen, far down their section. They stay
     // there, and the page goes back to where the section, with its first post, starts.
     var tags = list.querySelector('#writing');
-    var place = tags.querySelector('.side').getBoundingClientRect().top;
+    var side = tags.querySelector('.side'), look = getComputedStyle(side);
+    var place = side.getBoundingClientRect().top;
+    // In a short window the end of the section pushes them off the top. They come back whole.
+    if (look.position === 'sticky') place = Math.max(place, parseFloat(look.top));
     parts.forEach(function (row) { row.hidden = leaves(row, tag); });
     if (settling) {
       measure();
@@ -655,8 +658,9 @@ var titles = (function () {
     event.preventDefault();
     var clear = link.hasAttribute('aria-current') || link.dataset.tag === '';
     var tag = clear ? '' : link.dataset.tag;
-    show(tag, true);
+    // First, so that Back returns to where the page was before it moves
     history.pushState({ tag: tag }, '', clear ? '/' : link.getAttribute('href'));
+    show(tag, true);
   });
   addEventListener('popstate', function (event) {
     show(event.state && event.state.tag || '');
