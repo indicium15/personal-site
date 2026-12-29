@@ -125,14 +125,16 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 
 /* Folding: site.js writes the movement as animations that follow the scroll.
    Transitions are off, since Safari plays the two together less smoothly. */
-.folding :is(.site-header, .site-footer, main > :not(.scroll), .scroll > nav, .titles li, .picture, .picture > div) { will-change: transform; }
+.folding :is(.site-header, .site-footer, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .picture, .picture > div) { will-change: transform; }
 .folding .titles :is(.title, .line, .picture) { transition: none; }
 .folding .titles :is(.line, .picture) { opacity: 1; }
 .folding .picture { pointer-events: none; }
 .folding .picture > div { pointer-events: auto; }
 :is(.folding, .settling) .picture .disc { top: 2px; bottom: auto; }
 .folding li:not(.lit) .disc { visibility: hidden; }
-.scroll nav { padding: 1.2rem 0 .4rem; scroll-margin-top: 1rem; }
+.scroll nav { padding: 0 0 .4rem; }
+.scroll h2 { margin: 2.4rem 0 .4rem; scroll-margin-top: 1rem; }
+.scroll .titles + h2 { margin-top: 3.6rem; }
 @media (prefers-reduced-motion: no-preference) {
   .title, .line, .picture { transition: opacity .35s; }
 }

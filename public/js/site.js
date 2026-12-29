@@ -104,7 +104,7 @@ var folding = (function () {
       moving.forEach(function (el) { animate(el); });
       moving = [];
       parts = [];
-      document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > nav, .titles li, .site-footer').forEach(function (el) {
+      document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer').forEach(function (el) {
         if (el.hidden) return;
         var row = rows.indexOf(el);
         var picture = row < 0 ? null : el.querySelector('.picture');
@@ -219,7 +219,7 @@ var settling = (function () {
   var open = null, running = [];
 
   function parts() {
-    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > nav, .titles li, .site-footer'))
+    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li, .site-footer'))
       .filter(function (el) { return !el.hidden; });
   }
   function move(el, from, to) {
@@ -420,7 +420,8 @@ var titles = (function () {
 
   function update() {
     waitForRest();
-    if (held !== null && Math.abs(scrollY - held) < (settling ? 16 : 40)) return;
+    var arrived = settling && scrollY <= 0 && held > 0; // the last few pixels to the top count
+    if (held !== null && !arrived && Math.abs(scrollY - held) < (settling ? 16 : 40)) return;
     held = null;
     if (pointed && document.activeElement.matches('.title:focus-visible')) return;
     pointed = false;
