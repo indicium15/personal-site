@@ -209,12 +209,12 @@ var titles = (function () {
     return picture && getComputedStyle(picture).maxHeight;
   }
 
-  // Positions are read here only, never while scrolling
   // Not getBoundingClientRect, which would follow a row that is still moving
   function place(el) {
     for (var top = 0; el; el = el.offsetParent) top += el.offsetTop;
     return top;
   }
+  // Positions are read here only, never while scrolling
   function measure() {
     screen = innerHeight;
     shown = rows.filter(function (row) { return !row.hidden; });
@@ -262,7 +262,8 @@ var titles = (function () {
     var none = at < 0;
     if (none) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
     if (y === base) {
-      if (none) return stops[nearest(reading(y, end))].i;
+      // The page may have been scrolled before it had loaded
+      if (none || demo && y > 0) return stops[nearest(reading(y, end))].i;
       return stops[pulled && y === 0 && at > 0 ? at - 1 : at].i;
     }
     if (y === 0 && !byHand) return stops[0].i;
@@ -439,6 +440,7 @@ var titles = (function () {
   // passing under a resting mouse don't count.
   var mouse = null, moved = false, scrolled = 0;
   var aim, aimed = false; // the pointer rests on a closed title, whose line then runs
+  var before = -1;        // the title that was lit until then
   addEventListener('pointermove', function (event) {
     if (event.pointerType !== 'mouse') return;
     var x = event.clientX, y = event.clientY;
@@ -463,6 +465,7 @@ var titles = (function () {
     aim = setTimeout(function () {
       clearTimeout(rest);
       unlight();
+      before = lit;
       pointed = aimed = true;
       light(rows.indexOf(row));
       fuse();
@@ -471,15 +474,14 @@ var titles = (function () {
   list.addEventListener('pointerleave', function (event) {
     if (settling && event.pointerType === 'mouse') leave();
   });
-  // The pointer has moved off before its title opened, so the open one is lit again
+  // The pointer has moved off before its title opened, so things go on as before
   function leave() {
     clearTimeout(aim);
     if (!aimed) return;
     aimed = pointed = false;
-    clearTimeout(rest);
     unlight();
-    light(settling.open() ? rows.indexOf(settling.open()) : pick());
-    if (demo) waitForRest();
+    light(before);
+    waitForRest();
   }
   list.addEventListener('focusin', function (event) {
     if (!event.target.matches('.title:focus-visible')) return;
