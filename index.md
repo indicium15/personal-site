@@ -30,4 +30,4 @@ projects:
     shows: Passes, a cross and a goal being recorded on the pitch in the football tracker
 ---
 
-I'm an AI Engineer at PhillipCapital in Singapore. In my free time I work on projects in AI/ML and sports analytics. I studied Computer Science at NTU and have been writing since 2017.
+I'm an AI Engineer at PhillipCapital in Singapore. After hours, I build AI that does things in the real world: an avatar that signs, a robot arm that looks again when it misses, tools that follow a football match. Most of it starts at a hackathon. The rest of the time I'm writing about football and art, which I've done since 2017.
