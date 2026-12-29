@@ -159,7 +159,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .settling .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
 .settling .titles .line { opacity: 1; transform: scaleX(0); transition: transform .45s cubic-bezier(.3, 0, .1, 1); }
 .settling .titles .open.lit .line { transform: none; }
-.settling .titles .fuse .line { transform: none; transition: transform var(--fuse) linear; }
+.settling .titles .fuse .line { transform: none; transition: transform var(--fuse) cubic-bezier(.35, .15, .6, 1); }
+.fused.settling .titles .open .line { transform: none; } /* until it closes, not until another title is lit */
 .settling .titles .picture { overflow: hidden; height: var(--sliver); opacity: 1; transition: none; }
 .settling .titles .open .picture { height: auto; }
 .settling .titles .closing { padding-bottom: var(--sliver); }

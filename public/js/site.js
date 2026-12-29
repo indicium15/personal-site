@@ -31,27 +31,27 @@ function playIcon(paused) {
   update();
 })();
 
-// TRIAL, only on a local copy: ?line=400 has the orange line cross a title in 400
-// milliseconds before its picture opens, and opens the first one by itself when the
-// page loads. A small switch at the bottom of the home page offers a few speeds.
-// Without it, the page opens pictures as on the live site.
-var trial = (function () {
+// TRIAL, only on a local copy: with ?new the orange line crosses a title before
+// its picture opens, and the first one opens by itself when the page loads. A small
+// switch at the bottom of the home page goes between that and the live version.
+var trial = (function () { // how long the line takes, in milliseconds
   if (!/^localhost$|^127\.|^192\.168\.|\.local$/.test(location.hostname)) return 0;
-  var line = Number((/[?&]line=(\d+)/.exec(location.search) || [])[1]) || 0;
+  var on = /[?&](new|line)\b/.test(location.search);
   if (document.querySelector('[data-filter]')) {
     var bar = document.createElement('nav');
     bar.className = 'trial';
-    bar.setAttribute('aria-label', 'Speed to try');
-    [[250, 'Quick'], [400, 'Medium'], [600, 'Slow'], [0, 'Live now']].forEach(function (one) {
+    bar.setAttribute('aria-label', 'Version to try');
+    [[true, 'New'], [false, 'Live now']].forEach(function (one) {
       var link = document.createElement('a');
-      link.href = '/' + (one[0] && '?line=' + one[0] || '');
+      link.href = one[0] ? '/?new' : '/';
       link.textContent = one[1];
-      if (one[0] === line) link.setAttribute('aria-current', 'true');
+      if (one[0] === on) link.setAttribute('aria-current', 'true');
       bar.append(link);
     });
     document.body.append(bar);
   }
-  return line;
+  if (on) document.documentElement.classList.add('fused');
+  return on ? 400 : 0;
 })();
 
 // Closed pictures show as slivers. Once the scroll has come to rest, the title
@@ -218,10 +218,10 @@ var titles = (function () {
     if (settling && settling.open() !== rows[i]) return; // it starts once open
     start(i);
   }
-  function start(i) {
+  function start(i, after) {
     var video = rows[i].querySelector('video');
     // Wait a moment, so a quick flick doesn't start every clip on its way
-    if (video) timer = setTimeout(function () { play(video); }, 150);
+    if (video) timer = setTimeout(function () { play(video); }, after || 150);
   }
 
   function tallest() { // the most height a picture may take, in pixels
@@ -300,8 +300,8 @@ var titles = (function () {
   var demo = false; // the page has just loaded, with all closed, and will open the first one
   function settle(hold, was) {
     clearTimeout(rest);
-    unlight();
     if (touching || closed || scrollY < 0 || !settling) return;
+    unlight();
     if (settling.open() === rows[lit]) {
       base = scrollY;
       pulled = false;
@@ -317,7 +317,7 @@ var titles = (function () {
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = scrollY;
     measure();
-    start(lit);
+    start(lit, trial ? 480 : 150); // once it is open, or the clip makes the opening stutter
     return moved;
   }
   // Close the posts, unless a project is being read. tags stay where they were.
@@ -336,18 +336,29 @@ var titles = (function () {
   }
   function waitForRest() {
     clearTimeout(rest);
-    unlight();
-    if (settling) rest = setTimeout(trial ? fuse : function () { settle(); }, trial ? 80 : pause);
+    if (!settling) return;
+    if (!trial) return rest = setTimeout(function () { settle(); }, pause);
+    // The last few pixels of a scroll come slowly. The line carries on through
+    // them, and only goes back for another title or a real scroll.
+    if (burning && (burning !== rows[lit] || Math.abs(scrollY - lighted) > screen * .25)) unlight();
+    if (burning) rest = setTimeout(function () { settle(); }, Math.max(80, due - performance.now()));
+    else rest = setTimeout(fuse, 80);
   }
-  // The line crosses the title like a fuse, and its picture opens when it gets to
-  // the end. Scrolling on pulls it back.
-  var burning = null;
+  // The line crosses the title like a fuse. Its picture starts to open just before
+  // the line gets to the end, so that the two are one movement.
+  var burning = null, lighted = 0, due = 0;
   function fuse() {
     if (touching || closed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
+    lighted = scrollY;
+    due = performance.now() + trial * .85;
     burning.style.setProperty('--fuse', trial + 'ms');
     burning.classList.add('fuse');
-    rest = setTimeout(function () { settle(); }, trial);
+    // Get the picture ready meanwhile, so that it doesn't hold up the opening
+    var media = burning.querySelector('.picture :is(video, img)');
+    if (media && media.matches('video')) media.preload = 'auto';
+    else if (media) media.decode().catch(function () {});
+    rest = setTimeout(function () { settle(); }, trial * .85);
   }
   function unlight() {
     if (burning) burning.classList.remove('fuse');
@@ -383,7 +394,10 @@ var titles = (function () {
   }
 
   function update() {
+    follow();
     waitForRest();
+  }
+  function follow() {
     var arrived = settling && scrollY <= 0 && held > 0; // the last few pixels to the top count
     if (held !== null && !arrived && Math.abs(scrollY - held) < (settling ? 16 : 40)) return;
     held = null;
