@@ -46,7 +46,7 @@ var settling = (function () {
   var rolling = new Map(); // the pictures on their way open or closed, with their animations
 
   function parts() {
-    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li'))
+    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .side, .titles li'))
       .filter(function (el) { return !el.hidden; });
   }
   function move(el, from, to) {
@@ -488,8 +488,10 @@ var titles = (function () {
   function leaves(row, tag) { return tag === '' ? row.dataset.project !== undefined : row.dataset.tags.split('|').indexOf(tag) === -1; }
   function apply(tag, tapped, tops) {
     var y = scrollY;
-    var tags = list.querySelector('nav');
-    var place = tags.getBoundingClientRect().top;
+    // The tags may be stuck to the top of the screen, far down their section. They stay
+    // there, and the page goes back to where the section, with its first post, starts.
+    var tags = list.querySelector('#writing');
+    var place = tags.querySelector('.side').getBoundingClientRect().top;
     parts.forEach(function (row) { row.hidden = leaves(row, tag); });
     if (settling) {
       measure();
@@ -500,6 +502,7 @@ var titles = (function () {
       light(pick());
       return settle(tags);
     }
+    if (tapped) y = Math.max(0, scrollY + tags.getBoundingClientRect().top - place);
     // Keep the page long enough that the tags don't move under the finger
     list.style.minHeight = '';
     // (twice, because the list's height takes in the space below its last title)
@@ -509,7 +512,7 @@ var titles = (function () {
     }
     if (tapped) scrollTo(0, y);
     pointed = false;
-    held = tapped ? y : null;
+    held = tapped ? scrollY : null;
     measure();
     light(tapped ? rows.indexOf(parts.find(function (row) { return !row.hidden; })) : pick());
   }
@@ -552,7 +555,7 @@ var titles = (function () {
   function finish(tag) {
     wait = 0;
     var tops = new Map();
-    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .scroll > :is(h2, nav), .titles li');
+    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .side, .titles li');
     all.forEach(function (el) {
       if (el.hidden) return;
       tops.set(el, el.getBoundingClientRect().top);

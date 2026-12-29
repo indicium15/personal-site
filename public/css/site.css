@@ -137,8 +137,22 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .leaving { position: relative; pointer-events: none; }
 .strike { position: absolute; height: 2px; background: var(--mark); transform-origin: 0 0; }
 .scroll nav { padding: 0 0 .4rem; }
-.scroll h2 { margin: 2.4rem 0 .4rem; scroll-margin-top: 1rem; }
-.scroll .titles + h2 { margin-top: 3.6rem; }
+/* The name of each section on the home page, with the tags under Writing. A thin
+   line separates the two. It belongs to .side, which site.js moves along with the titles. */
+.scroll h2 { margin: 0 0 .4rem; }
+.scroll section { margin-top: 2.4rem; scroll-margin-top: 1rem; }
+.scroll section + section { margin-top: 3.2rem; }
+section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); }
+/* With room in the left margin the names go there, and stay in view while their
+   section scrolls by. .side has no margin at the top: site.js counts on it
+   starting level with its section. */
+@media (min-width: 1040px) {
+  .scroll section { --side: 10rem; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); margin-left: calc(-1 * var(--side)); }
+  .scroll section + section { margin-top: 4rem; }
+  .scroll .side { position: sticky; top: 1rem; align-self: start; padding-top: .8rem; border: 0; }
+  .side .tags { flex-direction: column; align-items: flex-start; margin-bottom: 0; }
+  .side .tags a { min-height: 34px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .title, .line, .picture { transition: opacity .35s; }
 }
