@@ -51,7 +51,13 @@ var trial = (function () {
     });
     document.body.append(bar);
   }
-  if (mode === 'slivers') document.documentElement.classList.add('slivers');
+  if (mode === 'slivers' || mode === 'pause') {
+    document.documentElement.classList.add('trying', mode);
+    // In a short window clips and charts (the PNGs) shrink to fit. Photos are trimmed.
+    document.querySelectorAll('.titles .picture :is(video, img[src$=".png"])').forEach(function (media) {
+      media.closest('li').style.setProperty('--ratio', media.getAttribute('width') / media.getAttribute('height'));
+    });
+  }
   return mode;
 })();
 
@@ -409,7 +415,8 @@ var settling = (function () {
     // Open a row and close the last one, while hold stays where it is on the
     // screen, or where it was: { top, y, tops } with y the scroll position and
     // tops where everything was. Without a row, all are closed.
-    show: function (row, hold, now, was) {
+    // With fit, the page moves on as far as the row needs to show whole.
+    show: function (row, hold, now, was, fit) {
       if (row === open && !was) return false;
       var all = parts();
       var before = all.map(function (el) { return was && was.tops ? was.tops.get(el) : el.getBoundingClientRect().top; });
@@ -431,11 +438,16 @@ var settling = (function () {
       open = row;
       var drift = hold.getBoundingClientRect().top + scrollY - held; // the browser may have scrolled a shorter page
       var y = Math.max(0, y0 + drift);
+      if (fit && row) {
+        var box = row.getBoundingClientRect(), place = box.top + scrollY;
+        y = Math.max(y, Math.min(place - 16, place + box.height + 16 - innerHeight));
+      }
       // Enough page to stay in place, and to scroll on if there are more titles
       var rows = all.filter(function (el) { return el.matches('.titles li'); });
       var missing = y + innerHeight + (row === rows[rows.length - 1] ? 0 : 80) - root.scrollHeight;
       if (missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
-      if (Math.abs(y - scrollY) >= 1) scrollTo(0, y);
+      // By a distance, so that scrolling the page hears about later still counts
+      if (Math.abs(y - scrollY) >= 1) scrollBy(0, y - scrollY);
       if (now) return true;
       var after = all.map(function (el) { return el.getBoundingClientRect().top; });
       all.forEach(function (el, i) {
@@ -558,10 +570,32 @@ var titles = (function () {
     var at = settling && base !== null ? shown.indexOf(settling.open()) : -1;
     // With all closed after a tap on a tag, the first post is the next one
     if (settling && base !== null && !settling.open()) at = shown.findIndex(function (row) { return row.dataset.tags !== undefined; }) - 1;
+    if (trying && at >= 0) return next(at, stops.indexOf(stop), y);
     if (at < 0 || y === 0 || y === base) return stop.i;
     var far = 1 + Math.floor(Math.abs(y - base) / (screen * .2));
     var n = stops.indexOf(stop);
     return stops[y > base ? Math.min(Math.max(n, at), at + far) : Math.max(Math.min(n, at), at - far, 0)].i;
+  }
+
+  // TRIAL: a scroll leads to the very next title in its direction, as long as
+  // that is still on the screen, so going a little too far never skips one.
+  // More than a screen at once is a flick, and leads to the title where it ends.
+  var trying = settling && document.documentElement.classList.contains('trying');
+  var pulled = false; // the page is at its top, and was pulled or wheeled further
+  function next(at, n, y) {
+    if (y === base) return stops[pulled && y === 0 && at > 0 ? at - 1 : at].i;
+    if (Math.abs(y - base) > screen) return stops[n].i;
+    if (y > base) {
+      // Its turn comes early enough that no scroll of half a screen gets past it
+      // At the end of the page there is no more to scroll, so it comes at once
+      var bottom = y + screen >= document.documentElement.scrollHeight - 2;
+      if (n <= at) return stops[at + 1] && (bottom || stops[at + 1].top < y + screen * .55) ? stops[at + 1].i : stops[at].i;
+      while (++at < n && stops[at].top < y);
+    } else {
+      if (n >= at) return stops[at].i;
+      while (--at > n && stops[at].top + 60 > y + screen);
+    }
+    return stops[at].i;
   }
 
   // Without folding, the lit title opens when the page is at rest: no finger on
@@ -574,9 +608,15 @@ var titles = (function () {
     if (touching || closed || scrollY < 0 || !settling) return;
     if (settling.open() === rows[lit]) {
       base = scrollY;
+      pulled = false;
       return;
     }
-    var moved = settling.show(rows[lit], hold || rows[lit], false, was);
+    // The picture opens below its title and could end up off the screen, mostly when
+    // going up. The page then moves on to show it, which also leaves room to
+    // scroll to the title above. At the top the header stays in view.
+    var fit = trying && scrollY > 0 && (pointed || rows[lit] !== shown[0]);
+    pulled = false;
+    var moved = settling.show(rows[lit], hold || rows[lit], false, was, fit);
     // The page just scrolled by itself to stay in place. That is not a reason to light another.
     held = base = scrollY;
     measure();
@@ -606,17 +646,26 @@ var titles = (function () {
     if (settling) rest = setTimeout(function () { settle(); }, pause);
   }
   if (settling) {
-    addEventListener('touchstart', function () { touching = true; }, { passive: true });
+    var from = 0; // where the finger came down
+    addEventListener('touchstart', function (event) {
+      touching = true;
+      from = event.touches[0].clientY;
+    }, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (name) {
       addEventListener(name, function (event) {
         touching = event.touches.length > 0;
+        if (trying && !touching && scrollY <= 0 && base === 0 && event.changedTouches[0].clientY - from > 40) {
+          pulled = true;
+          light(pick());
+        }
         waitForRest();
       }, { passive: true });
     });
     // At the very top there is nothing left to scroll, so turning the wheel leads back to the first title
     addEventListener('wheel', function (event) {
       if (scrollY > 0 || event.deltaY >= 0 || lit === stops[0].i) return;
-      light(stops[0].i);
+      if (trying && base === 0) pulled = true;
+      light(trying ? pick() : stops[0].i);
       waitForRest();
     }, { passive: true });
   }

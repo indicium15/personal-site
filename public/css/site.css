@@ -172,7 +172,12 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .settling .titles .lit .line { transform: none; }
 .settling li:not(.lit) .disc { visibility: hidden; }
 
-/* TRIAL (see site.js): a strip of every closed picture shows, tinted olive */
+/* TRIAL (see site.js), for both versions: shorter pictures, and titles that answer the mouse */
+.trying .titles { --tallest: 55vh; }
+@supports (height: 1svh) { .trying .titles { --tallest: 55svh; } }
+.trying.settling .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
+@media (hover: hover) { .trying .titles li:hover .title { opacity: 1; } }
+/* TRIAL, slivers: a strip of every closed picture shows, tinted olive */
 .slivers { --sliver: .75rem; }
 .slivers.settling .titles li { margin-bottom: .8rem; }
 .slivers.settling .titles .open { margin-bottom: 1.4rem; }
