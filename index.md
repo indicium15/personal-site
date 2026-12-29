@@ -3,6 +3,16 @@ layout: home
 title: Home
 description: AI Engineer in Singapore working on AI/ML and sports analytics projects, and writing since 2017.
 projects:
+  - name: Table-Tidying Robot Arm
+    link: https://github.com/anuragroy2001/physical_ai_hackathon
+    image: /assets/projects/sorter.jpg
+    video: /assets/projects/sorter.mp4
+    shows: A robot arm sorting tissues into a metal pan and wooden blocks into a glass bowl
+  - name: Live Storytelling with DiffusionGemma
+    link: https://github.com/anuragroy2001/diffusiontest
+    image: /assets/projects/loom.jpg
+    video: /assets/projects/loom.mp4
+    shows: The phrase "a stolen accordion" being sent to The Loom and woven into a story on its big screen
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg

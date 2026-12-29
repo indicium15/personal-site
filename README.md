@@ -5,7 +5,7 @@ A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text l
 | To change | Edit |
 | --- | --- |
 | The introduction on the home page | `index.md` |
-| The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md` |
+| The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md`; `post` is the project's post on this site, or use `link` for a page elsewhere until there is one |
 | A post | `_posts/YYYY-MM-DD-name.md` |
 | Colours, type and spacing | `public/css/site.css` |
 | Email, GitHub and LinkedIn icons in the header | `_config.yml` |
