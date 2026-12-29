@@ -129,7 +129,7 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .titles a { text-decoration: none; }
 .titles a:hover { background: none; }
 .title { display: block; padding: .6rem 0; font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; scroll-margin: 20vh 0; }
-.title small { display: block; color: var(--ink); font-size: .875rem; }
+.title small { display: block; font-size: .875rem; }
 
 .line { display: block; height: 2px; background: var(--mark); transform-origin: 0 0; }
 .picture > div { position: relative; }
