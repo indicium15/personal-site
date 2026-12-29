@@ -5,5 +5,9 @@ layout: default
 <nav aria-label="Filter by tag">
 {% include tag-list.html current=page.tag %}
 </nav>
-{% assign tagged = site.tags[page.tag] %}
-{% include post-list.html posts=tagged %}
+{%- assign tagged = site.tags[page.tag] %}
+{%- if tagged %}
+<div class="scroll">
+  {% include titles.html posts=tagged %}
+</div>
+{%- endif %}

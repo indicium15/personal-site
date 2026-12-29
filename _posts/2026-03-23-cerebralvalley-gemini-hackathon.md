@@ -4,6 +4,7 @@ title: "Building RPG: Robotic Planning with Gemini"
 date: 2026-03-23
 categories: HACKATHON
 tags: hackathon
+image: /assets/rpg-hackathon/photos.jpg
 ---
 
 <p class="full-width">

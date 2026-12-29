@@ -1,0 +1,16 @@
+{% comment %} The expected goals pitch. The drawing is in metres, as seen from the
+halfway line: 68 across, 52.5 deep, with the goal at the top.
+public/js/xg-pitch.js moves the shot. {% endcomment %}
+<figure class="xg">
+  <p class="xg-value"><b>14.9%</b> <span>chance of a goal from 13 m out</span></p>
+  <div class="xg-pitch">
+    <svg viewBox="0 -2.5 68 55" fill="none" stroke="currentColor" stroke-width=".3" aria-hidden="true">
+      <path d="M0 0H68V52.5H0ZM13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M30.34 0V-2H37.66V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5M24.85 52.5A9.15 9.15 0 0 1 43.15 52.5"/>
+      <path class="xg-spot" d="M34 11h0"/>
+      <path class="xg-line" d="M28 12L34 0"/>
+    </svg>
+    <span class="xg-shot" role="slider" tabindex="0" aria-label="Shot position, moved with the arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14.9" aria-valuetext="14.9% from 13 m out" style="left: 41.176%; top: 26.364%"></span>
+  </div>
+  <figcaption>Drag the shot, or tap anywhere on the pitch. Based on <a href="https://torvaney.github.io/projects/xG.html">Ben Torvaney’s xG pitch</a>.</figcaption>
+</figure>
+<script src="/public/js/xg-pitch.js" defer></script>

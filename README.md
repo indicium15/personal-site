@@ -4,11 +4,11 @@ A plain-text personal site built with [Jekyll](https://jekyllrb.com). All text l
 
 | To change | Edit |
 | --- | --- |
-| The introduction and projects on the home page | `index.md` |
-| The About page | `about.md` |
+| The introduction on the home page | `index.md` |
+| The projects on the home page, with their pictures and videos | the `projects` list at the top of `index.md`; `post` is the project's post on this site, or use `link` for a page elsewhere until there is one |
 | A post | `_posts/YYYY-MM-DD-name.md` |
 | Colours, type and spacing | `public/css/site.css` |
-| Links in the footer | `_config.yml` |
+| Email, GitHub and LinkedIn icons in the header | `_config.yml` |
 
 ## Writing a post
 
@@ -23,6 +23,10 @@ tags: football
 ```
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
+
+The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears under the post's title on the home page and tag pages, and large under "Read next". To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
+
+A small square is added after the last word of every post.
 
 Images are written as `![What the image shows](/assets/folder/name.png)`. The words in brackets are read out by screen readers. Images, videos and embedded charts fill the text column by themselves, so they need no size. Readers can tap any image to enlarge it.
 
@@ -40,6 +44,8 @@ For a short clip, use a video instead of a GIF, which is often ten times larger.
 ```
 <video src="/assets/folder/clip.mp4" poster="/assets/folder/clip.jpg" aria-label="What the clip shows" autoplay loop muted playsinline></video>
 ```
+
+Code samples longer than 15 lines fold by themselves, with a button that shows the rest.
 
 To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
 
@@ -65,6 +71,22 @@ To point a side note at an entry in `sources`, write `[^name]: {% include source
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
 The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
+
+## Projects on the home page
+
+A project's post isn't listed a second time under Writing. It shows there once one of its tags is tapped.
+
+Each entry in the `projects` list in `index.md` looks like this:
+
+```
+  - name: Kinnect
+    post: /hackathon/2026/01/12/gemini-hackathon/
+    image: /assets/projects/kinnect.jpg
+    video: /assets/projects/kinnect.mp4
+    shows: What the picture or video shows, for screen readers
+```
+
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
 
 ## Running it locally
 

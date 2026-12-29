@@ -3,27 +3,15 @@ layout: default
 ---
 <article>
   <h1 class="post-title">{{ page.title | escape }}</h1>
-  <p class="meta">{{ page.date | date_to_string }}, {% include read-time.html content=page.content %}{% if page.demo %}, <a href="{{ page.demo }}">demo</a>{% endif %}</p>
+  <p class="meta">{{ page.date | date_to_string }}, {{ page.minutes }} min read{% if page.demo %}, <a href="{{ page.demo }}">demo</a>{% endif %}</p>
   <ul class="tags" aria-label="Tags">
     {%- for tag in page.tags %}
     <li><a href="/tag/{{ tag | replace: ' ', '_' }}/">#{{ tag }}</a></li>
     {%- endfor %}
   </ul>
 
-  {{ content }}
+  {{ content | end_mark }}
   {% include sources.html sources=page.sources %}
 </article>
 
-{%- assign topic = page.tags | first %}
-{%- assign related = site.tags[topic] %}
-{%- if related.size < 2 %}
-{%- assign topic = "writing" %}
-{%- assign related = site.posts %}
-{%- endif %}
-<section>
-  <h2>More {{ topic }}</h2>
-  {% include post-list.html posts=related limit=3 skip=page.url %}
-  {%- if related.size > 4 and topic != "writing" %}
-  <p><a href="/tag/{{ topic | replace: ' ', '_' }}/">All {{ related.size }} {{ topic }} posts</a></p>
-  {%- endif %}
-</section>
+{% include read-next.html %}
