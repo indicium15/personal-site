@@ -160,7 +160,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .folding .picture, .settling .picture { overflow: hidden; }
 
 /* Settling: for browsers that can't fold, once the scroll has come to rest */
-.settling { overflow-anchor: none; }
+/* The browser would take moving rows for a change of layout, and scroll to make up for it */
+.folding, .settling { overflow-anchor: none; }
 @media (min-width: 48rem) { .settling .scroll { padding-bottom: 30vh; } } /* or a few titles share each turn of the wheel */
 .settling .titles li { position: relative; margin-bottom: .6rem; }
 .settling .titles .open { margin-bottom: 1.4rem; }

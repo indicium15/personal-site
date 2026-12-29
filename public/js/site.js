@@ -307,10 +307,21 @@ var folding = (function () {
       var i = parts.findIndex(function (part) { return part.el === el; });
       var natural = top(el), best = y, off = Infinity;
       function look() {
-        for (var at = 0; at <= (rows ? end + innerHeight : end); at++) {
-          var miss = Math.abs(natural + places(at).moved[i] - at - height) + Math.abs(at - y) / 1e4;
-          if (miss < off) { off = miss; best = at; }
+        var to = rows ? end + innerHeight : end;
+        function miss(at) { return Math.abs(natural + places(at).moved[i] - at - height); }
+        // In steps of 8 first. Nothing moves more than 2px on the screen per pixel
+        // scrolled, so only places that come within 16px need a closer look.
+        for (var step = 0; step <= to + 8; step += 8) {
+          if (miss(step) > 16) continue;
+          for (var at = Math.max(0, step - 7); at <= Math.min(to, step + 7); at++) {
+            var total = miss(at) + Math.abs(at - y) / 1e4;
+            if (total < off) { off = total; best = at; }
+          }
         }
+        if (off < Infinity) return;
+        [0, Math.floor(to)].forEach(function (at) { // out of reach, so as near as possible
+          if (miss(at) < off) { off = miss(at); best = at; }
+        });
       }
       if (rows) before(rows, look);
       else look();
