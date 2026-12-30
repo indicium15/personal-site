@@ -2,6 +2,7 @@
 <ul class="titles" aria-label="Writing">
   {%- for post in include.posts %}
   {%- assign project = include.projects | where: "post", post.url | first %}
-  {% include title-row.html url=post.url title=post.title tags=post.tags project=project image=post.cover opening=post.opening %}
+  {%- if post.card_picture %}{% assign picture = post.card_picture | prepend: '/_cards/' %}{% else %}{% assign picture = post.cover %}{% endif %}
+  {% include title-row.html small=picture url=post.url title=post.title tags=post.tags project=project image=picture opening=post.opening %}
   {%- endfor %}
 </ul>

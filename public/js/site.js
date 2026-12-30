@@ -31,192 +31,18 @@ function playIcon(paused) {
   update();
 })();
 
-// Closed pictures show as slivers. Once the scroll has come to rest, an orange
-// line crosses the title being read, its picture opens and the last one closes.
-// While scrolling, nothing moves: Safari scrolls ahead of scripts, so a script
-// that moves rows then stutters. To open one, the page is laid out anew at once,
-// everything is put back where it was with transforms, and it then slides to its
-// new place. A finger can scroll on meanwhile.
-var settling = (function () {
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still || !Element.prototype.animate || !document.querySelector('.scroll')) return null;
-  var root = document.documentElement;
-  var timing = { duration: 480, easing: 'cubic-bezier(.25, .1, .2, 1)' };
-  var open = null, running = [];
-  var rolling = new Map(); // the pictures on their way open or closed, with their animations
+// TRIAL: every picture is open, so nothing has to settle. The code below that
+// checks for it (settling) goes if this design stays.
+var settling = null;
 
-  function parts() {
-    return Array.from(document.querySelectorAll('.site-header, main > :not(.scroll), .side, .books, .titles li'))
-      .filter(function (el) { return !el.hidden; });
-  }
-  function move(el, from, to) {
-    running.push(el.animate({ transform: [from, to] }, timing));
-  }
-  function slide(y) { return 'translate3d(0,' + y + 'px,0)'; }
-  function sliver() { // how much of a closed picture shows, in pixels: --sliver in site.css
-    return .75 * parseFloat(getComputedStyle(root).fontSize);
-  }
-  function showing(row) { // how much of its picture a row shows now, even half way
-    return row.querySelector('.picture').getBoundingClientRect().bottom - row.querySelector('.line').getBoundingClientRect().bottom;
-  }
-  function stop(row) {
-    (rolling.get(row) || []).forEach(function (animation) { animation.cancel(); });
-    rolling.delete(row);
-    row.classList.remove('closing');
-  }
-  // Unroll a picture from the line above it, or roll it back, from as far as it
-  // was. A closed sliver shows a strip from further down the picture, which
-  // slides into place as it opens.
-  function roll(row, from, to) {
-    var picture = row.querySelector('.picture'), inner = picture.firstElementChild;
-    var height = picture.offsetHeight, least = sliver();
-    var steps = [height - from, height - to]; // what is hidden
-    var animations = [
-      picture.animate({ transform: [slide(-steps[0]), slide(-steps[1])] }, timing),
-      inner.animate({ transform: [slide(steps[0]), slide(steps[1])] }, timing),
-      inner.querySelector('a').animate({ transform: steps.map(function (hidden) {
-        return slide(-.35 * height * Math.min(1, Math.max(0, hidden / (height - least))));
-      }) }, timing)
-    ];
-    rolling.set(row, animations);
-    animations[0].onfinish = function () { stop(row); };
-  }
-
-  root.classList.add('settling');
-  return {
-    open: function () { return open; },
-    // Open a row and close the last one, while hold stays where it is on the
-    // screen, or where it was: { top, y, tops } with y the scroll position and
-    // tops where everything was. Without a row, all are closed.
-    // With fit, the page moves on as far as the row needs to show whole.
-    show: function (row, hold, now, was, fit) {
-      if (row === open && !was) return false;
-      var all = parts();
-      var before = all.map(function (el) { return was && was.tops ? was.tops.get(el) : el.getBoundingClientRect().top; });
-      var y0 = was ? was.y : scrollY;
-      var held = (was ? was.top : hold.getBoundingClientRect().top) + y0;
-      var list = document.querySelector('.scroll');
-      list.style.minHeight = '';
-      running.forEach(function (animation) { animation.cancel(); });
-      running = [];
-      var last = open === row ? null : open;
-      var next = open === row ? null : row;
-      // Either may still be moving, and then carries on from where it is
-      var lastFrom = last && !last.hidden ? showing(last) : 0;
-      var nextFrom = next ? showing(next) : 0;
-      if (last) stop(last);
-      if (next) stop(next);
-      if (last) last.classList.remove('open');
-      if (next) next.classList.add('open');
-      open = row;
-      var drift = hold.getBoundingClientRect().top + scrollY - held; // the browser may have scrolled a shorter page
-      var y = Math.max(0, y0 + drift);
-      if (fit && row) {
-        var box = row.getBoundingClientRect(), place = box.top + scrollY;
-        y = Math.max(y, Math.min(place - 16, place + box.height + 16 - innerHeight));
-        // The books stay where they are, unless that takes the title off the screen
-        if (hold.matches('.books')) y = Math.min(y, place - 16);
-      }
-      // Enough page to stay in place, and to scroll on if there are more titles
-      var rows = all.filter(function (el) { return el.matches('.titles li'); });
-      var missing = y + innerHeight + (row === rows[rows.length - 1] ? 0 : 80) - root.scrollHeight;
-      if (missing > 0) list.style.minHeight = list.offsetHeight + missing + 'px';
-      // By a distance, so that scrolling the page hears about later still counts
-      if (Math.abs(y - scrollY) >= 1) scrollBy(0, y - scrollY);
-      if (now) return true;
-      var after = all.map(function (el) { return el.getBoundingClientRect().top; });
-      all.forEach(function (el, i) {
-        var y = before[i] - after[i];
-        if (Math.abs(y) >= 1) move(el, slide(y), 'none');
-      });
-      if (next) roll(next, nextFrom, next.querySelector('.picture').offsetHeight);
-      if (last && !last.hidden) {
-        last.classList.add('closing');
-        roll(last, lastFrom, sliver());
-      }
-      return true;
-    }
-  };
-})();
-
-// Projects on the home page. All their pictures are open, in dim olive. The one
-// being read is in full colour, with the orange line under its title, and its clip
-// plays. It changes while the page scrolls, without waiting for it to rest, and
-// there is always one lit while the projects are in view. Nothing moves or resizes.
-var projects = (function () {
-  var rows = Array.from(document.querySelectorAll('.projects li'));
-  var lit = null, bounds = [], due = false, timer, mouse = null;
-  var api = { rows: rows, stopped: matchMedia('(prefers-reduced-motion: reduce)').matches };
-  if (!rows.length) return api;
-  api.light = function (row) {
-    if (row === lit) return;
-    if (lit) {
-      lit.classList.remove('lit');
-      lit.querySelector('video').pause();
-    }
-    lit = row;
-    clearTimeout(timer);
-    if (!row) return;
-    row.classList.add('lit');
-    // A quick flick past shouldn't start every clip on its way
-    timer = setTimeout(function () {
-      if (!api.stopped) row.querySelector('video').play().catch(function () {});
-    }, 120);
-  };
-  // Positions are read here only, never while scrolling
-  function measure() {
-    bounds = rows.map(function (row) {
-      var box = row.getBoundingClientRect();
-      return { top: box.top + scrollY, bottom: box.bottom + scrollY };
-    });
-    follow();
-  }
-  // The one under a line a little above the middle of the screen. The space between
-  // two belongs half to each. At the top of the page it is always the first.
-  function follow() {
-    due = false;
-    var line = scrollY + innerHeight * .45;
-    var n = bounds.findIndex(function (box, i) {
-      return line < (bounds[i + 1] ? (box.bottom + bounds[i + 1].top) / 2 : box.bottom + innerHeight * .1);
-    });
-    api.light(n < 0 ? null : rows[n]);
-  }
-  addEventListener('scroll', function () {
-    if (!due) requestAnimationFrame(follow);
-    due = true;
-  }, { passive: true });
-  addEventListener('resize', measure);
-  addEventListener('load', measure);
-  addEventListener('pageshow', measure);
-  if (document.fonts) document.fonts.ready.then(measure);
-  // Pointing at one lights it too, but not when it scrolls by under a resting mouse
-  document.querySelector('.projects').addEventListener('pointermove', function (event) {
-    if (event.pointerType !== 'mouse') return;
-    var moved = mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
-    mouse = { x: event.clientX, y: event.clientY };
-    var row = event.target.closest('.projects li');
-    if (moved && row) api.light(row);
-  });
-  document.querySelector('.projects').addEventListener('focusin', function (event) {
-    if (event.target.matches('.title:focus-visible')) api.light(event.target.closest('li'));
-  });
-  rows.forEach(function (row) {
-    var video = row.querySelector('video');
-    row.style.setProperty('--ratio', video.getAttribute('width') / video.getAttribute('height'));
-  });
-  // Get the clips ready once the page itself has loaded, so that they start at once
-  addEventListener('load', function () {
-    if (!api.stopped) rows.forEach(function (row) { row.querySelector('video').preload = 'auto'; });
-  });
-  measure();
-  return api;
-})();
-
-// Lists of titles: the title being read lights up, with its picture.
+// Lists of titles, one spotlight for the whole page. All pictures are open, in dim
+// olive. The title being read has its picture in full colour and the orange line
+// under it, and its clip plays. It changes while the page scrolls, without waiting
+// for it to rest. Nothing moves or resizes.
 var titles = (function () {
   var list = document.querySelector('.scroll');
   if (!list) return;
-  var rows = Array.from(list.querySelectorAll('.titles:not(.projects) li')); // projects open by themselves, see above
+  var rows = Array.from(list.querySelectorAll('.titles li'));
   var lit = -1, timer;
   var spot = .45;       // the reading spot: how far down the screen, a little above the middle
   var shown = [], stops = [], screen = 0, width = 0, cap;
@@ -244,13 +70,16 @@ var titles = (function () {
     video.addEventListener('play', label);
     video.addEventListener('pause', label);
     button.addEventListener('click', function () {
-      stopped = projects.stopped = !video.paused;
+      stopped = !video.paused;
       if (stopped) return video.pause();
-      if (video.closest('.projects')) projects.light(video.closest('li'));
-      else if (!settling) light(rows.indexOf(video.closest('li')));
+      if (!settling) light(rows.indexOf(video.closest('li')));
       play(video);
     });
     label();
+  });
+  // Get the clips ready once the page itself has loaded, so that they start at once
+  addEventListener('load', function () {
+    if (!stopped) list.querySelectorAll('video').forEach(function (video) { video.preload = 'auto'; });
   });
 
   function light(i) {
@@ -367,13 +196,8 @@ var titles = (function () {
   var touching = false, rest;
   var closed = false; // a tap on a tag closed the posts, until the page scrolls
   var demo = false; // the page has just loaded, with all closed, and will open the first one
-  // Posts stay closed until the first of them has scrolled into view
-  function early() {
-    return projects.rows.length > 0 && !pointed && !list.querySelector(':target') && scrollY + screen * .8 < stops[0].top;
-  }
   function settle(hold, was) {
     clearTimeout(rest);
-    if (early()) return void (base = Math.max(0, scrollY));
     if (touching || closed && !aimed || scrollY < 0 || !settling) return;
     unlight();
     closed = aimed = false;
@@ -426,7 +250,7 @@ var titles = (function () {
   // the line gets to the end, so that the two are one movement.
   var burning = null, lighted = 0, burnt = 0;
   function fuse() {
-    if (early() || touching || closed && !aimed || scrollY < 0 || settling.open() === rows[lit]) return settle();
+    if (touching || closed && !aimed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
     lighted = scrollY;
     burnt = performance.now() + burn * .85;
@@ -498,7 +322,7 @@ var titles = (function () {
     measure();
     if (pointed || held !== null) return;
     light(pick());
-    if (settling && !demo && !early() && settling.open() !== rows[lit]) {
+    if (settling && !demo && settling.open() !== rows[lit]) {
       settling.show(rows[lit], rows[lit], true);
       measure();
       start(lit);
@@ -529,12 +353,12 @@ var titles = (function () {
   addEventListener('pointermove', function (event) {
     if (event.pointerType !== 'mouse') return;
     var x = event.clientX, y = event.clientY;
-    moved = mouse ? Math.abs(x - mouse.x) + Math.abs(y - mouse.y) > 2 : !settling;
+    moved = !!mouse && Math.abs(x - mouse.x) + Math.abs(y - mouse.y) > 2;
     if (moved || !mouse) mouse = { x: x, y: y };
   }, true);
   list.addEventListener('pointermove', function (event) {
     if (event.pointerType !== 'mouse' || !moved) return;
-    var row = event.target.closest('.titles:not(.projects) li');
+    var row = event.target.closest('.titles li');
     if (!settling) {
       if (!row) return;
       pointed = true;
@@ -569,7 +393,7 @@ var titles = (function () {
     waitForRest();
   }
   list.addEventListener('focusin', function (event) {
-    if (!event.target.matches('.titles:not(.projects) .title:focus-visible')) return;
+    if (!event.target.matches('.title:focus-visible')) return;
     pointed = true;
     light(rows.indexOf(event.target.parentNode));
     closed = false;
@@ -578,7 +402,7 @@ var titles = (function () {
 
   // Tapping a sliver opens it. Once open, it leads to the post.
   if (settling) list.addEventListener('click', function (event) {
-    var row = event.target.closest('.picture') && event.target.closest('.titles:not(.projects) li');
+    var row = event.target.closest('.picture') && event.target.closest('.titles li');
     if (!row || row === settling.open() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     pointed = true;
@@ -587,6 +411,10 @@ var titles = (function () {
     settle();
   });
 
+  // In a short window clips and charts (the PNGs) shrink to fit. Photos are trimmed.
+  list.querySelectorAll('li:not(.small) .picture :is(video, img[src$=".png"])').forEach(function (media) {
+    media.closest('li').style.setProperty('--ratio', media.getAttribute('width') / media.getAttribute('height'));
+  });
   if (settling) {
     // In a short window clips and charts (the PNGs) shrink to fit. Photos are trimmed.
     list.querySelectorAll('.picture :is(video, img[src$=".png"])').forEach(function (media) {
@@ -610,7 +438,7 @@ var titles = (function () {
       start(kept.row);
     }
     // On arriving at the top, all are closed and the first one opens by itself, to show how it works
-    demo = !projects.rows.length && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
+    demo = list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
       !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
     if (demo) (function begin() {
       if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
@@ -664,7 +492,7 @@ var titles = (function () {
     measure();
     light(tapped ? rows.indexOf(parts.find(function (row) { return !row.hidden; })) : pick());
   }
-  if (!settling) return apply;
+  if (still || !Element.prototype.animate) return apply;
 
   // Tapping a tag first draws the line through the titles on screen that don't
   // match, and fades them. Then the rest close up and the new ones fade in.
@@ -793,7 +621,7 @@ var titles = (function () {
       if (link.dataset.tag === tag) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
-    if (tapped && settling) slide(from);
+    if (tapped && !matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate) slide(from);
     titles(tag, tapped);
   }
 

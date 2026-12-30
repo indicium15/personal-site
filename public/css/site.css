@@ -167,63 +167,39 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .books a { display: block; }
 .books a:hover img { outline: 5px solid var(--wash); }
 
-/* A picture unrolls from the line under its title: the outer box slides one way
-   and the inner one the other way by the same amount, which hides the picture
-   from the bottom without changing the layout. Only transforms and opacity are
-   used, because phones can do those without redrawing the page. */
-
-/* The browser would take moving rows for a change of layout, and scroll to make up for it */
-.settling { --sliver: .75rem; overflow-anchor: none; }
-@media (min-width: 48rem) {
-  .settling .scroll { padding-bottom: 30vh; } /* or a few titles share each turn of the wheel */
-  .settling .scroll:has(.books) { padding-bottom: max(0px, 30vh - 18rem); } /* the books take up most of that */
+/* The spotlight. Every picture is open, in dim olive like a print in one ink. The
+   one being read gets its colours back, and the orange line crosses under its
+   title. Only opacity and transform change, so nothing moves while scrolling. */
+.titles { --tallest: 55vh; }
+@supports (height: 1svh) { .titles { --tallest: 55svh; } }
+.titles li { position: relative; margin-bottom: 1.6rem; }
+.titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
+.reading .title, .reading .near .title { opacity: .7; }
+.reading .lit .title { opacity: 1; }
+.reading .picture { opacity: 1; }
+.reading .line { opacity: 1; transform: scaleX(0); }
+.reading .lit .line { transform: none; }
+.reading .picture > div { overflow: hidden; isolation: isolate; opacity: .5; }
+.reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; }
+.reading .lit .picture > div { opacity: 1; }
+.reading .lit .picture > div::after { opacity: 0; }
+.picture .disc { top: 2px; bottom: auto; }
+.reading li:not(.lit) .disc { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .title, .picture > div, .picture > div::after { transition: opacity .2s; }
+  .line { transition: transform .25s cubic-bezier(.3, 0, .1, 1); }
 }
-/* Open pictures leave room for the titles around them */
-.settling .titles { --tallest: 55vh; }
-@supports (height: 1svh) { .settling .titles { --tallest: 55svh; } }
-.settling .titles li { position: relative; margin-bottom: .8rem; }
-.settling .titles .open { margin-bottom: 1.4rem; }
-.settling .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
-.settling .titles .line { opacity: 1; transform: scaleX(0); transition: transform .45s cubic-bezier(.3, 0, .1, 1); }
-.settling .titles .fuse .line { transform: none; transition: transform var(--fuse) cubic-bezier(.35, .15, .6, 1); }
-.settling .titles .open .line { transform: none; } /* until it closes, not until another title is lit */
-.settling .titles .picture { overflow: hidden; height: var(--sliver); opacity: 1; transition: none; }
-.settling .titles .open .picture { height: auto; }
-.settling .titles .closing { padding-bottom: var(--sliver); }
-.settling .titles .closing .picture { position: absolute; width: 100%; height: auto; pointer-events: none; }
-.settling .picture .disc { top: 2px; bottom: auto; }
-.settling li:not(.lit) .disc { visibility: hidden; }
-/* While scrolling, only the title that is about to open is bright. The pointer
-   brightens the one it moves onto. */
-.settling .titles .title { opacity: .64; transition-duration: .15s; }
-[data-theme="light"] .settling .titles .title { opacity: .7; }
-.settling .titles.titles .lit .title, .settling.pointing.pointing li:hover .title { opacity: 1; }
-.settling .lit:not(.open) .picture > div { opacity: .9; }
-/* A sliver is a strip from a third of the way down the picture, tinted olive.
-   It is dimmed too, or white pictures would glare. */
-.settling li:not(.open) .picture a { transform: translateY(-35%); }
-.settling .picture > div { overflow: hidden; isolation: isolate; opacity: .6; transition: opacity .35s; }
-.settling .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; transition: opacity .35s; }
-.settling .open .picture > div { opacity: 1; }
-.settling .open .picture > div::after { opacity: 0; }
-
-/* Projects are all open, in dim olive like a print in one ink. The lit one gets
-   its colours back and the orange line crosses it. Only opacity and transform change. */
-.reading .projects.projects .picture { height: auto; opacity: 1; }
-.projects.projects li { margin-bottom: 1.6rem; }
-.settling .projects.projects li .picture a { transform: none; }
-.projects.projects .title { opacity: .7; transition: opacity .2s; }
-.projects.projects .picture > div { overflow: hidden; isolation: isolate; opacity: .5; transition: opacity .2s; }
-.projects.projects .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; opacity: 1; transition: opacity .2s; }
-.projects.projects .line { opacity: 1; transform: scaleX(0); transition: transform .25s cubic-bezier(.3, 0, .1, 1); }
-.projects.projects .lit :is(.title, .picture > div) { opacity: 1; }
-.projects.projects .lit .picture > div::after { opacity: 0; }
-.projects.projects .lit .line { transform: none; }
-@media (prefers-reduced-motion: reduce) { .projects.projects :is(.title, .line, .picture > div, .picture > div::after) { transition: none; } }
-
-/* While the page loads, pictures close at once */
-.settling:not(.begun) .titles :is(.line, .picture > div) { transition: none; }
-.settling:not(.begun) .titles .picture > div::after { transition: none; }
+/* Posts have a small picture beside the title */
+.titles .small { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; grid-template-rows: auto 2px 1fr; column-gap: 1.1rem; margin-bottom: 1.2rem; }
+.titles .small[hidden] { display: none; }
+.small .title { grid-area: 1 / 1; padding: 0 0 .5rem; font-size: 1.1rem; }
+.small .line { grid-area: 2 / 1; }
+.small .picture { grid-area: 1 / 2 / 4 / 3; }
+.small .picture img { width: 100%; aspect-ratio: 1; object-position: 50% 12%; }
+@media (min-width: 48rem) {
+  .titles .small { grid-template-columns: minmax(0, 1fr) 8rem; column-gap: 2rem; }
+  .small .title { font-size: 1.2rem; }
+}
 
 /* Tags: smaller than the titles, with room around each one to tap */
 .tags { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 0 -.35em .6rem; padding: 0; list-style: none; font-size: .8125rem; }

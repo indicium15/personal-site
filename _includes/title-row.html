@@ -1,5 +1,5 @@
-{%- comment -%} One row on the home page or a tag page: a title with its picture under it. Pass url, title and image, and optionally tags (for the filter), project (true for a post already shown under Projects, which then waits for its tag to be tapped), video and shows, or opening: the words shown for a post without a picture. {%- endcomment -%}
-<li{% if include.tags %} data-tags="{{ include.tags | join: '|' }}"{% endif %}{% if include.project %} data-project hidden{% endif %}>
+{%- comment -%} One row on the home page or a tag page: a title with its picture under it. Pass url, title and image, and optionally tags (for the filter), project (true for a post already shown under Projects, which then waits for its tag to be tapped), video and shows, small (true for a small picture beside the title), or opening: the words shown for a post without a picture. {%- endcomment -%}
+<li{% if include.tags %} data-tags="{{ include.tags | join: '|' }}"{% endif %}{% if include.project %} data-project hidden{% endif %}{% if include.small %} class="small"{% endif %}>
   <a class="title" href="{{ include.url }}">{{ include.title | escape }}</a>
   <i class="line"></i>
   <div class="picture"><div>
