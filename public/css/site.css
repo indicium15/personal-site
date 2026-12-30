@@ -200,11 +200,11 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 /* Posts have a small picture beside the title */
 .titles .small { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; grid-template-rows: auto 2px 1fr; column-gap: 1.1rem; margin-bottom: 1.2rem; }
 .titles .small[hidden] { display: none; }
-.small .title { grid-area: 1 / 1; padding: 0 0 .5rem; font-size: 1.1rem; }
+.small .title { grid-area: 1 / 1; padding: 0 0 .3rem; font-size: 1.1rem; }
 .small .line { grid-area: 2 / 1; }
 .small .picture { grid-area: 1 / 2 / 4 / 3; }
 /* When it was made, and what the title leads to */
-.small .about { grid-area: 3 / 1; }
+.small .about { grid-area: 3 / 1; margin-top: .3rem; }
 .about { margin: .5rem 0 0; color: var(--head); font-size: .8125rem; line-height: 1.5; }
 [data-theme="dark"] .reading li:not(.lit) .about { opacity: .8; }
 .small .picture img { width: 100%; aspect-ratio: 1; object-position: 50% 12%; }
