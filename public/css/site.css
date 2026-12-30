@@ -207,20 +207,19 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .settling .open .picture > div { opacity: 1; }
 .settling .open .picture > div::after { opacity: 0; }
 
-/* Projects keep the full room of their pictures, which wait under a cover in the
-   page's colour. When one scrolls into view the line crosses it and the cover
-   shrinks away downwards, so the picture unrolls from its strip. It stays open. */
-.reading .projects :is(.title, .picture, .line) { opacity: 1; }
-.settling .projects.titles li { margin-bottom: 1.4rem; }
-.settling .projects.titles .picture { height: auto; }
+/* Projects are all open, in dim olive like a print in one ink. The lit one gets
+   its colours back and the orange line crosses it. Only opacity and transform change. */
+.reading .projects.projects .picture { height: auto; opacity: 1; }
+.projects.projects li { margin-bottom: 1.6rem; }
 .settling .projects.projects li .picture a { transform: none; }
-.settling .projects.projects .picture > div { opacity: 1; }
-.settling .projects.projects .picture > div::after { inset: var(--sliver) 0 0; background: var(--bg); mix-blend-mode: normal; opacity: .86; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.25, .1, .2, 1) .22s; }
-.settling .projects.projects .seen .picture > div::after { transform: scaleY(0); }
-.settling .projects.titles .line { transition: transform .32s cubic-bezier(.35, .15, .6, 1); }
-.settling .projects .seen .line { transform: none; }
-.settling .projects.projects .seen .title { opacity: 1; transition-duration: .35s; }
-.settling .projects .seen .disc { visibility: visible; }
+.projects.projects .title { opacity: .7; transition: opacity .2s; }
+.projects.projects .picture > div { overflow: hidden; isolation: isolate; opacity: .5; transition: opacity .2s; }
+.projects.projects .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; opacity: 1; transition: opacity .2s; }
+.projects.projects .line { opacity: 1; transform: scaleX(0); transition: transform .25s cubic-bezier(.3, 0, .1, 1); }
+.projects.projects .lit :is(.title, .picture > div) { opacity: 1; }
+.projects.projects .lit .picture > div::after { opacity: 0; }
+.projects.projects .lit .line { transform: none; }
+@media (prefers-reduced-motion: reduce) { .projects.projects :is(.title, .line, .picture > div, .picture > div::after) { transition: none; } }
 
 /* While the page loads, pictures close at once */
 .settling:not(.begun) .titles :is(.line, .picture > div) { transition: none; }

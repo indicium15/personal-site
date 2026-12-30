@@ -139,37 +139,77 @@ var settling = (function () {
   };
 })();
 
-// Projects on the home page. Each picture has its full room on the page from the
-// start, dimmed, so nothing moves or resizes. When a project scrolls into view the
-// orange line crosses it and the picture unrolls, without waiting for the scroll to
-// rest, and then it stays open. One that a quick swipe has gone past opens too.
+// Projects on the home page. All their pictures are open, in dim olive. The one
+// being read is in full colour, with the orange line under its title, and its clip
+// plays. It changes while the page scrolls, without waiting for it to rest, and
+// there is always one lit while the projects are in view. Nothing moves or resizes.
 var projects = (function () {
   var rows = Array.from(document.querySelectorAll('.projects li'));
-  if (!settling || !window.IntersectionObserver) {
-    rows.forEach(function (row) { row.classList.add('seen'); });
-    return rows;
+  var lit = null, bounds = [], due = false, timer, mouse = null;
+  var api = { rows: rows, stopped: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  if (!rows.length) return api;
+  api.light = function (row) {
+    if (row === lit) return;
+    if (lit) {
+      lit.classList.remove('lit');
+      lit.querySelector('video').pause();
+    }
+    lit = row;
+    clearTimeout(timer);
+    if (!row) return;
+    row.classList.add('lit');
+    // A quick flick past shouldn't start every clip on its way
+    timer = setTimeout(function () {
+      if (!api.stopped) row.querySelector('video').play().catch(function () {});
+    }, 120);
+  };
+  // Positions are read here only, never while scrolling
+  function measure() {
+    bounds = rows.map(function (row) {
+      var box = row.getBoundingClientRect();
+      return { top: box.top + scrollY, bottom: box.bottom + scrollY };
+    });
+    follow();
   }
-  rows.forEach(function (row) {
-    var media = row.querySelector('video, img');
-    row.style.setProperty('--ratio', media.getAttribute('width') / media.getAttribute('height'));
+  // The one under a line a little above the middle of the screen. The space between
+  // two belongs half to each. At the top of the page it is always the first.
+  function follow() {
+    due = false;
+    var line = scrollY + innerHeight * .45;
+    var n = bounds.findIndex(function (box, i) {
+      return line < (bounds[i + 1] ? (box.bottom + bounds[i + 1].top) / 2 : box.bottom + innerHeight * .1);
+    });
+    api.light(n < 0 ? null : rows[n]);
+  }
+  addEventListener('scroll', function () {
+    if (!due) requestAnimationFrame(follow);
+    due = true;
+  }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  addEventListener('pageshow', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  // Pointing at one lights it too, but not when it scrolls by under a resting mouse
+  document.querySelector('.projects').addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var moved = mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
+    mouse = { x: event.clientX, y: event.clientY };
+    var row = event.target.closest('.projects li');
+    if (moved && row) api.light(row);
   });
-  function watch() {
-    // The top margin is huge so that what is already above the screen counts as well
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.closest('li').classList.add('seen');
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: '1000000px 0px -15% 0px' });
-    rows.forEach(function (row) { observer.observe(row.querySelector('.line')); });
-  }
-  // On arriving, the first one opens after a moment, to show how it works
-  (function begin() {
-    if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
-    setTimeout(watch, scrollY > 0 ? 0 : 600);
-  })();
-  return rows;
+  document.querySelector('.projects').addEventListener('focusin', function (event) {
+    if (event.target.matches('.title:focus-visible')) api.light(event.target.closest('li'));
+  });
+  rows.forEach(function (row) {
+    var video = row.querySelector('video');
+    row.style.setProperty('--ratio', video.getAttribute('width') / video.getAttribute('height'));
+  });
+  // Get the clips ready once the page itself has loaded, so that they start at once
+  addEventListener('load', function () {
+    if (!api.stopped) rows.forEach(function (row) { row.querySelector('video').preload = 'auto'; });
+  });
+  measure();
+  return api;
 })();
 
 // Lists of titles: the title being read lights up, with its picture.
@@ -204,29 +244,14 @@ var titles = (function () {
     video.addEventListener('play', label);
     video.addEventListener('pause', label);
     button.addEventListener('click', function () {
-      stopped = !video.paused;
+      stopped = projects.stopped = !video.paused;
       if (stopped) return video.pause();
-      if (!settling && rows.indexOf(video.closest('li')) >= 0) light(rows.indexOf(video.closest('li')));
+      if (video.closest('.projects')) projects.light(video.closest('li'));
+      else if (!settling) light(rows.indexOf(video.closest('li')));
       play(video);
     });
     label();
   });
-  // A project's clip plays while most of it is on the screen
-  if (window.IntersectionObserver) {
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var video = entry.target;
-        clearTimeout(video.wait);
-        if (entry.intersectionRatio < .6) return video.pause();
-        // Not while its picture unrolls, or the clip makes that stutter
-        video.wait = setTimeout(function () { play(video); }, video.closest('li').matches('.seen') ? 150 : 1400);
-      });
-    }, { threshold: .6 });
-    projects.forEach(function (row) {
-      var video = row.querySelector('video');
-      if (video) watcher.observe(video);
-    });
-  }
 
   function light(i) {
     if (i === lit) return;
@@ -344,7 +369,7 @@ var titles = (function () {
   var demo = false; // the page has just loaded, with all closed, and will open the first one
   // Posts stay closed until the first of them has scrolled into view
   function early() {
-    return projects.length > 0 && !pointed && !list.querySelector(':target') && scrollY + screen * .8 < stops[0].top;
+    return projects.rows.length > 0 && !pointed && !list.querySelector(':target') && scrollY + screen * .8 < stops[0].top;
   }
   function settle(hold, was) {
     clearTimeout(rest);
@@ -585,7 +610,7 @@ var titles = (function () {
       start(kept.row);
     }
     // On arriving at the top, all are closed and the first one opens by itself, to show how it works
-    demo = !projects.length && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
+    demo = !projects.rows.length && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
       !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
     if (demo) (function begin() {
       if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
