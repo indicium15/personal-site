@@ -20,7 +20,6 @@ author:
 
 plugins: [jekyll-sitemap]
 exclude: [README.md, LICENSE.md, tag_generator.py, Gemfile, Gemfile.lock, vendor]
-include: [_cards] # post cards' pictures, also shown small beside the titles
 
 # Custom vars
 version: 2.1.0

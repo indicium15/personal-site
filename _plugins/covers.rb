@@ -1,6 +1,11 @@
 # Gives every post a cover: `image` from the post's settings, or else the first
 # picture (or video still) in its text that is stored on this site. Posts
 # without one have no cover. `image: none` turns it off.
+#
+# Also gives it a thumb, the small square beside its title: assets/thumbs/name.jpg
+# for a post with `card_picture: name.png`, or else the cover. ImageMagick makes one from the
+# card's picture with
+#   convert _cards/name.png -crop 440x440+0+23 +repage -resize 336x336 -strip -quality 80 assets/thumbs/name.jpg
 # Uses only Ruby's standard library.
 
 module Covers
@@ -22,6 +27,15 @@ module Covers
     text.scan(SOURCES).map(&:compact).map(&:first).find do |path|
       path.start_with?("/") && path.match?(PICTURE) && File.file?(File.join(site.source, path))
     end
+  end
+
+  def thumb(site, post)
+    card = post.data["card_picture"] or return
+    path = "/assets/thumbs/#{File.basename(card, '.*')}.jpg"
+    return path if File.file?(File.join(site.source, path))
+
+    Jekyll.logger.warn "Covers:", "#{path} is missing. The top of _plugins/covers.rb says how to make it."
+    nil
   end
 
   # Width and height of a PNG, GIF, WebP or JPEG, or nil. Goes by the file's
@@ -56,7 +70,10 @@ module Covers
 
   class Generator < Jekyll::Generator
     def generate(site)
-      site.posts.docs.each { |post| post.data["cover"] = Covers.find(site, post) }
+      site.posts.docs.each do |post|
+        post.data["cover"] = Covers.find(site, post)
+        post.data["thumb"] = Covers.thumb(site, post) || post.data["cover"]
+      end
     end
   end
 
