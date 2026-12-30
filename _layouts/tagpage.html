@@ -1,13 +1,18 @@
 ---
 layout: default
 ---
-<h1>Writing: {{ page.tag }}</h1>
-<nav aria-label="Filter by tag">
-{% include tag-list.html current=page.tag %}
-</nav>
-{%- assign tagged = site.tags[page.tag] %}
-{%- if tagged %}
+{%- comment %} Laid out like Writing on the home page, with the tags in the left margin on laptops. {% endcomment -%}
 <div class="scroll">
+  <section>
+  <div class="side">
+  <h1>Writing: {{ page.tag }}</h1>
+  <nav aria-label="Filter by tag">
+  {% include tag-list.html current=page.tag %}
+  </nav>
+  </div>
+  {%- assign tagged = site.tags[page.tag] %}
+  {%- if tagged %}
   {% include titles.html posts=tagged %}
+  {%- endif %}
+  </section>
 </div>
-{%- endif %}

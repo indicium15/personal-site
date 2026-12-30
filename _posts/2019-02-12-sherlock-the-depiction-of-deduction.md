@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "Sherlock – The Depiction of Deduction"
+title:  "Sherlock: The Depiction of Deduction"
 date:   2019-02-12 
 categories: ART
 tags: art

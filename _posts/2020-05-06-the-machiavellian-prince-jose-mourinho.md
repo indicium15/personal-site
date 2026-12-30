@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "The Machiavellian Prince - Jose Mourinho"
+title:  "The Machiavellian Prince: Jose Mourinho"
 date:   2020-05-06 
 categories: FOOTBALL
 tags: football

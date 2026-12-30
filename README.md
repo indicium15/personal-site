@@ -84,14 +84,14 @@ Each entry in the `projects` list in `index.md` looks like this:
 ```
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
-    image: /assets/projects/kinnect.jpg
-    video: /assets/projects/kinnect.mp4
+    image: /assets/projects/kinnect-16x9.jpg
+    video: /assets/projects/kinnect-16x9.mp4
     shows: What the picture or video shows, for screen readers
 ```
 
 Two optional lines change how a picture looks while another one is being read: `bright: true` dims one with a white background more, and `olive: true` leaves out the tint for one that is already in the site's olive.
 
-`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They play only while their title is lit, load shortly before that, and stay still for visitors who have reduced motion on.
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Every project's picture and video is 16:9, so that they all show at one size. Keep clips short, silent and under about 300 KB. They play only while their title is lit, load shortly before that, and stay still for visitors who have reduced motion on.
 
 ## Currently Reading
 

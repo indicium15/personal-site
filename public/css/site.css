@@ -92,8 +92,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .titles { --tallest: 55vh; margin: 0; padding: 0; list-style: none; }
 @supports (height: 1svh) {
   .titles { --tallest: 55svh; }
-  /* On laptops a whole project fits on the screen, with the title of the next */
-  @media (min-width: 48rem) { .titles { --tallest: min(55svh, max(50svh, 18rem)); } }
+  /* On laptops a project, 16:9, is as wide as the text unless the window is short */
+  @media (min-width: 48rem) { .titles { --tallest: 58svh; } }
 }
 .titles li { position: relative; margin: 0 0 1.6rem; }
 .titles a { text-decoration: none; }
@@ -147,9 +147,11 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .scroll nav { padding: 0 0 .4rem; }
 /* The name of each section on the home page, with the tags under Writing. A thin
    line separates the two. It belongs to .side, which site.js moves along with the titles. */
-.scroll h2 { margin: 0 0 .4rem; }
+.scroll :is(h1, h2) { margin: 0 0 .4rem; }
 .scroll section { margin-top: 2.4rem; scroll-margin-top: 1rem; }
 .scroll section + section { margin-top: 3.2rem; }
+/* A tag page starts with its list */
+main > .scroll:first-child section { margin-top: 0; }
 section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); }
 /* With room in the left margin the names go there, and stay in view while their
    section scrolls by. .side has no margin at the top: site.js counts on it
@@ -158,7 +160,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
   .scroll section { --side: 10rem; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); margin-left: calc(-1 * var(--side)); }
   .scroll section + section { margin-top: 4rem; }
   .scroll .side { position: sticky; top: 1rem; align-self: start; padding-top: .8rem; border: 0; }
-  .side h2 { max-width: 8rem; } /* a longer name takes two lines, clear of the list */
+  .side :is(h1, h2) { max-width: 8rem; } /* a longer name takes two lines, clear of the list */
   .scroll .books { padding-top: 1.18rem; } /* level with the capitals of the name beside it */
   .side .tags { flex-direction: column; align-items: flex-start; margin-bottom: 0; }
   .side .tags a { min-height: 34px; }
