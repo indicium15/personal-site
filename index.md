@@ -29,4 +29,4 @@ projects:
     shows: Passes, a cross and a goal being recorded on the pitch in the football tracker
 ---
 
-Hi, I'm Chaitanya, an AI Engineer at PhillipCapital in Singapore. This little corner of the internet is where I write essays and share projects I've made.
+Hi, I'm Chaitanya, an AI Engineer in Singapore. This little corner of the internet is where I write essays and share projects I've made.
