@@ -1,7 +1,7 @@
 {% comment %} ---- Open Graph: posts have a card drawn by _plugins/cards.rb, other pages share one picture,
-cropped from Hiroshige's Miyanokoshi (public domain, metmuseum.org/art/collection/search/56923).
+cropped from Martin Johnson Heade's Newburyport Meadows (public domain, metmuseum.org/art/collection/search/11053).
 Chat apps remember pictures and icons, so give a changed one a new file name. ---- {% endcomment %}
-{% assign og_image = page.card | default: "/public/preview-miyanokoshi.jpg" | prepend: site.url %}
+{% assign og_image = page.card | default: "/public/preview-newburyport.jpg" | prepend: site.url %}
 
 {% comment %} ---- Open Graph: build title and description ---- {% endcomment %}
 {% if page.title == 'Home' or page.title == nil %}
@@ -44,7 +44,7 @@ Chat apps remember pictures and icons, so give a changed one a new file name. --
   <meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{% if page.card %}{{ og_title | escape }}{% else %}Dark green trees and a pale moon over a misty hill, from a woodblock print by Hiroshige{% endif %}">
+  <meta property="og:image:alt" content="{% if page.card %}{{ og_title | escape }}{% else %}A green meadow with haystacks under a dark storm cloud, painted by Martin Johnson Heade{% endif %}">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
