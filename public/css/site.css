@@ -171,7 +171,11 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
    one being read gets its colours back, and the orange line crosses under its
    title. Only opacity and transform change, so nothing moves while scrolling. */
 .titles { --tallest: 55vh; }
-@supports (height: 1svh) { .titles { --tallest: 55svh; } }
+@supports (height: 1svh) {
+  .titles { --tallest: 55svh; }
+  /* On laptops a whole project and most of the next fit on the screen */
+  @media (min-width: 48rem) { .titles { --tallest: min(55svh, max(42svh, 18rem)); } }
+}
 .titles li { position: relative; margin-bottom: 1.6rem; }
 .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
 .reading .title, .reading .near .title { opacity: .7; }
