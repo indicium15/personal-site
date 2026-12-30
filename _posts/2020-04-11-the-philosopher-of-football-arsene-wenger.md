@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "The Philosopher of Football - Arsene Wenger" 
+title:  "The Philosopher of Football: Arsene Wenger" 
 date:   2020-04-11 
 categories: FOOTBALL
 tags: football

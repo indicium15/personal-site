@@ -15,8 +15,8 @@ projects:
     shows: A paragraph starting as a blur, its words sharpening out of order until the story reads clearly, at half speed
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
-    image: /assets/projects/kinnect.jpg
-    video: /assets/projects/kinnect.mp4
+    image: /assets/projects/kinnect-wide.jpg
+    video: /assets/projects/kinnect-wide.mp4
     bright: true
     shows: A person signing in Kinnect, with a stick figure below copying the signs
   - name: Robotic Planning with Gemini

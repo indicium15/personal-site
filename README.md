@@ -84,8 +84,8 @@ Each entry in the `projects` list in `index.md` looks like this:
 ```
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/
-    image: /assets/projects/kinnect.jpg
-    video: /assets/projects/kinnect.mp4
+    image: /assets/projects/kinnect-wide.jpg
+    video: /assets/projects/kinnect-wide.mp4
     shows: What the picture or video shows, for screen readers
 ```
 
