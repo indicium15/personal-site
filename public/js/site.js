@@ -148,6 +148,8 @@ var titles = (function () {
   // With reduced motion every picture is open, and the row under the spot is the one
   function under(y, end) {
     var line = screen * .4, last = stops[stops.length - 1];
+    // At the top it is the first one, also where the list starts high up, as on tag pages
+    line -= Math.max(0, line - stops[0].top - 1) * Math.max(0, 1 - 4 * y / screen);
     line += y + Math.max(0, last.top + 1 - end - line) * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
     // The space around the tags belongs half to the title before it
     var stop = stops.find(function (stop, n) { return (stops[n + 1] ? (stop.bottom + stops[n + 1].top) / 2 : stop.bottom) > line; });

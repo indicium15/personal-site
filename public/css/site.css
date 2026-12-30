@@ -195,6 +195,9 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .small .title { grid-area: 1 / 1; padding: 0 0 .5rem; font-size: 1.1rem; }
 .small .line { grid-area: 2 / 1; }
 .small .picture { grid-area: 1 / 2 / 4 / 3; }
+/* Its date and reading time */
+.about { grid-area: 3 / 1; margin: .5rem 0 0; color: var(--head); font-size: .8125rem; line-height: 1.5; }
+[data-theme="dark"] .reading li:not(.lit) .about { opacity: .8; }
 .small .picture img { width: 100%; aspect-ratio: 1; object-position: 50% 12%; }
 @media (min-width: 48rem) {
   .titles .small { grid-template-columns: minmax(0, 1fr) 8rem; column-gap: 2rem; }
