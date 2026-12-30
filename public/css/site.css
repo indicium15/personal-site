@@ -12,6 +12,7 @@
   --mark: #f99d1b;
   --wash: #f99d1b40;
   --chosen: #40456a;
+  --tint: var(--head); /* of pictures that aren't being read */
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -19,6 +20,7 @@
   --ink: #40456a;
   --head: #6b7140;
   --lit: #2f3315;
+  --tint: #77786c;
 }
 
 /* Registered as colours so that the whole page can fade between themes */
@@ -184,11 +186,11 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .reading .line { opacity: 1; transform: scaleX(0); }
 .reading .lit .line { transform: none; }
 .reading .picture > div { overflow: hidden; isolation: isolate; opacity: .5; }
-.reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; }
+.reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--tint); mix-blend-mode: color; pointer-events: none; }
 /* White backgrounds would still stand out on the dark page */
 [data-theme="dark"] .reading .bright:not(.lit) .picture > div { opacity: .3; }
 .reading .lit .picture > div { opacity: 1; }
-.reading .lit .picture > div::after { opacity: 0; }
+.reading :is(.lit, .olive) .picture > div::after { opacity: 0; }
 .picture .disc { top: 2px; bottom: auto; }
 .reading li:not(.lit) .disc { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {

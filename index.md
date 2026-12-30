@@ -13,6 +13,7 @@ projects:
     date: 2026-08-22
     image: /assets/projects/diffusion-text.jpg
     video: /assets/projects/diffusion-text.mp4
+    olive: true
     shows: A paragraph starting as a blur, its words sharpening out of order until the story reads clearly, at half speed
   - name: Kinnect
     post: /hackathon/2026/01/12/gemini-hackathon/

@@ -12,7 +12,7 @@ layout: default
     {%- assign url = project.post | default: project.link %}
     {%- assign post = site.posts | where: "url", project.post | first %}
     {%- capture about %}{{ post.date | default: project.date | date: "%b %Y" }}{% if post %} · {{ post.minutes }} min read{% elsif url contains '//github.com/' %} · code on GitHub{% endif %}{% endcapture %}
-    {% include title-row.html url=url title=project.name image=project.image video=project.video bright=project.bright shows=project.shows about=about %}
+    {% include title-row.html url=url title=project.name image=project.image video=project.video bright=project.bright olive=project.olive shows=project.shows about=about %}
     {%- endfor %}
   </ul>
   </section>
