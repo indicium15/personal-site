@@ -108,8 +108,6 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 /* Clips and charts shrink instead, and the line with them */
 .titles li[style*="--ratio"] :is(.line, .picture) { width: min(100%, var(--tallest) * var(--ratio)); }
 .picture .disc { position: absolute; top: 2px; right: 2px; }
-/* When it was made, and what the title leads to */
-.about { margin: .5rem 0 0; color: var(--head); font-size: .8125rem; line-height: 1.5; }
 
 .reading .title { color: var(--lit); }
 .reading .picture > div { overflow: hidden; isolation: isolate; }
@@ -132,7 +130,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .titles li[hidden] { display: none; }
 .small .title { grid-area: 1 / 1; padding: 0 0 .3rem; font-size: 1.1rem; }
 .small .line { grid-area: 2 / 1; }
-.small .about { grid-area: 3 / 1; margin-top: .3rem; }
+/* Its date and reading time */
+.about { grid-area: 3 / 1; margin: .3rem 0 0; color: var(--head); font-size: .8125rem; line-height: 1.5; }
 .small .picture { grid-area: 1 / 2 / 4 / 3; }
 .small .picture img { width: 100%; aspect-ratio: 1; }
 @media (min-width: 48rem) {

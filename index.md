@@ -4,13 +4,11 @@ title: Home
 projects:
   - name: Graph as Policy for a Robot Arm
     link: https://github.com/anuragroy2001/physical_ai_hackathon
-    date: 2026-11-29
     image: /assets/projects/gap.jpg
     video: /assets/projects/gap.mp4
     shows: A robot arm sorting a table at 10 times speed, above a graph of its skills that lights up step by step. When a pick misses, the graph sends the arm back to look again.
   - name: Storytelling with DiffusionGemma
     link: https://github.com/anuragroy2001/diffusiontest
-    date: 2026-08-22
     image: /assets/projects/diffusion-text.jpg
     video: /assets/projects/diffusion-text.mp4
     olive: true
