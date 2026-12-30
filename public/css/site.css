@@ -92,8 +92,8 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .titles { --tallest: 55vh; margin: 0; padding: 0; list-style: none; }
 @supports (height: 1svh) {
   .titles { --tallest: 55svh; }
-  /* On laptops a whole project and most of the next fit on the screen */
-  @media (min-width: 48rem) { .titles { --tallest: min(55svh, max(42svh, 18rem)); } }
+  /* On laptops a whole project fits on the screen, with the title of the next */
+  @media (min-width: 48rem) { .titles { --tallest: min(55svh, max(50svh, 18rem)); } }
 }
 .titles li { position: relative; margin: 0 0 1.6rem; }
 .titles a { text-decoration: none; }
