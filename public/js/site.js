@@ -145,15 +145,21 @@ var titles = (function () {
       return Math.abs(stop.middle - at) < Math.abs(stops[best].middle - at) ? n : best;
     }, 0);
   }
-  // With reduced motion every picture is open, and the row under the spot is the one
+  // The row under a line half way down the screen is the one being read. At the top
+  // of the page the line starts at the first row, also where the list starts high up,
+  // as on tag pages, and over the last screen it moves down to reach the last row.
   function under(y, end) {
-    var line = screen * .4, last = stops[stops.length - 1];
-    // At the top it is the first one, also where the list starts high up, as on tag pages
+    var line = screen * .5, last = stops[stops.length - 1];
     line -= Math.max(0, line - stops[0].top - 1) * Math.max(0, 1 - 4 * y / screen);
-    line += y + Math.max(0, last.top + 1 - end - line) * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
+    var reach = last.top + .7 * (last.bottom - last.top) - end;
+    line += y + Math.max(0, reach - line) * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
     // The space around the tags belongs half to the title before it
-    var stop = stops.find(function (stop, n) { return (stops[n + 1] ? (stop.bottom + stops[n + 1].top) / 2 : stop.bottom) > line; });
-    return (stop || last).i;
+    function edge(n) { return (stops[n].bottom + stops[n + 1].top) / 2; }
+    var n = 0, now = stops.findIndex(function (stop) { return stop.i === lit; });
+    while (n < stops.length - 1 && edge(n) <= line) n++;
+    // Right between two, a small movement back and forth doesn't switch them each time
+    if (now >= 0 && Math.abs(n - now) === 1 && y > 0 && y < end && Math.abs(line - edge(Math.min(n, now))) < 20) n = now;
+    return stops[n].i;
   }
   function pick() {
     var y = Math.max(0, scrollY), end = Math.max(0, document.documentElement.scrollHeight - innerHeight);
