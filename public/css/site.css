@@ -1,8 +1,6 @@
 /* Colours: no. 297 in Sanzo Wada's A Dictionary of Color Combinations.
    Olive Green #6b7140, Violet Blue #40456a, Yellow Orange #f99d1b.
-   The page backgrounds are a pale tint and a dark shade of the olive. */
-/* Deep olive is the main scheme. head.html sets data-theme="light" for
-   visitors who have chosen light with the button in the menu. */
+   The page is a dark shade of the olive. */
 :root {
   color-scheme: dark;
   --bg: #30351d;
@@ -12,24 +10,6 @@
   --mark: #f99d1b;
   --wash: #f99d1b40;
   --chosen: #40456a;
-  --tint: var(--head); /* of pictures that aren't being read */
-}
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f8f8f5;
-  --ink: #40456a;
-  --head: #6b7140;
-  --lit: #2f3315;
-  --tint: #77786c;
-}
-
-/* Registered as colours so that the whole page can fade between themes */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #30351d; }
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #eceadd; }
-@property --head { syntax: "<color>"; inherits: true; initial-value: #c3ca8c; }
-@media (prefers-reduced-motion: no-preference) {
-  :root { transition: --bg .35s, --ink .35s, --head .35s; }
-  .theme-toggle span { transition: transform .35s; }
 }
 
 /* A post's title glides between the list and the top of the page.
@@ -76,22 +56,16 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 .site-name { margin: 0 auto 0 0; font-weight: 700; white-space: nowrap; }
 .site-name a { text-decoration: none; }
 
-/* Resume, email, GitHub, LinkedIn and the light and dark button. Each can be tapped
+/* Resume, email, GitHub and LinkedIn. Each can be tapped
    well outside its drawing; the row's outer edges line up with the drawings. */
 .icons { --tap: 44px; display: flex; margin: 0 calc((18px - var(--tap)) / 2); }
-.icons a, .theme-toggle { justify-content: center; width: var(--tap); height: 44px; }
+.icons a { justify-content: center; width: var(--tap); height: 44px; }
 .icons a:hover { background: none; }
 .icons svg { width: 18px; height: 18px; fill: currentColor; }
 .icons a:hover svg { outline: 5px solid var(--wash); background: var(--wash); }
 
-/* Light and dark button: a half-filled circle that turns over */
-.theme-toggle { display: grid; place-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--head); cursor: pointer; }
-:root:not([data-theme]) .theme-toggle { display: none; }
-.theme-toggle span { width: 18px; height: 18px; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
-.theme-toggle:hover span { outline: 5px solid var(--wash); }
-[data-theme="dark"] .theme-toggle span { transform: rotate(180deg); }
 /* On phones the icons move closer together so that the header stays on one line */
-@media (max-width: 30rem) { .site-header { column-gap: 8px; } .icons { --tap: clamp(26px, 25vw - 56px, 44px); } }
+@media (max-width: 30rem) { .site-header { column-gap: 8px; } .icons { --tap: clamp(32px, 22vw - 38px, 44px); } }
 
 /* Lists of posts */
 .posts { margin: 0; padding: 0; list-style: none; }
@@ -139,15 +113,15 @@ blockquote { margin: 1.6rem 0; padding-left: 1.6rem; font-style: italic; }
 
 .reading .title { color: var(--lit); }
 .reading .picture > div { overflow: hidden; isolation: isolate; }
-.reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--tint); mix-blend-mode: color; pointer-events: none; }
+.reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; }
 .reading :is(.lit, .olive) .picture > div::after { opacity: 0; }
 .reading li:not(.lit) .title { opacity: .7; }
 .reading li:not(.lit) .line { transform: scaleX(0); }
 .reading li:not(.lit) .picture > div { opacity: .5; }
 .reading li:not(.lit) .disc { visibility: hidden; }
 /* White backgrounds would still stand out on the dark page */
-[data-theme="dark"] .reading .bright:not(.lit) .picture > div { opacity: .3; }
-[data-theme="dark"] .reading li:not(.lit) .about { opacity: .8; }
+.reading .bright:not(.lit) .picture > div { opacity: .3; }
+.reading li:not(.lit) .about { opacity: .8; }
 @media (prefers-reduced-motion: no-preference) {
   .begun :is(.title, .picture > div, .picture > div::after) { transition: opacity .2s; }
   .begun .line { transition: transform .25s cubic-bezier(.3, 0, .1, 1); }

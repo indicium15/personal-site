@@ -56,26 +56,9 @@ Chat apps remember pictures and icons, so give a changed one a new file name. --
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
 
   <!-- CSS. The number after ?v= changes with every release, or browsers would keep the old styles for hours. -->
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#30351d">
   <script>
-    // Runs before the page is drawn, so the wrong colours never flash.
-    // Everyone starts with the olive scheme until they press the button.
-    (function () {
-      window.applyTheme = function () {
-        var saved = null;
-        try { saved = localStorage.getItem('theme'); } catch (e) {}
-        var theme = saved === 'light' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#30351d' : '#f8f8f5';
-        var button = document.querySelector('.theme-toggle');
-        if (button) button.setAttribute('aria-pressed', theme === 'dark');
-      };
-      applyTheme();
-      addEventListener('storage', applyTheme);
-      addEventListener('pageshow', applyTheme);
-    })();
-
     // Moving between a list and a post, the title glides from one to the other.
     // Browsers without page transitions load the page as usual.
     (function () {

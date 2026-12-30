@@ -1,14 +1,3 @@
-// Light and dark button. The choice is remembered on this device; applyTheme is in head.html.
-(function () {
-  var button = document.querySelector('.theme-toggle');
-  applyTheme();
-  button.addEventListener('click', function () {
-    var theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', theme); } catch (e) {}
-    applyTheme();
-  });
-})();
-
 // The drawing on a clip's button
 function playIcon(paused) {
   return '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + (paused ? 'M3 1l8 5-8 5z' : 'M2 1h2v10H2zM8 1h2v10H8z') + '"/></svg>';
