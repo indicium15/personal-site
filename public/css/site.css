@@ -181,6 +181,8 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .reading .lit .line { transform: none; }
 .reading .picture > div { overflow: hidden; isolation: isolate; opacity: .5; }
 .reading .picture > div::after { content: ""; position: absolute; inset: 0; background: var(--head); mix-blend-mode: color; pointer-events: none; }
+/* White backgrounds would still stand out on the dark page */
+[data-theme="dark"] .reading .bright:not(.lit) .picture > div { opacity: .3; }
 .reading .lit .picture > div { opacity: 1; }
 .reading .lit .picture > div::after { opacity: 0; }
 .picture .disc { top: 2px; bottom: auto; }
@@ -200,7 +202,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 [data-theme="dark"] .reading li:not(.lit) .about { opacity: .8; }
 .small .picture img { width: 100%; aspect-ratio: 1; object-position: 50% 12%; }
 @media (min-width: 48rem) {
-  .titles .small { grid-template-columns: minmax(0, 1fr) 8rem; column-gap: 2rem; }
+  .titles .small { grid-template-columns: minmax(0, 1fr) 6rem; column-gap: 2rem; }
   .small .title { font-size: 1.2rem; }
 }
 

@@ -16,6 +16,7 @@ projects:
     post: /hackathon/2026/01/12/gemini-hackathon/
     image: /assets/projects/kinnect.jpg
     video: /assets/projects/kinnect.mp4
+    bright: true
     shows: A person signing in Kinnect, with a stick figure below copying the signs
   - name: Robotic Planning with Gemini
     post: /hackathon/2026/03/23/cerebralvalley-gemini-hackathon/
@@ -26,6 +27,7 @@ projects:
     post: /projects/2025/07/03/open-source-web-apps-for-sports-event-tracking/
     image: /assets/projects/tracker.jpg
     video: /assets/projects/tracker.mp4
+    bright: true
     shows: Passes, a cross and a goal being recorded on the pitch in the football tracker
 ---
 
