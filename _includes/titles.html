@@ -2,6 +2,7 @@
 <ul class="titles" aria-label="Writing">
   {%- for post in include.posts %}
   {%- assign project = include.projects | where: "post", post.url | first %}
-  {% include title-row.html url=post.url title=post.title tags=post.tags project=project image=post.cover opening=post.opening %}
+  {%- capture about %}{{ post.date | date: "%b %Y" }} · {{ post.minutes }} min read{% endcapture %}
+  {% include title-row.html small=post.thumb url=post.url title=post.title about=about olive=post.olive tags=post.tags project=project image=post.thumb opening=post.opening %}
   {%- endfor %}
 </ul>

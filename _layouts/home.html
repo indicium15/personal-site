@@ -10,7 +10,7 @@ layout: default
   <ul class="titles" aria-label="Projects">
     {%- for project in page.projects %}
     {%- assign url = project.post | default: project.link %}
-    {% include title-row.html url=url title=project.name image=project.image video=project.video shows=project.shows %}
+    {% include title-row.html url=url title=project.name image=project.image video=project.video bright=project.bright olive=project.olive shows=project.shows %}
     {%- endfor %}
   </ul>
   </section>
