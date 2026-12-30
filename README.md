@@ -25,7 +25,9 @@ tags: football
 
 `categories` is part of the post's address, so don't change it after publishing. Separate several tags with spaces. The first tag decides which posts are suggested at the end. Add `demo: https://...` to show a demo link beside the date.
 
-The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears under the post's title on the home page and tag pages, and large under "Read next". To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
+The post's cover is the first picture in its text, or the still of its first video, as long as the file is stored on this site. It appears large under "Read next". To choose another, add `image: /assets/folder/name.jpg`. To have none, add `image: none`; the opening words are shown instead.
+
+The small square beside the title on the home page and tag pages, and the picture on the post's link preview, come from one file in `_cards/`, named with `card_picture: name.png`. The commands that make the two files are at the top of `_plugins/cards.rb` and `_plugins/covers.rb`. A post without `card_picture` shows its cover in the square. Add `olive: true` if the picture is drawn on the site's own dark olive, so that it isn't tinted.
 
 A small square is added after the last word of every post.
 
@@ -71,7 +73,7 @@ To point a side note at an entry in `sources`, write `[^name]: {% include source
 
 Each tag needs a page in `tag/`. Run `git config core.hooksPath .githooks` once per clone to have them created on commit, or run `python3 tag_generator.py`.
 
-The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title when the site is built, by `_plugins/cards.rb`.
+The image shown when a post is shared on LinkedIn or WhatsApp is drawn from its title, and its `card_picture` if it has one, when the site is built, by `_plugins/cards.rb`.
 
 ## Projects on the home page
 
@@ -87,7 +89,9 @@ Each entry in the `projects` list in `index.md` looks like this:
     shows: What the picture or video shows, for screen readers
 ```
 
-`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They load and play only while their title is lit, and stay still for visitors who have reduced motion on.
+The line under the picture shows the date and reading time of the project's post. A project with a `link` instead needs its own `date: 2026-11-29`. Two optional lines change how a picture looks while another one is being read: `bright: true` dims one with a white background more, and `olive: true` leaves out the tint for one that is already in the site's olive.
+
+`image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Keep clips short, silent and under about 300 KB. They play only while their title is lit, load shortly before that, and stay still for visitors who have reduced motion on.
 
 ## Currently Reading
 

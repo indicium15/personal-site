@@ -7,7 +7,7 @@ layout: default
 <div class="scroll" data-filter>
   <section>
   <div class="side"><h2>Projects</h2></div>
-  <ul class="titles projects" aria-label="Projects">
+  <ul class="titles" aria-label="Projects">
     {%- for project in page.projects %}
     {%- assign url = project.post | default: project.link %}
     {%- assign post = site.posts | where: "url", project.post | first %}
