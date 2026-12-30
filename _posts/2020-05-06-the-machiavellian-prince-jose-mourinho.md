@@ -14,6 +14,7 @@ sources:
     url: https://bleacherreport.com/articles/2022751-zlatan-ibrahimovic-and-5-other-players-who-love-jose-mourinho
   - from: New Statesman, 19 December 2005
     url: https://web.archive.org/web/20070331113408/http://www.newstatesman.com/200512190026
+card_picture: mourinho.png
 ---
 
 Jose Mourinho became a prominent figure in the footballing world in the early 2000s at FC Porto. In his first season, he won his first Primeira Liga title with a then-record number of points. He found further success in his next season, winning the Portuguese Super Cup, Primeira Liga and his first Champions League title with a win over Monaco in 2004.
