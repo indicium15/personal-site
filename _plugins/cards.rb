@@ -85,12 +85,10 @@ module Cards
     end
     lines.each_with_index { |line, i| draw(rows, face, line, MARGIN, 64 + i * face["line"], 0) }
 
-    if name
-      small = FONT["small"]
-      top = HEIGHT - 64 - small["line"]
-      right = draw(rows, small, name, MARGIN, top, STEPS + 1)
-      4.times { |i| rows[top + small["line"] + 4 + i][MARGIN...right] = "\xFE".b * (right - MARGIN) }
-    end
+    small = FONT["small"]
+    top = HEIGHT - 64 - small["line"]
+    right = draw(rows, small, name, MARGIN, top, STEPS + 1)
+    4.times { |i| rows[top + small["line"] + 4 + i][MARGIN...right] = "\xFE".b * (right - MARGIN) }
 
     header = [WIDTH, HEIGHT, 8, 3, 0, 0, 0].pack("NNC5")
     "\x89PNG\r\n\x1A\n".b + chunk("IHDR", header) + chunk("PLTE", PALETTE) +
@@ -127,7 +125,6 @@ module Cards
   class Generator < Jekyll::Generator
     def generate(site)
       name = site.config["title"]
-      site.static_files << Card.new(site, "site.png", name, nil)
       site.posts.docs.each do |post|
         file = "#{post.date.strftime('%Y-%m-%d')}-#{post.data['slug']}.png"
         site.static_files << Card.new(site, file, post.data["title"].to_s.strip, name)
