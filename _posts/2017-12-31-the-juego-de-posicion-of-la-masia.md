@@ -6,6 +6,7 @@ categories: FOOTBALL
 tags: football
 image: /assets/lamasia/1.png
 comments: true
+card_picture: la-masia.png
 ---
 
 Inspired by Ajax and imbued with a certain Catalan flavour, the La Masia academy has been a reliable output for FC Barcelona, and over the course of time, has almost become synonymous with it — consistently churning out world-class players such as the likes of Xavi, Iniesta, Busquets, Pique, Puyol, Messi, and many others. The list goes on and on, and Cules always praised their self-sufficiency and uncompromising philosophies, citing them as reasons that set them apart from other clubs, which have indeed painted Barca in a brilliant light.

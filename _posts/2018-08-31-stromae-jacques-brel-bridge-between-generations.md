@@ -26,6 +26,7 @@ sources:
     url: https://amyhanson.wordpress.com/music-journalism/quand-on-na-que-lamour-the-music-of-jacques-brel/
   - from: YouTube
     url: https://youtu.be/TY72dmYLbVw
+card_picture: stromae.png
 ---
 
 

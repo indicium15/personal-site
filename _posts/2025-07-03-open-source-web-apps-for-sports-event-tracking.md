@@ -7,6 +7,7 @@ tags: projects
 image: /assets/projects/tracker.jpg
 demo: https://event-tracking-jkomar.pythonanywhere.com
 comments: true
+card_picture: event-trackers.png
 ---
 
 Data has never been more accessible in sports analytics. Companies like [Hudl Statsbomb](https://www.hudl.com/en_gb/products/statsbomb), [Second Spectrum](https://www.linkedin.com/company/second-spectrum/), and [Opta](https://theanalyst.com/) provide in-depth coverage of almost every sport and well-known league in the world, available through [released datasets](https://github.com/statsbomb/open-data), data scraping, or commercial licenses. But how would you go about collecting data for grassroots teams or less popular sports, when there's no vendor available? 

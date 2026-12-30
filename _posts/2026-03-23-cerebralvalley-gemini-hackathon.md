@@ -5,6 +5,7 @@ date: 2026-03-23
 categories: HACKATHON
 tags: hackathon
 image: /assets/rpg-hackathon/photos.jpg
+card_picture: rpg.png
 ---
 
 <p class="full-width">

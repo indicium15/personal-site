@@ -24,6 +24,7 @@ sources:
   - title: "Direct Films Like Sherlock"
     from: Raindance
     url: https://www.raindance.org/direct-like-sherlock/
+card_picture: sherlock.png
 ---
 
 My Extended Essay[^essay] was centered around the use of stream of consciousness in The Sound and the Fury. It’s a literary technique that aims to describe a character’s thoughts, emotions, and reactions in one continuous flow, in essence, giving readers insight into a character’s mind – how and why they think and feel.

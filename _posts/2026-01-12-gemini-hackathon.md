@@ -5,6 +5,7 @@ date: 2026-01-12
 categories: HACKATHON
 tags: hackathon
 demo: https://kinnect-sgsl.web.app/
+card_picture: kinnect.png
 ---
 
 <p class="full-width">
