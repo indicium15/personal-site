@@ -139,11 +139,44 @@ var settling = (function () {
   };
 })();
 
+// Projects on the home page. Each picture has its full room on the page from the
+// start, dimmed, so nothing moves or resizes. When a project scrolls into view the
+// orange line crosses it and the picture unrolls, without waiting for the scroll to
+// rest, and then it stays open. One that a quick swipe has gone past opens too.
+var projects = (function () {
+  var rows = Array.from(document.querySelectorAll('.projects li'));
+  if (!settling || !window.IntersectionObserver) {
+    rows.forEach(function (row) { row.classList.add('seen'); });
+    return rows;
+  }
+  rows.forEach(function (row) {
+    var media = row.querySelector('video, img');
+    row.style.setProperty('--ratio', media.getAttribute('width') / media.getAttribute('height'));
+  });
+  function watch() {
+    // The top margin is huge so that what is already above the screen counts as well
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.closest('li').classList.add('seen');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '1000000px 0px -15% 0px' });
+    rows.forEach(function (row) { observer.observe(row.querySelector('.line')); });
+  }
+  // On arriving, the first one opens after a moment, to show how it works
+  (function begin() {
+    if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });
+    setTimeout(watch, scrollY > 0 ? 0 : 600);
+  })();
+  return rows;
+})();
+
 // Lists of titles: the title being read lights up, with its picture.
 var titles = (function () {
   var list = document.querySelector('.scroll');
   if (!list) return;
-  var rows = Array.from(list.querySelectorAll('.titles li'));
+  var rows = Array.from(list.querySelectorAll('.titles:not(.projects) li')); // projects open by themselves, see above
   var lit = -1, timer;
   var spot = .45;       // the reading spot: how far down the screen, a little above the middle
   var shown = [], stops = [], screen = 0, width = 0, cap;
@@ -173,11 +206,27 @@ var titles = (function () {
     button.addEventListener('click', function () {
       stopped = !video.paused;
       if (stopped) return video.pause();
-      if (!settling) light(rows.indexOf(video.closest('li')));
+      if (!settling && rows.indexOf(video.closest('li')) >= 0) light(rows.indexOf(video.closest('li')));
       play(video);
     });
     label();
   });
+  // A project's clip plays while most of it is on the screen
+  if (window.IntersectionObserver) {
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        clearTimeout(video.wait);
+        if (entry.intersectionRatio < .6) return video.pause();
+        // Not while its picture unrolls, or the clip makes that stutter
+        video.wait = setTimeout(function () { play(video); }, video.closest('li').matches('.seen') ? 150 : 1400);
+      });
+    }, { threshold: .6 });
+    projects.forEach(function (row) {
+      var video = row.querySelector('video');
+      if (video) watcher.observe(video);
+    });
+  }
 
   function light(i) {
     if (i === lit) return;
@@ -293,8 +342,13 @@ var titles = (function () {
   var touching = false, rest;
   var closed = false; // a tap on a tag closed the posts, until the page scrolls
   var demo = false; // the page has just loaded, with all closed, and will open the first one
+  // Posts stay closed until the first of them has scrolled into view
+  function early() {
+    return projects.length > 0 && !pointed && !list.querySelector(':target') && scrollY + screen * .8 < stops[0].top;
+  }
   function settle(hold, was) {
     clearTimeout(rest);
+    if (early()) return void (base = Math.max(0, scrollY));
     if (touching || closed && !aimed || scrollY < 0 || !settling) return;
     unlight();
     closed = aimed = false;
@@ -347,7 +401,7 @@ var titles = (function () {
   // the line gets to the end, so that the two are one movement.
   var burning = null, lighted = 0, burnt = 0;
   function fuse() {
-    if (touching || closed && !aimed || scrollY < 0 || settling.open() === rows[lit]) return settle();
+    if (early() || touching || closed && !aimed || scrollY < 0 || settling.open() === rows[lit]) return settle();
     burning = rows[lit];
     lighted = scrollY;
     burnt = performance.now() + burn * .85;
@@ -419,7 +473,7 @@ var titles = (function () {
     measure();
     if (pointed || held !== null) return;
     light(pick());
-    if (settling && !demo && settling.open() !== rows[lit]) {
+    if (settling && !demo && !early() && settling.open() !== rows[lit]) {
       settling.show(rows[lit], rows[lit], true);
       measure();
       start(lit);
@@ -455,7 +509,7 @@ var titles = (function () {
   }, true);
   list.addEventListener('pointermove', function (event) {
     if (event.pointerType !== 'mouse' || !moved) return;
-    var row = event.target.closest('.titles li');
+    var row = event.target.closest('.titles:not(.projects) li');
     if (!settling) {
       if (!row) return;
       pointed = true;
@@ -490,7 +544,7 @@ var titles = (function () {
     waitForRest();
   }
   list.addEventListener('focusin', function (event) {
-    if (!event.target.matches('.title:focus-visible')) return;
+    if (!event.target.matches('.titles:not(.projects) .title:focus-visible')) return;
     pointed = true;
     light(rows.indexOf(event.target.parentNode));
     closed = false;
@@ -499,7 +553,7 @@ var titles = (function () {
 
   // Tapping a sliver opens it. Once open, it leads to the post.
   if (settling) list.addEventListener('click', function (event) {
-    var row = event.target.closest('.picture') && event.target.closest('.titles li');
+    var row = event.target.closest('.picture') && event.target.closest('.titles:not(.projects) li');
     if (!row || row === settling.open() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     pointed = true;
@@ -531,7 +585,7 @@ var titles = (function () {
       start(kept.row);
     }
     // On arriving at the top, all are closed and the first one opens by itself, to show how it works
-    demo = list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
+    demo = !projects.length && list.matches('[data-filter]') && !location.hash && scrollY <= 0 &&
       !(arrived && (arrived.type === 'back_forward' || arrived.type === 'reload' && kept && kept.y > 0));
     if (demo) (function begin() {
       if (document.hidden) return document.addEventListener('visibilitychange', begin, { once: true });

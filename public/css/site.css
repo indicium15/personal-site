@@ -207,6 +207,21 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .settling .open .picture > div { opacity: 1; }
 .settling .open .picture > div::after { opacity: 0; }
 
+/* Projects keep the full room of their pictures, which wait under a cover in the
+   page's colour. When one scrolls into view the line crosses it and the cover
+   shrinks away downwards, so the picture unrolls from its strip. It stays open. */
+.reading .projects :is(.title, .picture, .line) { opacity: 1; }
+.settling .projects.titles li { margin-bottom: 1.4rem; }
+.settling .projects.titles .picture { height: auto; }
+.settling .projects.projects li .picture a { transform: none; }
+.settling .projects.projects .picture > div { opacity: 1; }
+.settling .projects.projects .picture > div::after { inset: var(--sliver) 0 0; background: var(--bg); mix-blend-mode: normal; opacity: .86; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.25, .1, .2, 1) .22s; }
+.settling .projects.projects .seen .picture > div::after { transform: scaleY(0); }
+.settling .projects.titles .line { transition: transform .32s cubic-bezier(.35, .15, .6, 1); }
+.settling .projects .seen .line { transform: none; }
+.settling .projects.projects .seen .title { opacity: 1; transition-duration: .35s; }
+.settling .projects .seen .disc { visibility: visible; }
+
 /* While the page loads, pictures close at once */
 .settling:not(.begun) .titles :is(.line, .picture > div) { transition: none; }
 .settling:not(.begun) .titles .picture > div::after { transition: none; }
