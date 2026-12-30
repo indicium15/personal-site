@@ -3,7 +3,7 @@ layout: default
 ---
 <article>
   <h1 class="post-title">{{ page.title | escape }}</h1>
-  <p class="meta">{{ page.date | date_to_string }}, {{ page.minutes }} min read{% if page.demo %}, <a href="{{ page.demo }}">demo</a>{% endif %}</p>
+  <p class="meta">{{ page.date | date_to_string }} · {{ page.minutes }} min read{% if page.demo %} · <a href="{{ page.demo }}">demo</a>{% endif %}</p>
   <ul class="tags" aria-label="Tags">
     {%- for tag in page.tags %}
     <li><a href="/tag/{{ tag | replace: ' ', '_' }}/">#{{ tag }}</a></li>

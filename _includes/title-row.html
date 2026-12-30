@@ -3,7 +3,7 @@
   <a class="title" href="{{ include.url }}">{{ include.title | escape }}</a>
   <i class="line"></i>
   {%- if include.minutes %}
-  <p class="about">{{ include.date | date: "%b %Y" }}, {{ include.minutes }} min read</p>
+  <p class="about">{{ include.date | date: "%b %Y" }} · {{ include.minutes }} min read</p>
   {%- endif %}
   <div class="picture"><div>
     <a href="{{ include.url }}" tabindex="-1"{% unless include.shows %} aria-hidden="true"{% endunless %}>
