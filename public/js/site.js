@@ -152,7 +152,9 @@ var titles = (function () {
     var line = screen * .5, last = stops[stops.length - 1];
     line -= Math.max(0, line - stops[0].top - 1) * Math.max(0, 1 - 4 * y / screen);
     var reach = last.top + .7 * (last.bottom - last.top) - end;
-    line += y + Math.max(0, reach - line) * Math.max(0, 1 - Math.max(0, end - y) / (Math.min(end, screen) || 1));
+    // A page too short to scroll stays at its first row
+    var lower = end > 0 ? Math.max(0, 1 - Math.max(0, end - y) / Math.min(end, screen)) : 0;
+    line += y + Math.max(0, reach - line) * lower;
     // The space around the tags belongs half to the title before it
     function edge(n) { return (stops[n].bottom + stops[n + 1].top) / 2; }
     var n = 0, now = stops.findIndex(function (stop) { return stop.i === lit; });
