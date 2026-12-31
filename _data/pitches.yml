@@ -2,7 +2,7 @@
 # Positions are in metres on a pitch 68 wide and 105 long, seen from above with
 # the team attacking upwards: x runs from the left touchline, y from the top goal.
 # top and height choose the part of the pitch that shows.
-# players: number goes inside the circle and name under it. them: true is the other team.
+# players: number, or a position code, goes inside the circle and name under it. them: true is the other team.
 # lines: pass, run or mark. ball is the dot at the player who has it.
 # zone: a shaded part of the pitch: x, y, width, height.
 
@@ -11,17 +11,17 @@ la-masia-lineup:
   top: -3
   height: 110.5
   players:
-    - { x: 34, y: 15.1, name: Ruiz }
-    - { x: 9.4, y: 24.6, name: Seungwoo }
-    - { x: 58.4, y: 24.6, name: Mboula }
-    - { x: 22.2, y: 49.6, name: Collado }
-    - { x: 44.7, y: 49.4, name: Manneh }
-    - { x: 34, y: 62.1, name: Busquets }
-    - { x: 7.6, y: 71.1, name: Cucurella }
-    - { x: 60.2, y: 71.1, name: Morer }
-    - { x: 26, y: 80.1, name: Mingueza }
-    - { x: 42.1, y: 80.1, name: Rey }
-    - { x: 34, y: 96.3, name: Puig }
+    - { x: 34, y: 15.1, code: FC, name: Ruiz }
+    - { x: 9.4, y: 24.6, code: WL, name: Seungwoo }
+    - { x: 58.4, y: 24.6, code: WR, name: Mboula }
+    - { x: 22.2, y: 49.6, code: MC, name: Collado }
+    - { x: 44.7, y: 49.4, code: MC, name: Manneh }
+    - { x: 34, y: 62.1, code: DM, name: Busquets }
+    - { x: 7.6, y: 71.1, code: DL, name: Cucurella }
+    - { x: 60.2, y: 71.1, code: DR, name: Morer }
+    - { x: 26, y: 80.1, code: DC, name: Mingueza }
+    - { x: 42.1, y: 80.1, code: DC, name: Rey }
+    - { x: 34, y: 96.3, code: GK, name: Puig }
   lines:
     - { kind: run, from: [11.5, 23], to: [19.5, 16.7] }
     - { kind: run, from: [7.6, 68.5], to: [7.6, 53.5] }

@@ -1,4 +1,4 @@
-{%- comment -%} A pitch diagram from _data/pitches.yml, with its key. Pass show (its name there), alt, and us and them (the teams' names) if there are two. {%- endcomment -%}
+{%- comment -%} A pitch diagram from _data/pitches.yml. Pass show (its name there), alt, and, if there are two teams, us and them (their names), which adds a key. {%- endcomment -%}
 {%- assign pitch = site.data.pitches[include.show] -%}
 {%- assign kinds = pitch.lines | map: "kind" -%}
 <svg style="--ratio: {{ 69.0 | divided_by: pitch.height | round: 3 }}" viewBox="-.5 {{ pitch.top }} 69 {{ pitch.height }}" role="img" aria-label="{{ include.alt | escape }}" fill="none" stroke="currentColor" stroke-width=".3">
@@ -17,7 +17,8 @@
 {%- endif %}{% endfor %}
 {%- for player in pitch.players %}
 <circle class="{% if player.them %}them{% else %}us{% endif %}" cx="{{ player.x }}" cy="{{ player.y }}" r="2.1"/>
-{%- if player.number %}<text class="number" x="{{ player.x }}" y="{{ player.y }}" dy=".35em">{{ player.number }}</text>{% endif %}
+{%- assign inside = player.number | default: player.code %}
+{%- if inside %}<text class="number" x="{{ player.x }}" y="{{ player.y }}" dy=".35em">{{ inside }}</text>{% endif %}
 {%- if player.name %}<text x="{{ player.x }}" y="{{ player.y | plus: 2.6 }}" dy="1em">{{ player.name }}</text>{% endif %}
 {%- endfor %}
 {%- for line in pitch.lines %}{% if line.kind == "ball" %}
@@ -27,12 +28,10 @@
 <text x="{{ pitch.label.x }}" y="{{ pitch.label.y }}" dy=".35em">{{ pitch.label.text }}</text>
 {%- endif %}
 </svg>
-{%- if include.them or pitch.lines %}
-<ul class="key" aria-hidden="true">
 {%- if include.them %}
+<ul class="key" aria-hidden="true">
 <li><svg viewBox="0 0 14 14"><circle class="us" cx="7" cy="7" r="6"/></svg>{{ include.us }}</li>
 <li><svg viewBox="0 0 14 14"><circle class="them" cx="7" cy="7" r="6"/></svg>{{ include.them }}</li>
-{%- endif %}
 {%- if kinds contains "pass" %}<li><svg viewBox="0 0 26 14"><path class="pass" d="M0 7H20"/><path class="tip pass" d="M18 2L26 7L18 12Z"/></svg>Pass</li>{% endif %}
 {%- if kinds contains "run" %}<li><svg viewBox="0 0 26 14"><path class="run" d="M0 7H20"/><path class="tip run" d="M18 2L26 7L18 12Z"/></svg>Run</li>{% endif %}
 {%- if kinds contains "mark" %}<li><svg viewBox="0 0 26 14"><path class="mark" d="M0 7H26"/></svg>Marking</li>{% endif %}
