@@ -88,12 +88,10 @@ The goal of this step is to produce a 2D floor plan from the uploaded photos. To
 This step prompts Gemini 3 Flash to read all the input photos alongside the generated topology JSON to create a text description of the 2D floor plan.
 
 ```python
-prompt = """You are an expert architectural draftsperson. Review these sequentially captured
-images of a room, and the provided spatial data.
+prompt = """You are an expert architectural draftsperson. Review these sequentially captured images of a room, and the provided spatial data.
 
 Write a highly detailed, strictly textual description of the floor plan.
-Describe the exact shape of the room and the relative 2D positions of all static anchors
-and dynamic objects.
+Describe the exact shape of the room and the relative 2D positions of all static anchors and dynamic objects.
 Do not describe colors or lighting; focus purely on the 2D geometric layout and object placement.
 """
 ```
@@ -101,7 +99,17 @@ Do not describe colors or lighting; focus purely on the 2D geometric layout and 
 For the same office pantry run, this step produced the following description:
 
 ```
-This office pantry and coworking area is an open-plan space organized into distinct zones for refreshment, collaborative work, and individual focus. Running parallel to a wall of large, floor-to-ceiling windows is a long rectangular window work table. Situated in the open central floor space is a large oval communal table with a light-colored top. Opposite the window wall, the service area is defined by a large pantry counter cabinet. A coffee espresso machine is positioned on this counter, and two built-in microwaves are integrated into the lower cabinetry. Near these workstations is a glass door providing a phone booth entry for private calls.
+This office pantry and coworking area is an open-plan space organized into distinct zones for refreshment, collaborative work, and individual focus.
+
+Running parallel to a wall of large, floor-to-ceiling windows is a long rectangular window work table.
+
+Situated in the open central floor space is a large oval communal table with a light-colored top.
+
+Opposite the window wall, the service area is defined by a large pantry counter cabinet.
+
+A coffee espresso machine is positioned on this counter, and two built-in microwaves are integrated into the lower cabinetry.
+
+Near these workstations is a glass door providing a phone booth entry for private calls.
 ```
 
 ### 3.2. Text to Image
@@ -131,8 +139,7 @@ prompt = f"""Analyze this floor plan image. Locate the following objects and pro
 Objects to locate:
 {objects_list}
 
-Return as a JSON array. Each item must have: object_id (string), ymin (number 0-100),
-xmin (number 0-100), ymax (number 0-100), xmax (number 0-100).
+Return as a JSON array. Each item must have: object_id (string), ymin (number 0-100), xmin (number 0-100), ymax (number 0-100), xmax (number 0-100).
 Coordinates are percentages of image dimensions. Ensure ymin < ymax and xmin < xmax."""
 ```
 
