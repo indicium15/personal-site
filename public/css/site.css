@@ -186,6 +186,9 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .place { margin-bottom: 3rem; scroll-margin-top: 1rem; }
 .place h2 { margin: 0 0 .7rem; color: var(--lit); }
 .places { margin-bottom: 1.6rem; }
+/* The cross fits in the space after the name, so the other names don't move */
+.places a[aria-current]:not([data-tag=""]) { margin-right: -.7em; padding-right: .2em; }
+.places a[aria-current]:not([data-tag=""])::after { margin-left: .3em; }
 .rights { font-size: .8125rem; }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 /* No menu for saving a photo on a long press: site.js stops the right click too */
@@ -270,7 +273,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .tags a:hover { background: linear-gradient(var(--wash), var(--wash)) center / 100% 1.9em no-repeat; }
 /* The chosen tag is violet, the third colour of the scheme */
 .tags a[aria-current] { background: linear-gradient(var(--chosen), var(--chosen)) center / 100% 1.9em no-repeat; color: #eceadd; text-decoration: none; }
-.scroll nav { position: relative; }
+.scroll nav, .places { position: relative; }
 .box { position: absolute; z-index: -1; transform-origin: 0 0; background: linear-gradient(var(--chosen), var(--chosen)) center / 100% 1.9em no-repeat; font-size: .8125rem; pointer-events: none; }
 .sliding .tags a { background: none; }
 .tags a[aria-current]:not([data-tag=""])::after { content: "\2715" / ""; margin-left: .5em; }
