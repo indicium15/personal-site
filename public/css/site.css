@@ -223,6 +223,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .reading .cities.held li.on .line { animation: none; transform: none; }
 .view { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; width: 100%; background: var(--panel); touch-action: pan-y; }
 .view img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0; }
+.view .low { object-position: 50% 100%; }
 .view .on { opacity: 1; }
 .cities .disc { position: relative; justify-self: end; align-self: start; margin: 2px; }
 .cities .all { margin: .3rem 0 0; font-size: .875rem; }

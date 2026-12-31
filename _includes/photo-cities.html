@@ -6,7 +6,7 @@
     <a class="view" href="/photos/" tabindex="-1" aria-hidden="true">
       {%- for place in site.data.photos %}
       {%- assign photo = place.photos | where: "home", true | first | default: place.photos.first %}
-      <img{% if forloop.first %} class="on"{% endif %} src="/assets/photos/{{ photo.file }}-small.jpg" width="600" height="800" alt="" loading="lazy" decoding="async">
+      <img class="{% if forloop.first %}on{% endif %}{% if photo.low %} low{% endif %}" src="/assets/photos/{{ photo.file }}-small.jpg" width="600" height="800" alt="" loading="lazy" decoding="async">
       {%- endfor %}
     </a>
     <ul>
