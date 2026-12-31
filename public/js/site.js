@@ -693,23 +693,23 @@ function chooser(nav) {
   });
 })();
 
-// Photos page: tapping a place in the list, on top or on laptops on the left, crosses out what's
-// on screen and shows only its photos. Without JavaScript the same links lead down the
-// page, and the address always matches what is shown.
+// Photos page: tapping a place in the list, on top or on laptops on the left, fades out what's
+// shown and fades in its photos, one after another. Without JavaScript the same links lead
+// down the page, and the address always matches what is shown.
 (function () {
   var nav = document.querySelector('.places');
   if (!nav) return;
-  var album = nav.parentNode, places = Array.from(document.querySelectorAll('.place'));
+  var album = nav.parentNode, content = nav.nextElementSibling, places = Array.from(document.querySelectorAll('.place'));
   var names = places.map(function (place) { return place.id; });
-  var choose = chooser(nav), going = '', leaving = [], turn = 0;
+  var choose = chooser(nav), going = '', leaving = null, turn = 0;
 
   function asked() { // the place in the address, if any
     var name = location.hash.slice(1);
     return names.indexOf(name) >= 0 ? name : '';
   }
   function apply(name) {
-    leaving.forEach(function (undo) { undo(); });
-    leaving = [];
+    if (leaving) leaving.cancel();
+    leaving = null;
     going = name;
     album.style.minHeight = '';
     places.forEach(function (place, i) {
@@ -722,18 +722,6 @@ function chooser(nav) {
     var box = el.getBoundingClientRect();
     return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
   }
-  // Draw a line through a name or a photo, then fade it
-  function strike(el, delay) {
-    var box = el.getBoundingClientRect(), text = document.createRange(), line = document.createElement('i');
-    text.selectNodeContents(el);
-    line.className = 'strike';
-    line.style.cssText = 'left:0;top:' + box.height * .54 + 'px;width:' + (el.matches('h2') ? text.getBoundingClientRect().width : box.width) + 'px';
-    el.classList.add('leaving');
-    el.append(line);
-    line.animate({ transform: ['scaleX(0)', 'none'] }, { delay: delay, duration: 220, easing: 'ease-out', fill: 'backwards' });
-    var fade = el.animate({ opacity: [1, 0] }, { delay: delay + 220, duration: 160, fill: 'both' });
-    leaving.push(function () { line.remove(); fade.cancel(); el.classList.remove('leaving'); });
-  }
   function show(name) {
     if (name === going) return;
     going = name;
@@ -744,13 +732,10 @@ function chooser(nav) {
     // Fetch the first new photos while the old ones leave
     var first = Array.from(next[0].querySelectorAll('.shots img')).slice(0, 4);
     first.forEach(function (image) { image.loading = 'eager'; });
-    if (!leaving.length) {
-      var old = Array.from(album.querySelectorAll('.place h2:not(.unseen), .shots .row > *')).filter(onScreen);
-      old.forEach(function (el, n) { strike(el, 100 * n / old.length); });
-    }
+    if (!leaving) leaving = content.animate({ opacity: [1, 0] }, { duration: 220, easing: 'ease-out', fill: 'forwards' });
     var ready = Promise.all(first.slice(0, 2).map(function (image) { return image.decode().catch(function () {}); }));
     var late = new Promise(function (done) { setTimeout(done, 1200); });
-    Promise.all([new Promise(function (done) { setTimeout(done, 480); }), Promise.race([ready, late])]).then(function () {
+    Promise.all([new Promise(function (done) { setTimeout(done, 240); }), Promise.race([ready, late])]).then(function () {
       if (now === turn) finish();
     });
 
@@ -768,8 +753,8 @@ function chooser(nav) {
       if (missing > 0) album.style.minHeight = album.offsetHeight + missing + 'px';
       scrollTo(0, y);
       if (!album.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      places.forEach(function (place) {
-        if (onScreen(place)) place.animate({ opacity: [0, 1] }, { duration: 280, easing: 'ease-out' });
+      Array.from(content.querySelectorAll('.place h2, .shots .row > *, .rights')).filter(onScreen).forEach(function (el, n) {
+        el.animate({ opacity: [0, 1] }, { delay: Math.min(50 * n, 400), duration: 400, easing: 'ease-out', fill: 'backwards' });
       });
     }
   }
