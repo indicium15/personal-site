@@ -311,7 +311,7 @@ td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text
 code, pre { font-family: "Writer Mono", ui-monospace, monospace; }
 code { font-size: .9em; }
 pre code { font-size: inherit; }
-pre { overflow-x: auto; margin: 0 0 1.1rem; padding: 1rem 0; border-block: 1px solid var(--mark); font-size: .85rem; line-height: 1.5; overflow-wrap: normal; }
+pre { overflow-x: auto; margin: 0 0 1.1rem; padding: 1rem 0; border-block: 1px solid var(--mark); font-size: .85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
 .highlight pre { margin: 0; }
 div.highlighter-rouge { margin-bottom: 1.1rem; }
 /* Long samples show ten lines, and unroll from the orange line when the button
