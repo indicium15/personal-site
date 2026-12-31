@@ -4,6 +4,7 @@
 :root {
   color-scheme: dark;
   --bg: #30351d;
+  --panel: #22260f;
   --ink: #eceadd;
   --head: #c3ca8c;
   --lit: #dbe2a6;
@@ -311,22 +312,23 @@ td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text
 code, pre { font-family: "Writer Mono", ui-monospace, monospace; }
 code { font-size: .9em; }
 pre code { font-size: inherit; }
-pre { overflow-x: auto; margin: 0 0 1.1rem; padding: 1rem 0; border-block: 1px solid var(--mark); font-size: .85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+pre { overflow-x: auto; margin: 0 0 1.1rem; padding: 1rem 0; font-size: .85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
 .highlight pre { margin: 0; }
-div.highlighter-rouge { margin-bottom: 1.1rem; }
-/* Long samples show ten lines, and unroll from the orange line when the button
-   under it is pressed. site.js adds the button. */
-.unfold { display: block; width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid var(--mark); background: none; color: var(--head); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+/* A darker panel reaching past the text by the page's side margin, so the code
+   lines up with the text and, on phones, the panel meets the screen's edges */
+div.highlighter-rouge { margin: 1.4rem -22px; padding: 0 22px; background: var(--panel); }
+/* Long samples show ten lines, and unroll when the button under them is
+   pressed. site.js adds the button. */
+.unfold { display: block; width: 100%; height: 44px; padding: 0; border: 0; background: none; color: var(--head); font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
 .unfold span { text-decoration: underline var(--mark) 1px; text-underline-offset: .25em; }
 .unfold:hover span { background: var(--wash); }
-:is(.folded, .unfolding) pre { border-bottom: 0; }
 .unfolding > .highlight, .unfolding .unfold { overflow: hidden; }
 @media screen {
   .folded > .highlight { overflow: hidden; height: calc(1rem + 10 * 1.5 * .85rem); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
 }
 @media print {
   .unfold { display: none; }
-  .folded pre { border-bottom: 1px solid var(--mark); }
+  div.highlighter-rouge pre { border-block: 1px solid var(--mark); } /* printers leave backgrounds out */
 }
 .highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .nt, .highlight .nl { color: var(--head); font-weight: 700; }
 .highlight .c, .highlight .c1, .highlight .cm { font-style: italic; }
