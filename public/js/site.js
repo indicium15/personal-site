@@ -315,11 +315,13 @@ var titles = (function () {
   };
 })();
 
-// Photos on the home page: the names of the places light up in turn as the section
-// scrolls by, and the photo beside them changes with them. Nothing moves or resizes.
+// Photos on the home page: the names of the places light up in turn, and the photo
+// changes with them. On laptops that follows the scrolling. On phones, where the whole
+// section passes in one swipe, it's a slideshow. Nothing moves or resizes.
 (function () {
   var box = document.querySelector('.cities');
   if (!box) return;
+  var phone = matchMedia('(max-width: 47.99rem)'); // as in site.css, where the photo is above the names
   var names = Array.from(box.querySelectorAll('li')), views = box.querySelectorAll('.view img');
   var lit = 0, held = null, keyboard = false, scrolled = 0, mouse = null, moved = false;
 
@@ -337,6 +339,7 @@ var titles = (function () {
   // The first name is lit until the section is well into the screen, and the last one
   // as the photo starts to leave at the top, or when the page ends.
   function update() {
+    if (phone.matches) return;
     scrolled = performance.now();
     if (held !== null && Math.abs(scrollY - held) < 40) return;
     // Reaching a name with the keyboard can scroll the page to it
@@ -376,6 +379,41 @@ var titles = (function () {
   ['wheel', 'touchstart'].forEach(function (name) {
     addEventListener(name, function () { keyboard = false; }, { passive: true });
   });
+
+  // The slideshow: a new place every 3 seconds, only while the photo is on screen. It
+  // waits for a photo that is still loading. The button on the photo pauses it, and it
+  // starts paused for visitors who don't want motion.
+  var paused = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false, timer;
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'disc';
+  box.querySelector('.view').after(button);
+  function next() {
+    var i = (lit + 1) % names.length;
+    if (views[i].complete && !box.querySelector('li a:focus-visible')) light(i);
+    run();
+  }
+  function run() {
+    clearTimeout(timer);
+    if (phone.matches && visible && !paused && !document.hidden) timer = setTimeout(next, 3000);
+  }
+  function label() {
+    button.innerHTML = playIcon(paused);
+    button.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' the slideshow of places');
+  }
+  button.addEventListener('click', function () {
+    paused = !paused;
+    label();
+    if (!paused) next();
+    else run();
+  });
+  new IntersectionObserver(function (entries) {
+    visible = entries[entries.length - 1].isIntersecting;
+    run();
+  }, { threshold: .5 }).observe(box.querySelector('.view'));
+  document.addEventListener('visibilitychange', run);
+  phone.addEventListener('change', function () { run(); update(); });
+  label();
   link();
   update();
 })();
