@@ -315,17 +315,20 @@ var titles = (function () {
   };
 })();
 
-// Photos on the home page: the names of the places light up in turn, and the photo
-// changes with them. On laptops that follows the scrolling. On phones, where the whole
-// section passes in one swipe, it's a slideshow. Nothing moves or resizes.
+// Photos on the home page: a slideshow of the places, only while the photo is on screen.
+// The line under the lit name fills in 3 seconds (site.css) and then the next place
+// comes, once its photo has loaded. Nothing moves or resizes.
 (function () {
   var box = document.querySelector('.cities');
   if (!box) return;
-  var phone = matchMedia('(max-width: 47.99rem)'); // as in site.css, where the photo is above the names
   var names = Array.from(box.querySelectorAll('li')), views = box.querySelectorAll('.view img');
-  var lit = 0, held = null, keyboard = false, scrolled = 0, mouse = null, moved = false;
+  var list = box.querySelector('ul'), view = box.querySelector('.view'), button = document.createElement('button');
+  // It starts paused for visitors who don't want motion
+  var paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lit = 0, visible = false, held = false, wait;
 
   function light(i) {
+    clearTimeout(wait);
     if (i === lit) return;
     [names, views].forEach(function (all) {
       all[lit].classList.remove('on');
@@ -334,100 +337,73 @@ var titles = (function () {
     lit = i;
     link();
   }
-  function link() { box.querySelector('.view').href = names[lit].querySelector('a').href; }
-
-  // The first name is lit until the section is well into the screen, and the last one
-  // as the photo starts to leave at the top, or when the page ends.
-  function update() {
-    if (phone.matches) return;
-    scrolled = performance.now();
-    if (held !== null && Math.abs(scrollY - held) < 40) return;
-    // Reaching a name with the keyboard can scroll the page to it
-    if (keyboard && document.activeElement.matches('.cities li a:focus-visible')) return;
-    held = null;
-    var place = box.getBoundingClientRect(), top = place.top + scrollY;
-    var end = document.documentElement.scrollHeight - innerHeight;
-    var from = Math.min(top - .6 * innerHeight, end - 1);
-    var to = Math.min(top + .12 * innerHeight, end);
-    var part = Math.min(1, Math.max(0, (scrollY - from) / (to - from)));
-    light(Math.min(names.length - 1, Math.floor(part * names.length)));
-  }
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('load', update);
-
-  // Pointing at a name, or reaching it with the keyboard, lights it until the page
-  // scrolls on. A name passing under a resting mouse doesn't count.
-  function hold(target) {
-    var name = target.closest('.cities li');
-    if (!name) return;
-    held = scrollY;
-    light(names.indexOf(name));
-  }
-  addEventListener('pointermove', function (event) {
-    if (event.pointerType !== 'mouse') return;
-    moved = !!mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
-    if (moved || !mouse) mouse = { x: event.clientX, y: event.clientY };
-  }, true);
-  box.addEventListener('pointermove', function (event) {
-    if (event.pointerType === 'mouse' && moved && performance.now() - scrolled >= 150) hold(event.target);
-  });
-  box.addEventListener('focusin', function (event) {
-    if (!event.target.matches(':focus-visible')) return;
-    keyboard = true;
-    hold(event.target);
-  });
-  ['wheel', 'touchstart'].forEach(function (name) {
-    addEventListener(name, function () { keyboard = false; }, { passive: true });
-  });
-
-  // The slideshow, only while the photo is on screen. The line under the name fills in 3
-  // seconds (site.css) and then the next place comes, once its photo has loaded. The
-  // button pauses it, and it starts paused for visitors who don't want motion.
-  var paused = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false, wait;
-  var view = box.querySelector('.view'), button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'disc';
-  view.after(button);
-  function go(by) {
-    clearTimeout(wait);
-    light((lit + by + names.length) % names.length);
-  }
+  function link() { view.href = names[lit].querySelector('a').href; }
+  function go(by) { light((lit + by + names.length) % names.length); }
   function next() {
     clearTimeout(wait);
-    var ready = views[(lit + 1) % names.length].complete && !box.querySelector('li a:focus-visible');
-    if (ready && box.classList.contains('playing')) go(1);
+    if (held) return;
+    if (box.classList.contains('playing') && views[(lit + 1) % names.length].complete) go(1);
     else wait = setTimeout(next, 300);
   }
   function run() {
-    box.classList.toggle('playing', phone.matches && visible && !paused && !document.hidden);
-  }
-  function label() {
-    button.innerHTML = playIcon(paused);
-    button.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' the slideshow of places');
+    box.classList.toggle('playing', visible && !paused && !held && !document.hidden);
+    box.classList.toggle('held', held);
   }
   box.addEventListener('animationend', function (event) {
     if (event.target.matches('.line')) next();
-  });
-  button.addEventListener('click', function () {
-    paused = !paused;
-    label();
-    run();
   });
   new IntersectionObserver(function (entries) {
     visible = entries[entries.length - 1].isIntersecting;
     run();
   }, { threshold: .5 }).observe(view);
   document.addEventListener('visibilitychange', run);
-  phone.addEventListener('change', function () {
-    clearTimeout(wait);
+
+  button.type = 'button';
+  button.className = 'disc';
+  view.after(button);
+  function label() {
+    button.innerHTML = playIcon(paused);
+    button.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' the slideshow of places');
+  }
+  button.addEventListener('click', function () {
+    paused = !paused;
+    label();
     run();
-    update();
   });
+
+  // Pointing at a name, or reaching it with the keyboard, shows its place and keeps it
+  // until the pointer or the keyboard leaves. A name that scrolls under a resting mouse
+  // doesn't count.
+  function hold(target) {
+    var name = target.closest('.cities li');
+    if (!name) return;
+    held = true;
+    light(names.indexOf(name));
+    run();
+  }
+  function release() {
+    held = !!list.querySelector('a:focus-visible');
+    run();
+  }
+  var mouse = null, moved = false;
+  addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    moved = !!mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
+    if (moved || !mouse) mouse = { x: event.clientX, y: event.clientY };
+  }, true);
+  list.addEventListener('pointermove', function (event) {
+    if (event.pointerType === 'mouse' && moved) hold(event.target);
+  });
+  list.addEventListener('pointerleave', release);
+  list.addEventListener('focusin', function (event) {
+    if (event.target.matches(':focus-visible')) hold(event.target);
+  });
+  list.addEventListener('focusout', function () { setTimeout(release); });
 
   // A swipe on the photo goes to the place before or after. It doesn't open the photo.
   var start = null, swiped = false;
   view.addEventListener('pointerdown', function (event) {
-    start = phone.matches && event.isPrimary ? event.clientX : null;
+    start = event.isPrimary ? event.clientX : null;
     swiped = false;
   });
   view.addEventListener('pointerup', function (event) {
@@ -444,7 +420,6 @@ var titles = (function () {
   });
   label();
   link();
-  update();
 })();
 
 // Home page: filter the writing list in place. Without JavaScript the same
