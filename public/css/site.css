@@ -279,6 +279,31 @@ td, th { padding: .4rem 1rem .4rem 0; border-bottom: 1px solid var(--mark); text
 .xg-shot:active { cursor: grabbing; }
 .xg-shot:focus-visible { outline-offset: -6px; }
 
+/* Pitch diagrams, in _includes/pitch.html, drawn like the pitch above. Inside the
+   drawing sizes are in metres, so the letters are made smaller where it is large. */
+.pitch { container-type: inline-size; }
+.pitch > svg { display: block; width: min(100%, var(--tallest) * var(--ratio)); margin: 0 auto; }
+.pitch svg { fill: none; stroke: var(--head); stroke-width: 1.5; }
+.pitch :is(path, circle, rect) { vector-effect: non-scaling-stroke; }
+.pitch .field { opacity: .5; }
+.pitch .zone { fill: var(--head); fill-opacity: .12; stroke: none; }
+.pitch .us { fill: var(--head); }
+.pitch .them { fill: var(--bg); stroke: var(--ink); }
+.pitch .ball { fill: var(--mark); stroke: var(--bg); }
+.pitch .pass { color: var(--mark); stroke: var(--mark); stroke-width: 2; }
+.pitch .run { color: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.pitch .mark { stroke: var(--ink); }
+.pitch :is(marker path, .tip) { fill: currentColor; stroke: none; }
+.pitch text { fill: var(--ink); stroke: none; font-size: 2.4px; text-anchor: middle; }
+.pitch .number { fill: var(--bg); font-weight: 700; }
+@container (min-width: 30rem) { .pitch text { font-size: 2px; } }
+.key { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.2rem; margin: .8rem 0 0; padding: 0; list-style: none; font-size: .8125rem; }
+.key li { display: flex; align-items: center; gap: .5em; margin: 0; }
+.key svg { height: 14px; }
+.pitch figcaption { font-style: normal; text-align: left; }
+.pitch figcaption p { margin: 0 0 .5rem; }
+.pitch figcaption b { margin-right: .3em; color: var(--head); }
+
 /* Round buttons on videos and enlarged images: a quiet disc in a larger tap area */
 .disc { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--head); cursor: pointer; }
 .disc::before { grid-area: 1 / 1; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); opacity: .85; content: ""; }

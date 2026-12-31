@@ -1,0 +1,40 @@
+{%- comment -%} A pitch diagram from _data/pitches.yml, with its key. Pass show (its name there), alt, and us and them (the teams' names) if there are two. {%- endcomment -%}
+{%- assign pitch = site.data.pitches[include.show] -%}
+{%- assign kinds = pitch.lines | map: "kind" -%}
+<svg style="--ratio: {{ 69.0 | divided_by: pitch.height | round: 3 }}" viewBox="-.5 {{ pitch.top }} 69 {{ pitch.height }}" role="img" aria-label="{{ include.alt | escape }}" fill="none" stroke="currentColor" stroke-width=".3">
+<defs>
+{%- assign arrows = "pass,run" | split: "," -%}
+{%- for kind in arrows %}
+<marker id="{{ include.show }}-{{ kind }}" class="{{ kind }}" viewBox="0 0 2 2" refX="1.8" refY="1" markerWidth="2" markerHeight="2" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L2 1L0 2Z" fill="currentColor" stroke="none"/></marker>
+{%- endfor %}
+</defs>
+<path class="field" d="M0 0H68V105H0ZM0 52.5H68M24.85 52.5a9.15 9.15 0 1 0 18.3 0a9.15 9.15 0 1 0-18.3 0M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M30.34 0V-2H37.66V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5M13.84 105V88.5H54.16V105M24.84 105V99.5H43.16V105M30.34 105V107H37.66V105M26.69 88.5A9.15 9.15 0 0 1 41.31 88.5"/>
+{%- if pitch.zone %}
+<rect class="zone" x="{{ pitch.zone[0] }}" y="{{ pitch.zone[1] }}" width="{{ pitch.zone[2] }}" height="{{ pitch.zone[3] }}"/>
+{%- endif %}
+{%- for line in pitch.lines %}{% if line.kind != "ball" %}
+<path class="{{ line.kind }}" d="M{{ line.from | join: ' ' }}L{{ line.to | join: ' ' }}"{% if line.kind != "mark" %} marker-end="url(#{{ include.show }}-{{ line.kind }})"{% endif %}/>
+{%- endif %}{% endfor %}
+{%- for player in pitch.players %}
+<circle class="{% if player.them %}them{% else %}us{% endif %}" cx="{{ player.x }}" cy="{{ player.y }}" r="2.1"/>
+{%- if player.number %}<text class="number" x="{{ player.x }}" y="{{ player.y }}" dy=".35em">{{ player.number }}</text>{% endif %}
+{%- if player.name %}<text x="{{ player.x }}" y="{{ player.y | plus: 2.6 }}" dy="1em">{{ player.name }}</text>{% endif %}
+{%- endfor %}
+{%- for line in pitch.lines %}{% if line.kind == "ball" %}
+<circle class="ball" cx="{{ line.at[0] }}" cy="{{ line.at[1] }}" r=".9"/>
+{%- endif %}{% endfor %}
+{%- if pitch.label %}
+<text x="{{ pitch.label.x }}" y="{{ pitch.label.y }}" dy=".35em">{{ pitch.label.text }}</text>
+{%- endif %}
+</svg>
+{%- if include.them or pitch.lines %}
+<ul class="key" aria-hidden="true">
+{%- if include.them %}
+<li><svg viewBox="0 0 14 14"><circle class="us" cx="7" cy="7" r="6"/></svg>{{ include.us }}</li>
+<li><svg viewBox="0 0 14 14"><circle class="them" cx="7" cy="7" r="6"/></svg>{{ include.them }}</li>
+{%- endif %}
+{%- if kinds contains "pass" %}<li><svg viewBox="0 0 26 14"><path class="pass" d="M0 7H20"/><path class="tip pass" d="M18 2L26 7L18 12Z"/></svg>Pass</li>{% endif %}
+{%- if kinds contains "run" %}<li><svg viewBox="0 0 26 14"><path class="run" d="M0 7H20"/><path class="tip run" d="M18 2L26 7L18 12Z"/></svg>Run</li>{% endif %}
+{%- if kinds contains "mark" %}<li><svg viewBox="0 0 26 14"><path class="mark" d="M0 7H26"/></svg>Marking</li>{% endif %}
+</ul>
+{%- endif %}
