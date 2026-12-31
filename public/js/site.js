@@ -693,32 +693,29 @@ function chooser(nav) {
   });
 })();
 
-// Photos page, where the places are listed on top (not on laptops): tapping a place
-// crosses out what's on screen and shows only its photos. Without JavaScript the same
-// links lead down the page, and the address always matches what is shown.
+// Photos page: tapping a place in the list, on top or on laptops on the left, crosses out what's
+// on screen and shows only its photos. Without JavaScript the same links lead down the
+// page, and the address always matches what is shown.
 (function () {
   var nav = document.querySelector('.places');
   if (!nav) return;
-  var main = nav.parentNode, places = Array.from(document.querySelectorAll('.place'));
+  var album = nav.parentNode, places = Array.from(document.querySelectorAll('.place'));
   var names = places.map(function (place) { return place.id; });
-  var listed = matchMedia('(max-width: 1039.98px)');
   var choose = chooser(nav), going = '', leaving = [], turn = 0;
 
   function asked() { // the place in the address, if any
     var name = location.hash.slice(1);
-    return listed.matches && names.indexOf(name) >= 0 ? name : '';
+    return names.indexOf(name) >= 0 ? name : '';
   }
   function apply(name) {
     leaving.forEach(function (undo) { undo(); });
     leaving = [];
     going = name;
-    main.style.minHeight = '';
+    album.style.minHeight = '';
     places.forEach(function (place, i) {
       place.hidden = name !== '' && names[i] !== name;
       // The chosen tag already says the name. Screen readers still get it as a heading.
       place.querySelector('h2').classList.toggle('unseen', name !== '');
-      // Or the browser scrolls past the list of places to the one in the address
-      place.id = listed.matches ? '' : names[i];
     });
   }
   function onScreen(el) {
@@ -742,13 +739,13 @@ function chooser(nav) {
     going = name;
     var now = ++turn;
     choose(name, true);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !main.animate) return finish();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !album.animate) return finish();
     var next = places.filter(function (place, i) { return !name || names[i] === name; });
     // Fetch the first new photos while the old ones leave
     var first = Array.from(next[0].querySelectorAll('.shots img')).slice(0, 4);
     first.forEach(function (image) { image.loading = 'eager'; });
     if (!leaving.length) {
-      var old = Array.from(main.querySelectorAll('.place h2:not(.unseen), .shots .row > *')).filter(onScreen);
+      var old = Array.from(album.querySelectorAll('.place h2:not(.unseen), .shots .row > *')).filter(onScreen);
       old.forEach(function (el, n) { strike(el, 100 * n / old.length); });
     }
     var ready = Promise.all(first.slice(0, 2).map(function (image) { return image.decode().catch(function () {}); }));
@@ -758,22 +755,25 @@ function chooser(nav) {
     });
 
     function finish() {
-      var y = scrollY;
+      var y = scrollY, look = getComputedStyle(nav);
+      // Beside the photos the list may be stuck to the top of the screen, far down the
+      // page. It stays there, and the page goes back to where the photos start.
+      if (look.position === 'sticky') y = Math.min(y, Math.max(0, y + album.getBoundingClientRect().top - parseFloat(look.top)));
       apply(name);
       // Keep the page long enough that the list doesn't move under the finger
       var missing = y + innerHeight - document.body.getBoundingClientRect().height;
-      if (missing > 0) main.style.minHeight = main.offsetHeight + missing + 'px';
+      if (missing > 0) album.style.minHeight = album.offsetHeight + missing + 'px';
       // (and again, because of the margins around it)
       missing = y + innerHeight - document.documentElement.scrollHeight;
-      if (missing > 0) main.style.minHeight = main.offsetHeight + missing + 'px';
+      if (missing > 0) album.style.minHeight = album.offsetHeight + missing + 'px';
       scrollTo(0, y);
-      if (!main.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!album.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       places.forEach(function (place) {
         if (onScreen(place)) place.animate({ opacity: [0, 1] }, { duration: 280, easing: 'ease-out' });
       });
     }
   }
-  function sync() { // without animation: on arrival, on Back, and when the window changes
+  function sync() { // without animation: on arrival and on Back
     turn++;
     var name = asked();
     choose(name);
@@ -791,12 +791,8 @@ function chooser(nav) {
     show(name);
   });
   addEventListener('popstate', sync);
-  // Turning a tablet can bring the list in or take it away. A photo that's open stays.
-  listed.addEventListener('change', function () {
-    var viewer = document.querySelector('.viewer[open]');
-    if (viewer) viewer.addEventListener('close', sync, { once: true });
-    else sync();
-  });
+  // Or the browser scrolls past the list of places to the one in the address
+  places.forEach(function (place) { place.removeAttribute('id'); });
   sync();
   // The browser may already have gone down to the place in the address
   if (going && performance.getEntriesByType('navigation')[0].type === 'navigate') scrollTo(0, 0);
