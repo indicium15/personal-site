@@ -268,7 +268,7 @@ var titles = (function () {
   function finish(tag) {
     wait = 0;
     var tops = new Map();
-    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .side, .books, .titles li');
+    var all = document.querySelectorAll('.site-header, main > :not(.scroll), .side, .cities, .books, .titles li');
     all.forEach(function (el) {
       if (el.hidden) return;
       tops.set(el, el.getBoundingClientRect().top);
@@ -313,6 +313,71 @@ var titles = (function () {
     if (!struck.size || due <= clock) return finish(tag);
     wait = setTimeout(function () { finish(tag); }, due - clock);
   };
+})();
+
+// Photos on the home page: the names of the places light up in turn as the section
+// scrolls by, and the photo beside them changes with them. Nothing moves or resizes.
+(function () {
+  var box = document.querySelector('.cities');
+  if (!box) return;
+  var names = Array.from(box.querySelectorAll('li')), views = box.querySelectorAll('.view img');
+  var lit = 0, held = null, keyboard = false, scrolled = 0, mouse = null, moved = false;
+
+  function light(i) {
+    if (i === lit) return;
+    [names, views].forEach(function (all) {
+      all[lit].classList.remove('on');
+      all[i].classList.add('on');
+    });
+    lit = i;
+    link();
+  }
+  function link() { box.querySelector('.view').href = names[lit].querySelector('a').href; }
+
+  // The first name is lit until the section is well into the screen, and the last one
+  // as the photo starts to leave at the top, or when the page ends.
+  function update() {
+    scrolled = performance.now();
+    if (held !== null && Math.abs(scrollY - held) < 40) return;
+    // Reaching a name with the keyboard can scroll the page to it
+    if (keyboard && document.activeElement.matches('.cities li a:focus-visible')) return;
+    held = null;
+    var place = box.getBoundingClientRect(), top = place.top + scrollY;
+    var end = document.documentElement.scrollHeight - innerHeight;
+    var from = Math.min(top - .6 * innerHeight, end - 1);
+    var to = Math.min(top + .12 * innerHeight, end);
+    var part = Math.min(1, Math.max(0, (scrollY - from) / (to - from)));
+    light(Math.min(names.length - 1, Math.floor(part * names.length)));
+  }
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('load', update);
+
+  // Pointing at a name, or reaching it with the keyboard, lights it until the page
+  // scrolls on. A name passing under a resting mouse doesn't count.
+  function hold(target) {
+    var name = target.closest('.cities li');
+    if (!name) return;
+    held = scrollY;
+    light(names.indexOf(name));
+  }
+  addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    moved = !!mouse && Math.abs(event.clientX - mouse.x) + Math.abs(event.clientY - mouse.y) > 2;
+    if (moved || !mouse) mouse = { x: event.clientX, y: event.clientY };
+  }, true);
+  box.addEventListener('pointermove', function (event) {
+    if (event.pointerType === 'mouse' && moved && performance.now() - scrolled >= 150) hold(event.target);
+  });
+  box.addEventListener('focusin', function (event) {
+    if (!event.target.matches(':focus-visible')) return;
+    keyboard = true;
+    hold(event.target);
+  });
+  ['wheel', 'touchstart'].forEach(function (name) {
+    addEventListener(name, function () { keyboard = false; }, { passive: true });
+  });
+  link();
+  update();
 })();
 
 // Home page: filter the writing list in place. Without JavaScript the same
@@ -550,9 +615,18 @@ var titles = (function () {
   });
 })();
 
+// Photos can't be saved with a right click, a long press or by dragging them. This
+// only stops casual copying. site.css does the same for the long press on iPhones.
+['contextmenu', 'dragstart'].forEach(function (name) {
+  document.addEventListener(name, function (event) {
+    if (event.target.closest && event.target.closest('.shots, .view, .viewer.photo')) event.preventDefault();
+  });
+});
+
 // Images: tap one to see it whole on a plain page, then tap or pinch to zoom in and drag to move.
+// On the photos page a swipe, an arrow key or a button goes on to the next photo.
 (function () {
-  var images = document.querySelectorAll('article img');
+  var images = document.querySelectorAll('article img, .shots img');
   if (!images.length || !window.HTMLDialogElement || !window.PointerEvent) return;
 
   var viewer = document.createElement('dialog');
@@ -562,6 +636,19 @@ var titles = (function () {
     '<div class="stage"><img alt="" draggable="false"></div>' +
     '<button class="disc close" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke-width="2"/></svg></button>' +
     '<button class="zoom-toggle" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path stroke-width="2"/></svg><span></span></button>';
+  var photos = Array.from(document.querySelectorAll('.shots img'));
+  var where, before, after;
+  if (photos.length) {
+    viewer.insertAdjacentHTML('beforeend',
+      '<p class="where" aria-live="polite"></p>' +
+      '<button class="disc step before" type="button" aria-label="Previous photo"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1L3 6l5 5" stroke-width="2"/></svg></button>' +
+      '<button class="disc step after" type="button" aria-label="Next photo"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1l5 5-5 5" stroke-width="2"/></svg></button>');
+    where = viewer.querySelector('.where');
+    before = viewer.querySelector('.before');
+    after = viewer.querySelector('.after');
+    before.addEventListener('click', function () { step(-1); });
+    after.addEventListener('click', function () { step(1); });
+  }
   document.body.append(viewer);
   var stage = viewer.querySelector('.stage');
   var large = viewer.querySelector('img');
@@ -571,6 +658,7 @@ var titles = (function () {
   var width, height;      // size when the whole image fits
   var scale, x, y;        // zoom, and distance of the image's centre from the middle of the screen
   var pointers = new Map(), moved, pinch;
+  var pulled = 0;         // how far a whole photo has been swiped sideways
 
   function draw(smooth) {
     var maxX = Math.max(0, (width * scale - stage.clientWidth) / 2);
@@ -586,14 +674,24 @@ var titles = (function () {
     toggle.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
   }
 
+  // The size of the picture shown large. A photo's page has a smaller copy, but
+  // its attributes give the size of the large one.
+  function full() {
+    return source.dataset.full ?
+      { width: +source.getAttribute('width'), height: +source.getAttribute('height') } :
+      { width: source.naturalWidth, height: source.naturalHeight };
+  }
+
   // Fit the whole image beside the buttons: between them when the screen is
   // tall, and to their left when it is short, such as a phone on its side.
   function fit() {
-    var ratio = source.naturalWidth / source.naturalHeight;
+    var size = full(), ratio = size.width / size.height;
     var short = stage.clientHeight < 500;
+    // The buttons beside a photo need room too, where they aren't under it
+    var beside = short || source.dataset.full && matchMedia('(hover: hover)').matches;
     width = Math.min(
-      Math.max(source.naturalWidth, source.clientWidth) * 1.5,
-      stage.clientWidth - (short ? 120 : 16),
+      Math.max(size.width, source.clientWidth) * 1.5,
+      stage.clientWidth - (beside ? 120 : 16),
       (stage.clientHeight - (short ? 16 : 136)) * ratio
     );
     height = width / ratio;
@@ -614,7 +712,41 @@ var titles = (function () {
   }
   function switchZoom(px, py) {
     if (scale > 1.01) zoomAt(1, 0, 0, true);
-    else zoomAt(Math.min(3.5, Math.max(2, source.naturalWidth / width)), px, py, true);
+    else zoomAt(Math.min(3.5, Math.max(2, full().width / width)), px, py, true);
+  }
+  // Show an image. A photo starts as the small copy that the page already has, and
+  // the ones on either side of it are fetched, ready for a swipe.
+  function show(image) {
+    source = image;
+    focus = { x: .5, y: .5 };
+    var small = image.currentSrc || image.src;
+    // A new element each time. One that is given another picture keeps showing the
+    // old one until the new one has arrived.
+    var fresh = new Image();
+    fresh.draggable = false;
+    large.replaceWith(fresh);
+    large = fresh;
+    large.style.background = image.dataset.full ? 'center / 100% 100% url("' + small + '")' : '';
+    large.src = image.dataset.full || small;
+    large.alt = image.alt;
+    viewer.setAttribute('aria-label', image.alt || 'Image');
+    viewer.classList.toggle('photo', !!image.dataset.full);
+    if (!image.dataset.full) return;
+    var i = photos.indexOf(image);
+    where.textContent = image.closest('.shots').dataset.place;
+    before.hidden = i === 0;
+    after.hidden = i === photos.length - 1;
+    [photos[i + 1], photos[i - 1]].forEach(function (near) { if (near) new Image().src = near.dataset.full; });
+  }
+  function step(by) {
+    var next = photos[photos.indexOf(source) + by];
+    if (!next) return draw(true);
+    // The button just pressed may go away with the last photo
+    if (document.activeElement !== viewer) viewer.focus();
+    show(next);
+    fit();
+    large.style.setProperty('--from', 60 * by + 'px');
+    large.classList.add('arriving');
   }
   function fromMiddle(event) {
     var box = stage.getBoundingClientRect();
@@ -624,9 +756,14 @@ var titles = (function () {
   stage.addEventListener('pointerdown', function (event) {
     if (event.button) return;
     stage.setPointerCapture(event.pointerId);
-    if (!pointers.size) moved = 0;
+    if (!pointers.size) moved = pulled = 0;
     pointers.set(event.pointerId, fromMiddle(event));
     pinch = null;
+    // With a second finger it's a pinch, and no swipe or tap until all have left
+    if (pointers.size > 1) {
+      moved = Infinity;
+      if (pulled) { pulled = 0; draw(); }
+    }
   });
   stage.addEventListener('pointermove', function (event) {
     var last = pointers.get(event.pointerId);
@@ -636,11 +773,16 @@ var titles = (function () {
     moved += Math.abs(now.x - last.x) + Math.abs(now.y - last.y);
     if (pointers.size === 1) {
       if (moved < 8) return;
+      if (source.dataset.full && scale <= 1.01 && moved < Infinity) {
+        pulled += now.x - last.x;
+        large.classList.remove('smooth', 'arriving');
+        large.style.transform = 'translate(' + pulled + 'px,0)';
+        return;
+      }
       x += now.x - last.x;
       y += now.y - last.y;
       draw();
     } else if (pointers.size === 2) {
-      moved = Infinity;
       var both = Array.from(pointers.values());
       var next = {
         gap: Math.hypot(both[0].x - both[1].x, both[0].y - both[1].y) || 1,
@@ -658,6 +800,13 @@ var titles = (function () {
   function lift(event) {
     if (!pointers.delete(event.pointerId)) return;
     pinch = null;
+    var swiped = pulled;
+    pulled = 0;
+    if (swiped) {
+      if (event.type === 'pointerup' && Math.abs(swiped) > 40) step(swiped < 0 ? 1 : -1);
+      else draw(true);
+      return;
+    }
     if (event.type !== 'pointerup' || pointers.size || moved >= 8) return;
     var at = fromMiddle(event);
     var onImage = Math.abs(at.x - x) <= width * scale / 2 && Math.abs(at.y - y) <= height * scale / 2;
@@ -679,11 +828,12 @@ var titles = (function () {
     switchZoom((focus.x - .5) * width, (focus.y - .5) * height);
   });
   viewer.addEventListener('keydown', function (event) {
-    var step = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[event.key];
-    if (!step) return;
+    var move = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[event.key];
+    if (!move) return;
     event.preventDefault();
-    x += step[0];
-    y += step[1];
+    if (source.dataset.full && scale <= 1.01) return move[0] && step(move[0] < 0 ? 1 : -1);
+    x += move[0];
+    y += move[1];
     draw(true);
   });
   viewer.querySelector('.close').addEventListener('click', function () { viewer.close(); });
@@ -695,6 +845,10 @@ var titles = (function () {
     button.type = 'button';
     button.className = 'zoom';
     button.setAttribute('aria-label', 'Enlarge image' + (image.alt ? ': ' + image.alt : ''));
+    if (image.dataset.full) {
+      button.classList.toggle('across', image.classList.contains('across'));
+      button.style.setProperty('--r', image.style.getPropertyValue('--r'));
+    }
     image.replaceWith(button);
     button.append(image);
 
@@ -705,14 +859,11 @@ var titles = (function () {
     measure();
 
     button.addEventListener('click', function (event) {
-      if (!image.naturalWidth) return;
+      if (!image.naturalWidth && !image.dataset.full) return;
       var box = image.getBoundingClientRect();
       var byKeyboard = !event.detail;
-      source = image;
+      show(image);
       focus = byKeyboard ? { x: .5, y: .5 } : { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
-      large.src = image.currentSrc || image.src;
-      large.alt = image.alt;
-      viewer.setAttribute('aria-label', image.alt || 'Image');
       pointers.clear();
       document.documentElement.classList.add('viewing');
       viewer.showModal();
@@ -722,9 +873,10 @@ var titles = (function () {
       viewer.addEventListener('close', function () {
         document.documentElement.classList.remove('viewing');
         // Turning the phone moves the text, so go back to the image if it has left the screen.
-        var now = image.getBoundingClientRect();
-        if (now.bottom < 0 || now.top > innerHeight) image.scrollIntoView({ block: 'center' });
-        if (byKeyboard) button.focus({ preventScroll: true });
+        // On the photos page, go to the last one seen.
+        var now = source.getBoundingClientRect();
+        if (now.bottom < 0 || now.top > innerHeight) source.scrollIntoView({ block: 'center' });
+        if (byKeyboard) source.parentNode.focus({ preventScroll: true });
       }, { once: true });
     });
   });
