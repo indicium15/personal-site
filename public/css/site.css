@@ -229,12 +229,13 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 .cities .all { margin: .3rem 0 0; font-size: .875rem; }
 .cities .all a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .cities li a { transition: opacity .25s; }
-  /* The new photo fades in over the last one, which stays until it's covered */
-  .view img { transition: opacity 0s .9s; }
-  .view .on { transition: opacity .9s ease-in-out; }
-  .cities.held .view img { transition-delay: .3s; }
-  .cities.held .view .on { transition: opacity .3s; }
+  /* The name and the photo change together, over the same --fade. The new photo fades in
+     over the last one, which stays until it's covered. */
+  .cities { --fade: .9s; }
+  .cities.held { --fade: .3s; }
+  .cities li a { transition: opacity var(--fade) ease-in-out; }
+  .view img { transition: opacity 0s var(--fade); }
+  .view .on { transition: opacity var(--fade) ease-in-out; }
 }
 /* On phones it's laid out like a project: name, line, picture. The names lie on top of
    each other too, and only the lit one shows. */
@@ -242,11 +243,17 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
   .cities ul { position: relative; display: grid; }
   .cities li { grid-area: 1 / 1; }
   .cities li a { padding: .65rem 0 calc(.65rem + 2px); line-height: 1.45; }
-  .cities li:not(.on) a { visibility: hidden; opacity: 0; transition: none; }
+  .cities li:not(.on) a { visibility: hidden; opacity: 0; }
   .cities .line { position: absolute; bottom: 0; left: 0; width: 100%; }
   .view, .cities .disc { grid-area: 2 / 1; }
   .view { max-height: 60vh; }
   @supports (height: 1svh) { .view { max-height: 60svh; } }
+}
+/* There the last name fades out in the first half and the new one fades in in the second,
+   so the two never show over each other */
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  .cities li a { transition: opacity calc(var(--fade) / 2) ease-out calc(var(--fade) / 2); }
+  .cities li:not(.on) a { transition: opacity calc(var(--fade) / 2) ease-in, visibility 0s calc(var(--fade) / 2); }
 }
 /* On laptops all the names are beside the photo */
 @media (min-width: 48rem) {
