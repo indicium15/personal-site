@@ -715,6 +715,8 @@ function chooser(nav) {
     main.style.minHeight = '';
     places.forEach(function (place, i) {
       place.hidden = name !== '' && names[i] !== name;
+      // The chosen tag already says the name. Screen readers still get it as a heading.
+      place.querySelector('h2').classList.toggle('unseen', name !== '');
       // Or the browser scrolls past the list of places to the one in the address
       place.id = listed.matches ? '' : names[i];
     });
@@ -746,7 +748,7 @@ function chooser(nav) {
     var first = Array.from(next[0].querySelectorAll('.shots img')).slice(0, 4);
     first.forEach(function (image) { image.loading = 'eager'; });
     if (!leaving.length) {
-      var old = Array.from(main.querySelectorAll('.place h2, .shots .row > *')).filter(onScreen);
+      var old = Array.from(main.querySelectorAll('.place h2:not(.unseen), .shots .row > *')).filter(onScreen);
       old.forEach(function (el, n) { strike(el, 100 * n / old.length); });
     }
     var ready = Promise.all(first.slice(0, 2).map(function (image) { return image.decode().catch(function () {}); }));
