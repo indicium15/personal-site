@@ -321,15 +321,47 @@ var titles = (function () {
 (function () {
   var box = document.querySelector('.cities');
   if (!box) return;
-  var names = Array.from(box.querySelectorAll('li')), views = box.querySelectorAll('.view img');
+  var names = Array.from(box.querySelectorAll('li')), views = Array.from(box.querySelectorAll('.view img'));
   var list = box.querySelector('ul'), view = box.querySelector('.view'), button = document.createElement('button');
   // It starts paused for visitors who don't want motion
   var paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lit = 0, visible = false, held = false, wait;
 
+  // The first round shows the photo picked for each place. Once a place has faded out, a
+  // random one of its other photos takes over for the next round, already loaded. All of
+  // them have their turn before one comes back.
+  var places = views.map(function (img) {
+    var files = img.dataset.photos.split(' ').filter(Boolean), photos = {};
+    var first = img.getAttribute('src').replace(/^.*\/|-small\.jpg$/g, '');
+    photos[first] = img;
+    return { files: files, photos: photos, now: first, left: [], timer: 0 };
+  });
+  function change(i) {
+    var place = places[i];
+    function others(file) { return file !== place.now; }
+    if (i === lit) return;
+    if (!place.left.length) place.left = place.files.filter(others);
+    if (!place.left.length) return;
+    var file = place.left.splice(Math.floor(Math.random() * place.left.length), 1)[0];
+    var photo = place.photos[file];
+    if (!photo) {
+      photo = place.photos[file] = new Image(600, 800);
+      photo.alt = '';
+      photo.src = '/assets/photos/' + file + '-small.jpg';
+    }
+    photo.decode().then(function () {
+      if (i === lit || photo === views[i]) return;
+      views[i].replaceWith(photo);
+      views[i] = photo;
+      place.now = file;
+    }, function () { delete place.photos[file]; });
+  }
+
   function light(i) {
     clearTimeout(wait);
     if (i === lit) return;
+    clearTimeout(places[lit].timer);
+    places[lit].timer = setTimeout(change, 1000, lit);
     [names, views].forEach(function (all) {
       all[lit].classList.remove('on');
       all[i].classList.add('on');

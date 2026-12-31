@@ -209,7 +209,7 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 /* On the home page: a slideshow of the places, one large photo each. All the photos lie
    on top of each other and only their opacity changes. The line under the lit name fills
    in 3 seconds and site.js then goes on to the next place, so it is the timer as well. */
-.cities { display: grid; }
+.cities { position: relative; z-index: 0; display: grid; }
 .cities ul { margin: 0; padding: 0; list-style: none; }
 .cities li { margin: 0; }
 .cities li a { display: flex; flex-direction: column; justify-content: center; width: fit-content; color: var(--lit); text-decoration: none; }
@@ -221,15 +221,20 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 @keyframes fill { from { transform: scaleX(0); } to { transform: none; } }
 /* While the pointer or the keyboard is on a name */
 .reading .cities.held li.on .line { animation: none; transform: none; }
-.view { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; width: 100%; background: var(--panel); touch-action: pan-y; }
+.view { position: relative; z-index: 0; display: block; overflow: hidden; aspect-ratio: 3 / 4; width: 100%; background: var(--panel); touch-action: pan-y; }
 .view img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0; }
 .view .low { object-position: 50% 100%; }
-.view .on { opacity: 1; }
-.cities .disc { position: relative; justify-self: end; align-self: start; margin: 2px; }
+.view .on { z-index: 1; opacity: 1; }
+.cities .disc { position: relative; z-index: 2; justify-self: end; align-self: start; margin: 2px; }
 .cities .all { margin: .3rem 0 0; font-size: .875rem; }
 .cities .all a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .cities li a, .view img { transition: opacity .25s; }
+  .cities li a { transition: opacity .25s; }
+  /* The new photo fades in over the last one, which stays until it's covered */
+  .view img { transition: opacity 0s .9s; }
+  .view .on { transition: opacity .9s ease-in-out; }
+  .cities.held .view img { transition-delay: .3s; }
+  .cities.held .view .on { transition: opacity .3s; }
 }
 /* On phones it's laid out like a project: name, line, picture. The names lie on top of
    each other too, and only the lit one shows. */

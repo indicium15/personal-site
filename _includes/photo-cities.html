@@ -1,4 +1,4 @@
-{%- comment -%} The Photos section on the home page: the places in _data/photos.yml beside one large photo, the one marked home: true in the lit place. site.js lights the places in turn, as a slideshow. Each leads to its place on /photos/. {%- endcomment -%}
+{%- comment -%} The Photos section on the home page: the places in _data/photos.yml beside one large photo, the one marked home: true in the lit place. site.js lights the places in turn, as a slideshow, and from the second round on shows the other upright photos of each place at random (data-photos). Each leads to its place on /photos/. {%- endcomment -%}
 {%- if site.data.photos.size > 0 %}
   <section>
   <div class="side"><h2>Photos</h2></div>
@@ -6,7 +6,8 @@
     <a class="view" href="/photos/" tabindex="-1" aria-hidden="true">
       {%- for place in site.data.photos %}
       {%- assign photo = place.photos | where: "home", true | first | default: place.photos.first %}
-      <img class="{% if forloop.first %}on{% endif %}{% if photo.low %} low{% endif %}" src="/assets/photos/{{ photo.file }}-small.jpg" width="600" height="800" alt="" loading="lazy" decoding="async">
+      {%- capture upright %}{% for one in place.photos %}{% assign shape = "/assets/photos/" | append: one.file | append: "-small.jpg" | photo_shape %}{% unless shape contains "across" %} {{ one.file }}{% endunless %}{% endfor %}{% endcapture %}
+      <img data-photos="{{ upright | strip }}" class="{% if forloop.first %}on{% endif %}{% if photo.low %} low{% endif %}" src="/assets/photos/{{ photo.file }}-small.jpg" width="600" height="800" alt="" loading="lazy" decoding="async">
       {%- endfor %}
     </a>
     <ul>
