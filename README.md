@@ -106,7 +106,7 @@ Two optional lines change how a picture looks while another one is being read: `
 
 ## Photos
 
-The photos at `/photos/` come from `_data/photos.yml`, which explains its own lines. Only add small copies to `assets/photos/`, never originals: this repository is public. Export them with the location and camera data removed.
+The photos at `/photos/` come from `_data/photos.yml`, which explains its own lines. Only add small copies to `assets/photos/`, never originals: this repository is public. Export them with the location and camera data removed. On phones, tapping a place at the top shows only its photos.
 
 The Photos section on the home page lists every place, with the photo marked `home: true` for each. To take the section out, delete the `photo-cities.html` line in `_layouts/home.html`.
 

@@ -1,12 +1,13 @@
 ---
 layout: default
 ---
-{%- comment %} The photos in _data/photos.yml. site.js opens them full screen. {% endcomment %}
+{%- comment %} The photos in _data/photos.yml. site.js opens them full screen, and shows one place at a time when its name is tapped. {% endcomment %}
 <h1 class="unseen">{{ page.title }}</h1>
 <nav class="places" aria-label="Places">
   <ul class="tags">
+    <li><a href="/photos/" data-tag="" aria-current="true">all</a></li>
     {%- for place in site.data.photos %}
-    <li><a href="#{{ place.name | slugify }}">{{ place.name | escape }}</a></li>
+    <li><a href="#{{ place.name | slugify }}" data-tag="{{ place.name | slugify }}">{{ place.name | escape }}</a></li>
     {%- endfor %}
   </ul>
 </nav>
