@@ -5,6 +5,7 @@
 # file is the name of the picture in assets/photos/: NAME.jpg, 1200 pixels on its
 # longer side, and NAME-small.jpg, 800 pixels. shows describes it for screen readers.
 # home: true picks the photo shown for the place on the home page, best an upright one.
+# After the first round, the slideshow there shows the place's other upright photos too.
 # There, phones crop its top and bottom a little. low: true keeps the bottom whole.
 
 - name: Tokyo
