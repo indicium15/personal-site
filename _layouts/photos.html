@@ -3,6 +3,7 @@ layout: default
 ---
 {%- comment %} The photos in _data/photos.yml. site.js opens them full screen, and shows one place at a time when its name is tapped. {% endcomment %}
 <h1 class="unseen">{{ page.title }}</h1>
+<div class="album">
 <nav class="places" aria-label="Places">
   <ul class="tags">
     <li><a href="/photos/" data-tag="" aria-current="true">all</a></li>
@@ -11,6 +12,7 @@ layout: default
     {%- endfor %}
   </ul>
 </nav>
+<div>
 {%- for place in site.data.photos %}
 {%- assign start = 0 %}
 {%- assign early = forloop.first %}
@@ -31,3 +33,5 @@ layout: default
 </section>
 {%- endfor %}
 <p class="rights">© {{ site.author.name }}. Please ask before using a photo: <a href="mailto:{{ site.emailme }}">email me</a>.</p>
+</div>
+</div>
