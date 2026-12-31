@@ -84,6 +84,14 @@ module Covers
       width, height = Covers.size(file) if File.file?(file)
       width ? %(width="#{width}" height="#{height}") : ""
     end
+
+    # For the rows of photos: a photo's size, its shape for site.css, and a class if it's a wide one
+    def photo_shape(path)
+      size = image_size(path)
+      width, height = size.scan(/\d+/).map(&:to_f)
+      return size unless height
+      %(#{size} style="--r:#{(width / height).round(3)}"#{' class="across"' if width > height})
+    end
   end
 end
 

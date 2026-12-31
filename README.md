@@ -104,6 +104,12 @@ Two optional lines change how a picture looks while another one is being read: `
 
 `image` is the picture, or the still shown before the video plays. Leave out `video` for a picture only. Every project's picture and video is 16:9, so that they all show at one size. Keep clips short, silent and under about 300 KB. They play only while their title is lit, load shortly before that, and stay still for visitors who have reduced motion on.
 
+## Photos
+
+The photos at `/photos/` come from `_data/photos.yml`, which explains its own lines. Only add small copies to `assets/photos/`, never originals: this repository is public. Export them with the location and camera data removed.
+
+The Photos section on the home page lists every place, with the photo marked `home: true` for each. To take the section out, delete the `photo-cities.html` line in `_layouts/home.html`.
+
 ## Currently Reading
 
 The books at the bottom of the home page come from `_data/reading.yml`. Each one looks like this:

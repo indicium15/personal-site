@@ -1,0 +1,32 @@
+---
+layout: default
+---
+{%- comment %} The photos in _data/photos.yml. site.js opens them full screen. {% endcomment %}
+<h1 class="unseen">{{ page.title }}</h1>
+<nav class="places" aria-label="Places">
+  <ul class="tags">
+    {%- for place in site.data.photos %}
+    <li><a href="#{{ place.name | slugify }}">{{ place.name | escape }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- for place in site.data.photos %}
+{%- assign start = 0 %}
+{%- assign early = forloop.first %}
+<section class="place" id="{{ place.name | slugify }}">
+  <h2>{{ place.name | escape }}</h2>
+  <div class="shots" data-place="{{ place.name | escape }}">
+    {%- for count in place.rows %}
+    {%- assign row = place.photos | slice: start, count %}
+    {%- assign start = start | plus: count %}
+    <div class="row">
+      {%- for photo in row %}
+      {%- capture full %}/assets/photos/{{ photo.file }}.jpg{% endcapture %}
+      <img src="/assets/photos/{{ photo.file }}-small.jpg" data-full="{{ full }}" {{ full | photo_shape }} alt="{{ photo.shows | escape }}"{% if early and start == count %} loading="eager"{% else %} loading="lazy"{% endif %} decoding="async">
+      {%- endfor %}
+    </div>
+    {%- endfor %}
+  </div>
+</section>
+{%- endfor %}
+<p class="rights">© {{ site.author.name }}. Please ask before using a photo: <a href="mailto:{{ site.emailme }}">email me</a>.</p>

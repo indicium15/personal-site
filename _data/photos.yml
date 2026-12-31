@@ -1,0 +1,143 @@
+# The photos page, /photos/, place by place in this order.
+# rows says how many photos go on each line on a laptop, where every line fills the
+# width. Lines look best with two or three photos. On a phone, upright photos sit in
+# pairs and wide ones take the whole width.
+# file is the name of the picture in assets/photos/: NAME.jpg, 1200 pixels on its
+# longer side, and NAME-small.jpg, 800 pixels. shows describes it for screen readers.
+# home: true picks the photo shown for the place on the home page, best an upright one.
+
+- name: Tokyo
+  rows: [3, 2, 3, 2]
+  photos:
+    - { file: tokyo-1, shows: "A yellow train at a station platform at night, with a man in a white shirt walking beside it" }
+    - { file: tokyo-3, shows: "A crowd with umbrellas walking up a shopping street in the rain" }
+    - { file: tokyo-5, shows: "A red shrine gate lit up at night", home: true }
+    - { file: tokyo-6, shows: "A yellow train passing a level crossing, seen from above" }
+    - { file: tokyo-92, shows: "The Fujiya sign on a mirrored building, under a sky of small clouds" }
+    - { file: tokyo-2, shows: "A path through a row of red torii gates" }
+    - { file: tokyo-93, shows: "A wet stone path leading to a temple" }
+    - { file: tokyo-4, shows: "A pink sunset over a street of red neon signs" }
+    - { file: tokyo-94, shows: "A dark curved building with a round glass tower on top" }
+    - { file: tokyo-91, shows: "A white building with round balconies, behind leaves" }
+
+- name: Guangzhou
+  rows: [3, 2, 3, 3, 3]
+  photos:
+    - { file: guangzhou-80, shows: "An alley full of hanging cables and parked motorbikes" }
+    - { file: guangzhou-82, shows: "People walking under the trees past a row of cafes" }
+    - { file: guangzhou-81, shows: "A ginger cat sitting on a pavement", home: true }
+    - { file: guangzhou-90, shows: "The curved eaves of a temple roof, with a glass tower behind" }
+    - { file: guangzhou-22, shows: "People talking around bamboo tables in a square" }
+    - { file: guangzhou-88, shows: "Blue and yellow shared bicycles against a peeling yellow wall" }
+    - { file: guangzhou-89, shows: "Pink blossom in front of an apartment tower" }
+    - { file: guangzhou-84, shows: "Two people sharing a wet pavement under a pink and a black umbrella" }
+    - { file: guangzhou-20, shows: "Red lanterns along a paved street" }
+    - { file: guangzhou-83, shows: "Stained glass windows under the arches of a stone church" }
+    - { file: guangzhou-21, shows: "A man on a cargo tricycle in front of passing cars" }
+    - { file: guangzhou-86, shows: "Trees wrapped in fairy lights beside a road at night" }
+    - { file: guangzhou-87, shows: "Blue lasers fanning out from a tower across the river" }
+    - { file: guangzhou-24, shows: "A red and white ferry on a brown river, below apartment towers" }
+
+- name: Singapore
+  rows: [3, 2]
+  photos:
+    - { file: singapore-13, shows: "Red and white shop signs in Chinatown, under a pale sky" }
+    - { file: singapore-15, shows: "A mural of a woman in blue sitting on a stool, covering the side of a building", home: true }
+    - { file: singapore-17, shows: "Baskets of flowers at a garland stall, with a calendar on the wall" }
+    - { file: singapore-14, shows: "People on the steps of a station with a gabled roof" }
+    - { file: singapore-18, shows: "A row of shophouses along an empty road" }
+
+- name: Lake Kawaguchi
+  rows: [3, 2, 2]
+  photos:
+    - { file: lake-kawaguchi-7, shows: "Someone playing a guitar on a bench, facing Mount Fuji", home: true }
+    - { file: lake-kawaguchi-10, shows: "A red cable car on a wooded hillside" }
+    - { file: lake-kawaguchi-96, shows: "People taking photos from the top of a brown roof" }
+    - { file: lake-kawaguchi-12, shows: "Mount Fuji in the haze, with a small cloud above it" }
+    - { file: lake-kawaguchi-8, shows: "Low sun on orange autumn trees above the lake" }
+    - { file: lake-kawaguchi-95, shows: "Autumn hills under heavy clouds" }
+    - { file: lake-kawaguchi-11, shows: "A long bridge across the lake, with mountains behind" }
+
+- name: Rishikesh
+  rows: [3, 3]
+  photos:
+    - { file: rishikesh-29, shows: "A raft on the river, with a tiered temple on the far bank" }
+    - { file: rishikesh-27, shows: "People crossing a narrow suspension bridge towards the sun", home: true }
+    - { file: rishikesh-25, shows: "A man standing on a rock beside a calm green river" }
+    - { file: rishikesh-26, shows: "The tower of a suspension bridge, seen from below" }
+    - { file: rishikesh-30, shows: "People sitting on top of a large rock above the river" }
+    - { file: rishikesh-28, shows: "Steps going down to a wide, still river" }
+
+- name: Mussoorie
+  rows: [2, 2, 2]
+  photos:
+    - { file: mussoorie-34, shows: "Mountain ridges under a pale sky" }
+    - { file: mussoorie-39, shows: "Prayer flags covering a hillside above the town", home: true }
+    - { file: mussoorie-37, shows: "Prayer flags on a pole against a blue sky" }
+    - { file: mussoorie-36, shows: "The last orange light behind a black ridge" }
+    - { file: mussoorie-38, shows: "A small shelter wrapped in prayer flags" }
+    - { file: mussoorie-35, shows: "A road cut across a mountainside under a wide blue sky" }
+
+- name: Aurangabad
+  rows: [3, 3]
+  photos:
+    - { file: aurangabad-42, shows: "A stone stepwell with a spring pouring into its pool" }
+    - { file: aurangabad-44, shows: "A red stone tower seen from its foot", home: true }
+    - { file: aurangabad-40, shows: "Caves cut into a dark cliff" }
+    - { file: aurangabad-41, shows: "Ribs carved into the ceiling of a cave, with small figures below them" }
+    - { file: aurangabad-43, shows: "A hazy sun over an empty highway" }
+    - { file: aurangabad-45, shows: "A white hall with arched doors at the end of a garden path" }
+
+- name: Alibagh
+  rows: [3, 3]
+  photos:
+    - { file: alibagh-47, shows: "A red sun over the sea" }
+    - { file: alibagh-49, shows: "A stone archway in a ruined fort", home: true }
+    - { file: alibagh-51, shows: "Blue boats with orange flags, and a crow on a rock" }
+    - { file: alibagh-48, shows: "An old cannon on a fort wall above the sea" }
+    - { file: alibagh-46, shows: "Two dogs asleep on a wet beach" }
+    - { file: alibagh-50, shows: "A van on a coast road beside black rocks, seen from above" }
+
+- name: Rome
+  rows: [3, 3]
+  photos:
+    - { file: rome-55, shows: "The Colosseum beside a busy road" }
+    - { file: rome-57, shows: "A spiral staircase from above", home: true }
+    - { file: rome-52, shows: "Twin domed churches across a wide square" }
+    - { file: rome-54, shows: "Rooftops of Rome from above" }
+    - { file: rome-56, shows: "St Peter's Square from the top of the basilica" }
+    - { file: rome-53, shows: "A woman in a white dress on a narrow, shaded street" }
+
+- name: Venice
+  rows: [3, 3]
+  photos:
+    - { file: venice-63, shows: "A narrow green canal from the front of a boat", home: true }
+    - { file: venice-59, shows: "The domes of St Mark's Basilica from above" }
+    - { file: venice-61, shows: "Dark water and pale buildings along the Grand Canal" }
+    - { file: venice-60, shows: "The lagoon and red rooftops from above" }
+    - { file: venice-58, shows: "A brick bell tower against a deep blue sky" }
+    - { file: venice-62, shows: "A boat turning on the Grand Canal" }
+
+- name: Florence
+  rows: [4]
+  photos:
+    - { file: florence-67, shows: "The cathedral's marble bell tower, tilted against a blue sky", home: true }
+    - { file: florence-65, shows: "The Ponte Vecchio over dark water" }
+    - { file: florence-64, shows: "A tower and a crane between two dark buildings" }
+    - { file: florence-66, shows: "The dome of Florence Cathedral" }
+
+- name: Pisa
+  rows: [3]
+  photos:
+    - { file: pisa-68, shows: "The Leaning Tower of Pisa", home: true }
+    - { file: pisa-69, shows: "Pisa Cathedral, with the Leaning Tower behind it" }
+    - { file: pisa-70, shows: "The round baptistery on a green lawn" }
+
+- name: San Francisco
+  rows: [3, 2]
+  photos:
+    - { file: san-francisco-75, shows: "The Golden Gate Bridge disappearing into fog", home: true }
+    - { file: san-francisco-73, shows: "The Transamerica Pyramid against a dark blue sky" }
+    - { file: san-francisco-72, shows: "The city's hills and towers across the bay" }
+    - { file: san-francisco-71, shows: "A street performer balancing above a crowd by the water" }
+    - { file: san-francisco-76, shows: "Red lanterns strung across a street in Chinatown" }
