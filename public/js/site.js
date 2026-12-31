@@ -380,39 +380,68 @@ var titles = (function () {
     addEventListener(name, function () { keyboard = false; }, { passive: true });
   });
 
-  // The slideshow: a new place every 3 seconds, only while the photo is on screen. It
-  // waits for a photo that is still loading. The button on the photo pauses it, and it
-  // starts paused for visitors who don't want motion.
-  var paused = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false, timer;
-  var button = document.createElement('button');
+  // The slideshow, only while the photo is on screen. The line under the name fills in 3
+  // seconds (site.css) and then the next place comes, once its photo has loaded. The
+  // button pauses it, and it starts paused for visitors who don't want motion.
+  var paused = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false, wait;
+  var view = box.querySelector('.view'), button = document.createElement('button');
   button.type = 'button';
   button.className = 'disc';
-  box.querySelector('.view').after(button);
+  view.after(button);
+  function go(by) {
+    clearTimeout(wait);
+    light((lit + by + names.length) % names.length);
+  }
   function next() {
-    var i = (lit + 1) % names.length;
-    if (views[i].complete && !box.querySelector('li a:focus-visible')) light(i);
-    run();
+    clearTimeout(wait);
+    var ready = views[(lit + 1) % names.length].complete && !box.querySelector('li a:focus-visible');
+    if (ready && box.classList.contains('playing')) go(1);
+    else wait = setTimeout(next, 300);
   }
   function run() {
-    clearTimeout(timer);
-    if (phone.matches && visible && !paused && !document.hidden) timer = setTimeout(next, 3000);
+    box.classList.toggle('playing', phone.matches && visible && !paused && !document.hidden);
   }
   function label() {
     button.innerHTML = playIcon(paused);
     button.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' the slideshow of places');
   }
+  box.addEventListener('animationend', function (event) {
+    if (event.target.matches('.line')) next();
+  });
   button.addEventListener('click', function () {
     paused = !paused;
     label();
-    if (!paused) next();
-    else run();
+    run();
   });
   new IntersectionObserver(function (entries) {
     visible = entries[entries.length - 1].isIntersecting;
     run();
-  }, { threshold: .5 }).observe(box.querySelector('.view'));
+  }, { threshold: .5 }).observe(view);
   document.addEventListener('visibilitychange', run);
-  phone.addEventListener('change', function () { run(); update(); });
+  phone.addEventListener('change', function () {
+    clearTimeout(wait);
+    run();
+    update();
+  });
+
+  // A swipe on the photo goes to the place before or after. It doesn't open the photo.
+  var start = null, swiped = false;
+  view.addEventListener('pointerdown', function (event) {
+    start = phone.matches && event.isPrimary ? event.clientX : null;
+    swiped = false;
+  });
+  view.addEventListener('pointerup', function (event) {
+    if (start === null || !event.isPrimary) return;
+    var by = event.clientX - start;
+    start = null;
+    swiped = Math.abs(by) > 40;
+    if (swiped) go(by < 0 ? 1 : -1);
+  });
+  view.addEventListener('pointercancel', function () { start = null; });
+  view.addEventListener('click', function (event) {
+    if (swiped) event.preventDefault();
+    swiped = false;
+  });
   label();
   link();
   update();
