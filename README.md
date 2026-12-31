@@ -48,6 +48,17 @@ For a short clip, use a video instead of a GIF, which is often ten times larger.
 <video src="/assets/folder/clip.mp4" poster="/assets/folder/clip.jpg" aria-label="What the clip shows" autoplay loop muted playsinline></video>
 ```
 
+Pitch diagrams are drawn by the site. The players and arrows go in `_data/pitches.yml`, where the first lines explain how, and the post shows one by its name there:
+
+```
+<figure class="pitch">
+  {% include pitch.html show="la-masia-press" alt="What the diagram shows" us="Barcelona" them="Porto" %}
+  <figcaption>
+    <p>The caption</p>
+  </figcaption>
+</figure>
+```
+
 Code samples longer than 15 lines fold by themselves, with a button that shows the rest.
 
 To list sources, add them to the same block at the top of the file. They appear as a numbered list at the end of the post. `title` can be left out, and the link then shows `from` instead.
