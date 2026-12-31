@@ -219,11 +219,15 @@ section + section .side { padding-top: 2rem; border-top: 1px solid var(--head); 
 @supports (height: 1svh) { .view { max-height: 60svh; } }
 .view img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0; }
 .view .on { opacity: 1; }
+/* Pauses the slideshow on phones */
+.cities { position: relative; }
+.cities .disc { position: absolute; top: 2px; right: 2px; }
 .cities .all { margin: .3rem 0 0; font-size: .875rem; }
 .cities .all a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 @media (min-width: 48rem) {
   .cities { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: auto 1fr; column-gap: 2rem; }
   .cities ul { display: block; margin: 0; }
+  .cities .disc { display: none; }
   .cities li a { width: fit-content; min-height: 2.15rem; font-size: 1.1rem; }
   .view { grid-area: 1 / 2 / 3 / 3; max-height: none; margin-top: .5rem; }
 }
