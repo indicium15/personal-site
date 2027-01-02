@@ -45,6 +45,8 @@ a:hover, ::selection { background: var(--wash); }
 
 h1, h2, h3, h4 { margin: 2.6rem 0 .6rem; color: var(--head); font-size: 1rem; line-height: 1.5; text-wrap: balance; }
 main > h1, article > h1 { margin-top: 0; }
+/* The main headings of a post, a step above the ones under them */
+article > h2 { margin-top: 3.2rem; font-size: 1.2rem; line-height: 1.35; }
 p { margin: 0 0 1.1rem; }
 ul, ol { margin: 0 0 1.1rem; padding-left: 1.6rem; }
 li { margin-bottom: .4rem; }

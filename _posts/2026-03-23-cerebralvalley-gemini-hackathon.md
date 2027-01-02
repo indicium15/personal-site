@@ -9,7 +9,7 @@ card_picture: rpg.png
 ---
 
 <p class="full-width">
-  <video src="{{'/'|relative_url}}assets/rpg-hackathon/demo.mp4" poster="{{'/'|relative_url}}assets/rpg-hackathon/demo.jpg" aria-label="Demo of RPG" autoplay loop muted playsinline></video>
+  <video src="{{'/'|relative_url}}assets/rpg-hackathon/demo-1600.mp4" poster="{{'/'|relative_url}}assets/rpg-hackathon/demo.jpg" aria-label="Demo of RPG" autoplay loop muted playsinline></video>
 </p>
 
 Before a robot can do anything useful in an unknown space, you need an extensive understanding of the environment it will operate in. Traditional solutions use SLAM (Simultaneous Localization and Mapping) to create accurate 2D and 3D maps, and also create semantic graphs with pre-tagged objects using sensor rigs like LiDAR or cameras. At the recent [Gemini 3 Singapore Hackathon hosted by CerebralValley](https://cerebralvalley.ai/e/gemini-3-singapore-hackathon/hackathon/gallery), [Anurag](https://www.linkedin.com/in/anurag-roy-ba2788208/) and I wanted to see how far we could get by just leveraging the multimodal capabilities and world understanding of the Gemini models. We developed Robotic Planning with Gemini (RPG), an embodied AI project that lets a robot understand and plan tasks in an unfamiliar indoor environment using only sequential photographs.
@@ -126,7 +126,7 @@ Layout details: {layout_text}"""
 ```
 
 <figure>
-  <img src="{{'/'|relative_url}}assets/rpg-hackathon/map-office-pantry.png" alt="Generated floor plan of office pantry"/>
+  <img src="{{'/'|relative_url}}assets/rpg-hackathon/map-office-pantry.webp" alt="Generated floor plan of office pantry"/>
   <figcaption>Generated 2D floor plan of the office pantry at the hackathon venue</figcaption>
 </figure>
 

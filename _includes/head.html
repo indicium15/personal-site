@@ -22,6 +22,14 @@ Chat apps remember pictures and icons, so give a changed one a new file name. --
   {% assign og_description = '' %}
 {% endif %}
 
+{% comment %} ---- What search engines show under the title. The link previews of the home page and the photos
+page show only the title, so here the home page gives its introduction and the photos page its own line. ---- {% endcomment %}
+{% if page.title == 'Home' %}
+  {% assign search_description = page.content | strip_html | normalize_whitespace %}
+{% else %}
+  {% assign search_description = page.search_description | default: og_description %}
+{% endif %}
+
 <head>
   <meta charset="utf-8">
 
@@ -35,6 +43,8 @@ Chat apps remember pictures and icons, so give a changed one a new file name. --
     {{ page.title | escape }}
     {% endif %}
   </title>
+
+  {% if search_description != '' %}<meta name="description" content="{{ search_description | escape_once }}">{% endif %}
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="{{ site.title }}">
