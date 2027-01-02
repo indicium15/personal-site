@@ -158,6 +158,26 @@ var titles = (function () {
     held = scrollY;
   });
   addEventListener('pageshow', function (event) { if (event.persisted) layout(); });
+
+  // Back from a post lights the one that was opened, which isn't always the one the
+  // scroll would light. Its place in the list is kept with the page's place in the history.
+  list.addEventListener('click', function (event) {
+    var row = event.target.closest('.titles li');
+    if (!row || !event.target.closest('a')) return;
+    history.replaceState(Object.assign({}, history.state, { opened: rows.indexOf(row) }), '');
+  });
+  function reopen() {
+    var row = history.state && rows[history.state.opened];
+    if (!row || row.hidden) return;
+    var box = row.getBoundingClientRect();
+    if (box.bottom <= 0 || box.top >= innerHeight) return;
+    light(rows.indexOf(row));
+    held = scrollY;
+  }
+  addEventListener('pageshow', function () {
+    // After the browser has put the page back where it was
+    requestAnimationFrame(function () { requestAnimationFrame(reopen); });
+  });
   if (document.fonts) document.fonts.ready.then(layout);
 
   // Pointing at a title or reaching it with the keyboard lights it too. Titles
@@ -484,22 +504,20 @@ function chooser(nav) {
 }
 
 // Home page: filter the writing list in place. Without JavaScript the same
-// links open the tag pages, and the address always matches what is shown.
+// links open the tag pages. The address says which tag is chosen, such as
+// /?tag=football#writing, so that Back from a post, or a reload, finds the same list.
 (function () {
   var writing = document.querySelector('[data-filter]');
-  if (!writing) {
-    // Back can land on a filtered address without loading its page, for
-    // example after a reload. Load it, so the list matches the address.
-    var path = location.pathname;
-    addEventListener('popstate', function () {
-      if (location.pathname !== path) location.reload();
-    });
-    return;
-  }
+  if (!writing) return;
+  var links = Array.from(writing.querySelectorAll('.tags a'));
   var choose = chooser(writing.querySelector('nav'));
   function show(tag, tapped) {
     choose(tag, tapped);
     titles(tag, tapped);
+  }
+  function asked() { // the tag in the address, if there is such a tag
+    var tag = new URLSearchParams(location.search).get('tag') || '';
+    return links.some(function (link) { return link.dataset.tag === tag; }) ? tag : '';
   }
 
   writing.addEventListener('click', function (event) {
@@ -509,12 +527,11 @@ function chooser(nav) {
     var clear = link.hasAttribute('aria-current') || link.dataset.tag === '';
     var tag = clear ? '' : link.dataset.tag;
     // First, so that Back returns to where the page was before it moves
-    history.pushState({ tag: tag }, '', clear ? '/' : link.getAttribute('href'));
+    history.pushState(null, '', clear ? '/' : '/?tag=' + encodeURIComponent(tag) + '#writing');
     show(tag, true);
   });
-  addEventListener('popstate', function (event) {
-    show(event.state && event.state.tag || '');
-  });
+  addEventListener('popstate', function () { show(asked()); });
+  if (asked()) show(asked());
 })();
 
 // Long code: only the first lines show, until the button under them is pressed.
@@ -775,7 +792,10 @@ function chooser(nav) {
     history.pushState(null, '', clear ? location.pathname : link.getAttribute('href'));
     show(name);
   });
-  addEventListener('popstate', sync);
+  addEventListener('popstate', function () {
+    // Closing a photo is a step back too, with the same place in the address
+    if (asked() !== going) sync();
+  });
   // Or the browser scrolls past the list of places to the one in the address
   places.forEach(function (place) { place.removeAttribute('id'); });
   sync();
@@ -1011,6 +1031,27 @@ function chooser(nav) {
   viewer.querySelector('.close').addEventListener('click', function () { viewer.close(); });
   addEventListener('resize', function () { if (viewer.open) fit(); });
 
+  // An open image is a step in the history, so that Back closes it instead of leaving the
+  // page. Closing it another way takes that step back. The page stays where it is, because
+  // the browser would otherwise return it to where it was when the image was opened.
+  function viewing() { return !!(history.state && history.state.viewing); }
+  function enter() {
+    history.scrollRestoration = 'manual';
+    history.pushState({ viewing: true }, '');
+  }
+  function leave() { if (viewing()) history.back(); }
+  addEventListener('popstate', function () {
+    if (viewing()) {
+      // Forward doesn't open the image again
+      if (!viewer.open) history.back();
+      return;
+    }
+    if (viewer.open) viewer.close();
+    setTimeout(function () { if (!viewing()) history.scrollRestoration = 'auto'; }, 100);
+  });
+  // After a reload the image is closed, so its step goes too
+  if (viewing()) history.back();
+
   images.forEach(function (image) {
     if (image.closest('a')) return;
     var button = document.createElement('button');
@@ -1042,8 +1083,10 @@ function chooser(nav) {
       // Focus the view itself, so no outline is drawn on a button until Tab is pressed.
       viewer.focus();
       fit();
+      enter();
       viewer.addEventListener('close', function () {
         document.documentElement.classList.remove('viewing');
+        leave();
         // Turning the phone moves the text, so go back to the image if it has left the screen.
         // On the photos page, go to the last one seen.
         var now = source.getBoundingClientRect();

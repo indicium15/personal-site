@@ -1,4 +1,4 @@
-{%- comment -%} The end of a post: the next post on its first tag, shown large, then two more. Starts again from the newest after the oldest. A post alone on its tag, or without tags, gets the latest writing. {%- endcomment -%}
+{%- comment -%} The end of a post: the next post on its first tag, shown large, then two more, and a link to the whole list. Starts again from the newest after the oldest. A post alone on its tag, or without tags, gets the latest writing. {%- endcomment -%}
 {%- assign topic = page.tags | first -%}
 {%- assign related = site.tags[topic] -%}
 {%- unless related.size > 1 -%}
@@ -16,13 +16,9 @@
   <h2>Read next</h2>
   {% assign first = next | first %}
   {% include cover.html post=first %}
-  {%- if next.size > 1 %}
   {%- assign more = next | slice: 1, 2 %}
-  {%- assign all_url = nil %}
-  {%- if next.size > 3 %}
-  {%- if topic == "" %}{% assign all_url = "/#writing" %}{% else %}{% assign all_url = topic | replace: " ", "_" | prepend: "/tag/" | append: "/" %}{% endif %}
-  {%- endif %}
+  {%- comment %} A tag whose posts are all shown here already leads to all the writing instead {% endcomment %}
+  {%- if topic != "" and next.size > 3 %}{% assign all_url = topic | replace: " ", "_" | prepend: "/tag/" | append: "/" %}{% else %}{% assign all_url = "/#writing" %}{% assign topic = "" %}{% endif %}
   {% include post-list.html posts=more all_url=all_url all_topic=topic %}
-  {%- endif %}
 </section>
 {%- endif -%}
